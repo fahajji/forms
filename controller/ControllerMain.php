@@ -1,10 +1,18 @@
 <?php
 
-require_once 'model/Member.php';
+require_once 'model/User.php';
 require_once 'framework/View.php';
 require_once 'framework/Controller.php';
 
 class ControllerMain extends Controller {
+
+    public function index() : void {
+        if($this->user_logged()) {
+            $this->redirect("user", "profil");
+        } else {
+        $this->signup();
+        }
+    }
     
     //gestion de l'inscription d'un utilisateur
     public function signup() : void {
@@ -21,16 +29,17 @@ class ControllerMain extends Controller {
             $password_confirm = ($_POST['password_confirm']);
 
             $user = new User($email, $full_name, password_hash($password, PASSWORD_BCRYPT));
-            $errors = User::validate_unicity($email);
-            $errors = array_merge($errors, $user->validate());
-            $errors = array_merge($errors, Member::validate_passwords($password, $password_confirm));
+            $errors = User::unicity_email($email);
+            $errors = array_merge($errors, $user->validate_email());
+            $errors = array_merge($errors, $user->validate_full_name());
+            $errors = array_merge($errors, User::validate_passwords($password, $password_confirm));
 
             if (count($errors) == 0) {
                 $user->persist();
                 $this->log_user($user);
             }
         }
-        (new View("signup"))->show(["email" => $email, "password" => $password, 
+        (new View("signup"))->show(["email" => $email, "password" => $password, "full_name" => $full_name, 
                                          "password_confirm" => $password_confirm, "errors" => $errors]);
     }
 }
