@@ -3,12 +3,13 @@
 require_once 'model/User.php';
 require_once 'framework/View.php';
 require_once 'framework/Controller.php';
+require_once 'model/Role.php';
 
 class ControllerMain extends Controller {
 
     public function index() : void {
         if($this->user_logged()) {
-            $this->redirect("user", "profil");
+            $this->redirect("", "");
         } else {
         $this->signup();
         }
@@ -27,8 +28,9 @@ class ControllerMain extends Controller {
             $full_name = trim($_POST['full_name']);
             $password = ($_POST['password']);
             $password_confirm = ($_POST['password_confirm']);
+            
 
-            $user = new User($email, $full_name, password_hash($password, PASSWORD_BCRYPT));
+            $user = new User($email, $full_name, password_hash($password, PASSWORD_BCRYPT), Role::USER->value);
             $errors = User::unicity_email($email);
             $errors = array_merge($errors, $user->validate_email());
             $errors = array_merge($errors, $user->validate_full_name());
