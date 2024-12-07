@@ -32,6 +32,7 @@ class ControllerMain extends Controller {
 
             $user = new User($email, $full_name, password_hash($password, PASSWORD_BCRYPT), Role::USER->value);
             $errors = User::unicity_email($email);
+            $errors = array_merge($errors, User::unicity_full_name($full_name));
             $errors = array_merge($errors, $user->validate_email());
             $errors = array_merge($errors, $user->validate_full_name());
             $errors = array_merge($errors, User::validate_passwords($password, $password_confirm));
