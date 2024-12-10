@@ -1,0 +1,98 @@
+<?php
+
+require_once "framework/Model.php";
+
+class User extends Model {
+    public function __construct(public string $email, public string $full_name, public string $hashed_password, public string $role) {
+        
+    }
+
+    public static function get_user_by_email(string $email) : User|false {
+        $query = self::execute("SELECT * FROM users where email = :email", ["email" =>$email]);
+        $data = $query->fetch();
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            return new User($data["email"], $data["full_name"], $data["password"], $data["role"]);
+        }
+
+    }
+
+    public static function get_user_by_fullname(string $full_name) : User|false {
+        $query = self::execute("SELECT * FROM users where full_name = :full_name", ["full_name" =>$full_name]);
+        $data = $query->fetch();
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            return new User($data["email"], $data["full_name"], $data["password"], $data["role"]);
+        }
+    }
+
+    public function validate_email() : array {
+        $errors = [];
+        if (!strlen($this->email) > 0) {
+            $errors[] = "Email is required.";
+        } elseif (!filter_var($this->email, FILTER_VALIDATE_EMAIL)) {
+                $errors[] = "Email must be in a valid format.";
+        }
+        return $errors;
+    }
+
+    public function validate_full_name() : array {
+        $errors = [];
+        if (!strlen($this->full_name) > 0) {
+            $errors[] = "Full Name is required.";
+        } if (!strlen($this->full_name) >= 3) {
+            $errors[] = "The name must be at least 3 characters long.";
+        } 
+        return $errors;
+    }
+
+
+    public static function unicity_email(string $email) : array {
+        $errors = [];
+        $user = self::get_user_by_email($email);
+        if ($user) {
+            $errors[] = "This email address already exists.";
+        } 
+        return $errors;
+    }
+
+    public static function unicity_full_name(string $full_name) : array {
+        $errors = [];
+        $user = self::get_user_by_fullname($full_name);
+        if ($user) {
+            $errors[] = "This full name already exists.";
+        } 
+        return $errors; 
+    }
+
+    private static function validate_password(string $password) : array {
+        $errors = [];
+        if (strlen($password) < 8 || strlen($password) > 16) {
+            $errors[] = "Password length must be between 8 and 16.";
+        } if (!(preg_match("/[A-Z]/", $password) && preg_match("/[a-z]/", $password) && preg_match("/\d/", $password) && preg_match("/\W/", $password))) {
+            $errors[] = "The password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.";
+        }
+        return $errors;
+    }
+
+
+    public static function validate_passwords(string $password, string $password_confirm) : array {
+        $errors = User::validate_password($password);
+        if ($password != $password_confirm) {
+            $errors[] = "You have to enter twice the same password.";
+        }
+        return $errors;
+    }
+
+    public function persist() : User {
+
+        self::execute("INSERT INTO Users(email,full_name,password,role) VALUES(:email,:full_name,:password,:role)", ["email"=>$this->email, 
+        "full_name"=>$this->full_name, "password"=>$this->hashed_password, "role"=>$this->role]);
+
+        return $this;
+    }
+
+    
+}
