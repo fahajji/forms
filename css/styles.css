@@ -1,0 +1,37 @@
+.errors {
+    color: red;
+}
+
+body {
+    background-color: #292126; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.form-container {
+    background-color: #343a40; 
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    width: 400px; 
+    max-width: 90%; 
+}
+
+.input-group-text {
+    background-color: #474645; 
+    color: #fff; 
+}
+
+#email, #full_name, #password, #password_confirm  {
+    background-color: #333;
+    color: #fff;
+}
+
+::placeholder {
+    color:  #fff !important;
+  }
+
+
+
