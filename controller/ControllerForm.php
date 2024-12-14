@@ -4,6 +4,8 @@ require_once 'model/Form.php';
 require_once 'framework/View.php';
 require_once 'framework/Controller.php';
 
+
+
 class ControllerForm extends Controller {
 
     public function index() : void {
@@ -14,15 +16,16 @@ class ControllerForm extends Controller {
     public function form() : void {
         $title = '';
         $description = '';
-        $public_form = false;
+        $owner = $this->get_user_or_redirect();
+        $is_public = false;
         $errors = [];
 
-        if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['public_form'])) {
-            $title = ($_POST['title']);
-            $description = ($_POST['description']);
-            $public_form = ($_POST['public_form']);
+        if(isset($_POST['title']) && isset($_POST['description'])) {
+            $title = $_POST['title'];
+            $description = $_POST['description'];
+            $is_public = isset($_POST['is_public']) ? TRUE : FALSE;
 
-            $form = new Form($title, $description, $public_form);
+            $form = new Form($title, $description, $owner, $is_public);
             $errors = $form->validate_title();
 
             if (count($errors) == 0) {
@@ -30,7 +33,7 @@ class ControllerForm extends Controller {
             }
         }
 
-        (new view("form"))->show(["title" => $title, "description" => $description, "public_form" => $public_form, "errors" => $errors]);
+        (new View("form"))->show(["title" => $title, "description" => $description, "owner" => $owner, "is_public" => $is_public, "errors" => $errors]);
 
     }
 }
