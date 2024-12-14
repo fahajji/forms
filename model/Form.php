@@ -4,7 +4,7 @@ require_once "framework/Model.php";
 require_once 'model/User.php';
 
 class Form extends Model {
-    public function __construct(public string $title, public string $description, public User $owner, public bool $is_public) {
+    public function __construct(public string $title, public string $description, public int $owner, public bool $is_public, public ?int $id = NULL) {
         
     }
 
@@ -17,12 +17,33 @@ class Form extends Model {
         return $errors;
     }
 
+
+    public static function get_form(int $id) : Form|false {
+        $query = self::execute("select * from Forms where id = :id", ["id" => $id]);
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            $row = $query->fetch();
+            return new Form($row['title'], $row['description'], $row['owner'], $row['is_public'], $row['id']);
+        }
+    } 
+
     public function persist() : Form {
-
-        self::execute("INSERT INTO Forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)", ["title"=>$this->title, 
-        "description"=>$this->description,"owner" =>$this->owner->full_name, "is_public"=>$this->is_public ? 1 : 0]);
-
-        return $this;
+        if($this->id == NULL) {
+            $errors = $this->validate_title();
+            if(empty($errors)) {
+                self::execute("INSERT INTO Forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)",
+                ["title"=>$this->title, 
+                "description"=>$this->description,
+                "owner" =>$this->owner, 
+                "is_public"=>$this->is_public ? 1 : 0]);
+                $form = self::get_form(self::lastInsertId());
+                $this->id = $form->id;
+                return $this;
+            } else {
+                return $errors;
+            }
+        }
     }
 
 }

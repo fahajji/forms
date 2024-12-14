@@ -3,6 +3,7 @@
 require_once 'model/Form.php';
 require_once 'framework/View.php';
 require_once 'framework/Controller.php';
+require_once 'model/User.php';
 
 
 
@@ -16,7 +17,7 @@ class ControllerForm extends Controller {
     public function form() : void {
         $title = '';
         $description = '';
-        $owner = $this->get_user_or_redirect();
+        $owner = User::get_id_by_user($this->get_user_or_redirect());
         $is_public = false;
         $errors = [];
 
@@ -36,6 +37,8 @@ class ControllerForm extends Controller {
         (new View("form"))->show(["title" => $title, "description" => $description, "owner" => $owner, "is_public" => $is_public, "errors" => $errors]);
 
     }
+
+   
 }
 
 
