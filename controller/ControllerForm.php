@@ -10,7 +10,7 @@ require_once 'model/User.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->form();
+        $this->edit_form();
         
     }
 
@@ -26,7 +26,7 @@ class ControllerForm extends Controller {
             $description = $_POST['description'];
             $is_public = isset($_POST['is_public']) ? TRUE : FALSE;
 
-            $form = new Form($title, $description, $owner, $is_public);
+            $form = new Form($title, $owner, $description, $is_public);
             $errors = $form->validate_title();
 
             if (count($errors) == 0) {
@@ -34,11 +34,39 @@ class ControllerForm extends Controller {
             }
         }
 
-        (new View("form"))->show(["title" => $title, "description" => $description, "owner" => $owner, "is_public" => $is_public, "errors" => $errors]);
+        (new View("form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, "errors" => $errors]);
+
+    }
+    
+
+    public function edit_form() : void {
+        $form = Form::get_form_by_id(3);
+        $errors = [];
+
+        if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
+            $title = $_POST['title'];
+            $description = $_POST['description'];
+            $is_public = isset($_POST['is_public']) ? 1 : 0;
+            
+
+            $form->title = $title;
+            $form->description = $description;
+            $form->is_public = $is_public;
+
+            $errors = $form->validate_title();
+            if (count($errors) == 0) {
+                $form->edit_persist();
+                $this->redirect("form", "index");
+            }
+        }
+
+        (new View("edit_form"))->show(["form" => $form, "errors" => $errors]);
 
     }
 
-   
 }
+
+   
+
 
 

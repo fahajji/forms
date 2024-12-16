@@ -4,7 +4,7 @@ require_once "framework/Model.php";
 require_once 'model/User.php';
 
 class Form extends Model {
-    public function __construct(public string $title, public string $description, public int $owner, public bool $is_public, public ?int $id = NULL) {
+    public function __construct(public string $title, public int $owner, public bool $is_public, public ?string $description = NULL, public ?int $id = NULL) {
         
     }
 
@@ -18,13 +18,13 @@ class Form extends Model {
     }
 
 
-    public static function get_form(int $id) : Form|false {
+    public static function get_form_by_id(int $id) : Form|false {
         $query = self::execute("select * from Forms where id = :id", ["id" => $id]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
             $row = $query->fetch();
-            return new Form($row['title'], $row['description'], $row['owner'], $row['is_public'], $row['id']);
+            return new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
     } 
 
@@ -37,13 +37,26 @@ class Form extends Model {
                 "description"=>$this->description,
                 "owner" =>$this->owner, 
                 "is_public"=>$this->is_public ? 1 : 0]);
-                $form = self::get_form(self::lastInsertId());
+                $form = self::get_form_by_id(self::lastInsertId());
                 $this->id = $form->id;
                 return $this;
             } else {
                 return $errors;
             }
         }
+    }
+
+    public function edit_persist() {
+        if(self::get_form_by_id($this->id)) {
+             self::execute("UPDATE Forms SET title=:title, description=:description, owner=:owner, is_public=:is_public WHERE id = :id",
+                            ["title" => $this->title, "description" => $this->description, "owner" => $this->owner, "is_public" => $this->is_public ? 1 : 0, "id" => $this->id]);
+
+        } else {
+            self::execute("INSERT INTO Forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)",
+                ["title"=>$this->title, "description"=>$this->description, "owner" =>$this->owner, "is_public"=>$this->is_public ? 1 : 0, "id"=>$this->id ]);
+        }
+
+        return $this;
     }
 
 }
