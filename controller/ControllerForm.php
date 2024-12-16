@@ -10,7 +10,7 @@ require_once 'model/User.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->edit_form();
+        $this->confirm_public_form();
         
     }
 
@@ -62,6 +62,10 @@ class ControllerForm extends Controller {
 
         (new View("edit_form"))->show(["form" => $form, "errors" => $errors]);
 
+    }
+
+    public function confirm_public_form() {
+        (new View("confirm_public_form"))->show([]);
     }
 
 }
