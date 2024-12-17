@@ -10,8 +10,8 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
         <link href="css/styles.css" rel="stylesheet" type="text/css"/>
     </head> 
-    <body>
-         <div class="form-container p-4 bg-dark text-white border border-light">
+    <body class="bg-dark">
+         <div class="form-container p-4 text-white border border-light" style="background-color:#292126">
            <div class="text-center">
 
                 <i class="text-warning bi bi-question-lg" style="font-size:6rem "></i>
@@ -19,8 +19,6 @@
 
            </div> 
         
-           
-
            <div class="text-center text-nowrap">
                 Are you sure you want to make this form public? <br /><br />
                 This will delete all existing "user" shares.
@@ -28,8 +26,10 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2">
-                <button type="button" class="btn btn-danger btn-sm">Yes</button> 
-                <button type="button" class="btn btn-secondary btn-sm">No</button>
+                <form action="form/confirm_public_form" method="post">
+                    <button type="submit" name="confirm" value="yes" class="btn btn-danger btn-sm">Yes</button>
+                    <button type="submit" name="confirm" value="no" class="btn btn-secondary btn-sm">No</button>
+                </form>
             </div>  
 
                             

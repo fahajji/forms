@@ -27,7 +27,7 @@ class Form extends Model {
             return new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
     } 
-
+    
     public function persist() : Form {
         if($this->id == NULL) {
             $errors = $this->validate_title();
