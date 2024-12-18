@@ -28,6 +28,16 @@ class User extends Model {
         }
     }
 
+    public static function get_id_by_user(User $user) : int|false {
+        $query = self::execute("SELECT * FROM Users where user = :user", ["user" =>$user]);
+        $data = $query->fetch();
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            return $data['id'];
+        }
+    }
+
     public function validate_email() : array {
         $errors = [];
         if (!strlen($this->email) > 0) {
