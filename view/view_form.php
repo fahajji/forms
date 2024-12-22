@@ -11,55 +11,90 @@
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
     </head> 
     <header>
-        <div class="py-4 position-relative">
+        <div class="py-1 position-relative">
             <a href="Form/view_forms">
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem;">
                     <i class="text-primary bi bi-arrow-left-short"></i>
                 </div>
             </a>
-            <form id="form" action="form/form" method="post">
-            <div class="position-absolute top-50 end-0 translate-middle me-2">
-                <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                    <i class="text-primary bi bi-floppy"> </i> 
-                </button>
-            </div>
+            <form id="form d-flex flex-row-reverse bd-highlight" action="form/form" method="post">
+
+                <div class="d-flex flex-row-reverse bd-highlight">
+
+                    <div class="p-2 bd-highlight">
+                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <i class="text-primary bi bi-share"></i>
+                        </button>
+                    </div>
+
+                    
+                    <div class="p-2 bd-highlight">
+                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <i class="text-primary bi bi-trash"></i>
+                        </button>
+                    </div>
+                
+
+                    <div class="p-2 bd-highlight">
+                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <i class="text-primary bi bi-pencil"></i>
+                        </button>
+                    </div>
+
+                    
+
+                    <div class="p-2 bd-highlight">
+                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <i class="text-primary bi bi-database-add"></i>
+                        </button>
+                    </div>
+
+
+                    
+                </div>
+            </form>  
         </div>
     </header>
     <body class="bg-dark">
        
         <div class="container-lg mt-4 bg-dark text-white">
-            
-                <div class="mb-3">
-                    <label for="title" class="form-label">Title</label>
-                    <input id="title" name="title" class="bg-dark form-control text-white 
-                        <?php if (!empty($errors)): ?>is-invalid
-                        <?php endif; ?>" 
-                        value="<?= $title ?>">
+            <h2>Form "Data sheet" by </h1>
+            <p>This form is intended to collect your administrative information.</p>
 
-                    <?php if (count($errors) != 0): ?>
-                        <div class='errors'>
-                            <ul>
-                                <?php foreach ($errors as $error): ?>
-                                    <li><?= $error ?></li>
-                                <?php endforeach; ?>
-                            </ul>
-                        </div>
-                    <?php endif; ?>
+            <div class="form-check form-switch" style="display:contents;">
+                <label class="form-check-label" for="flexSwitchCheckDefault">Public :</label>
+                <input class="form-check-input mt-auto" type="checkbox" id="flexSwitchCheckDefault" style="float:none;margin-left:0.5rem; font-size: 1.5rem;">
+            </div>
 
-                 </div>
-            
-                <div class="mb-3">
-                        <label for="description" class="form-label">Description</label>  
-                        <textarea id="description" name="description" class="bg-dark form-control text-white" rows="7" value="<?= $description ?>"> </textarea>
+            <br />
+            <br />
+
+            <p>Questions</p>
+
+            <div class="form-container p-4 text-white border border-light rounded" style="background-color:#292126">
+
+                <div class="d-flex justify-content-end" style="font-size: 2.5rem;">
+                    <i class="text-primary bi bi-arrow-up-short"></i>    
+                    <i class="text-primary bi bi-arrow-down-short"></i>    
                 </div>
-            
-                <div class="mb-3">
-                        
-                        <input id="is_public" name="is_public" type="checkbox" value="<?= $public_form ?>">
-                        <label for="is_public" class="bg-dark form-label">Public form</label>
+
+                <div class="d-flex justify-content-end">
+
+                    <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                        <i class="text-primary bi bi-pencil me-2"></i>
+                    </button>
                     
-                </div>       
-            </form>   
+                    <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                        <i class="text-primary bi bi-trash"></i>
+                    </button>
+                    
+                </div>
+            </div>
+
+            
+            
+                
+             
         </div>
     </body>
 </html>

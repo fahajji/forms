@@ -11,11 +11,11 @@ require_once 'model/User_form_accesses.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->edit_form();
+        $this->form();
         
     }
 
-    public function form() : void {
+    public function add_form() : void {
         $title = '';
         $description = '';
         $owner = User::get_id_by_user($this->get_user_or_redirect());
@@ -35,7 +35,7 @@ class ControllerForm extends Controller {
             }
         }
 
-        (new View("form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, "errors" => $errors]);
+        (new View("add_form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, "errors" => $errors]);
 
     }
     
@@ -84,6 +84,10 @@ class ControllerForm extends Controller {
                 $this->redirect("form", "index");
             }
         }
+    }
+
+    public function form() {
+        (new view("form"))->show();
     }
 
    
