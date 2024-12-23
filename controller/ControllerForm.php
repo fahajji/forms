@@ -5,6 +5,7 @@ require_once 'framework/View.php';
 require_once 'framework/Controller.php';
 require_once 'model/User.php';
 require_once 'model/User_form_accesses.php';
+require_once 'model/Question.php';
 
 
 
@@ -87,7 +88,22 @@ class ControllerForm extends Controller {
     }
 
     public function form() {
-        (new view("form"))->show();
+        $form = Form::get_form_by_id(14);
+        $questions = Question::get_questions_by_id_form(14);
+        (new view("form"))->show(["form" => $form, "questions" => $questions]);
+    }
+
+    public function actionOnQuestion() {
+        $form = Form::get_form_by_id(14);
+        $questions = Question::get_questions_by_id_form(14);
+        if(isset($_POST['down'])) {
+            $idx = $_POST['idx'];
+            Question::inversion_question_down($idx);
+
+            (new view("form"))->show(["form" => $form, "questions" => $questions]);
+
+
+        }
     }
 
    

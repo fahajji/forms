@@ -21,33 +21,35 @@
 
                 <div class="d-flex flex-row-reverse bd-highlight">
 
-                    <div class="p-2 bd-highlight">
-                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                            <i class="text-primary bi bi-share"></i>
-                        </button>
-                    </div>
+                    <a href="">
+                        <div class="p-2 bd-highlight">
+                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                                <i class="text-primary bi bi-share"></i>
+                            </button>
+                        </div>
+                    </a>
 
+                        <div class="p-2 bd-highlight">
+                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                                <i class="text-primary bi bi-trash"></i>
+                            </button>
+                        </div>
                     
-                    <div class="p-2 bd-highlight">
-                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                            <i class="text-primary bi bi-trash"></i>
-                        </button>
-                    </div>
-                
-
-                    <div class="p-2 bd-highlight">
-                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                            <i class="text-primary bi bi-pencil"></i>
-                        </button>
-                    </div>
-
-                    
-
-                    <div class="p-2 bd-highlight">
-                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                            <i class="text-primary bi bi-database-add"></i>
-                        </button>
-                    </div>
+                    <a href="Form/edit_form">
+                        <div class="p-2 bd-highlight">
+                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                                <i class="text-primary bi bi-pencil"></i>
+                            </button>
+                        </div>
+                    </a>
+                        
+                    <a href="Form/add_question">
+                        <div class="p-2 bd-highlight">
+                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                                <i class="text-primary bi bi-database-add"></i>
+                            </button>
+                        </div>
+                    </a>
 
 
                     
@@ -58,43 +60,75 @@
     <body class="bg-dark">
        
         <div class="container-lg mt-4 bg-dark text-white">
-            <h2>Form "Data sheet" by </h1>
+            <h2 class="title">Form "Data sheet" by <?= User::get_fullname_by_id($form->owner) ?></h1>
             <p>This form is intended to collect your administrative information.</p>
 
-            <div class="form-check form-switch" style="display:contents;">
-                <label class="form-check-label" for="flexSwitchCheckDefault">Public :</label>
-                <input class="form-check-input mt-auto" type="checkbox" id="flexSwitchCheckDefault" style="float:none;margin-left:0.5rem; font-size: 1.5rem;">
-            </div>
+            <form action="form/actionOnQuestion" method="post">
 
-            <br />
-            <br />
-
-            <p>Questions</p>
-
-            <div class="form-container p-4 text-white border border-light rounded" style="background-color:#292126">
-
-                <div class="d-flex justify-content-end" style="font-size: 2.5rem;">
-                    <i class="text-primary bi bi-arrow-up-short"></i>    
-                    <i class="text-primary bi bi-arrow-down-short"></i>    
+                <div class="form-check form-switch" style="display:contents;">
+                    <label class="form-check-label" for="flexSwitchCheckDefault">Public :</label>
+                    <input class="form-check-input mt-auto" type="checkbox" id="flexSwitchCheckDefault" style="float:none;margin-left:0.5rem; font-size: 1.5rem;">
                 </div>
 
-                <div class="d-flex justify-content-end">
+                <br />
+                <br />
 
-                    <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                        <i class="text-primary bi bi-pencil me-2"></i>
-                    </button>
-                    
-                    <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                        <i class="text-primary bi bi-trash"></i>
-                    </button>
-                    
-                </div>
-            </div>
+                <p>Questions</p>
 
-            
-            
-                
-             
+                <?php if (count($questions) != 0): ?>
+                    
+                    <?php foreach ($questions as $question): ?>
+                        
+                        <div class="form-container p-4 text-white border border-light rounded mt-3" style="background-color:#292126">
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h3 class="mb-0">
+                                    <div class="title"><?= $question->title ?></div>
+                                </h3>
+                                
+                                <div class="d-flex" style="font-size: 2.5rem;">
+                                    <?php if($question->idx != 1) { ?>
+                                        <button type="submit" name="up" style="background: transparent; border: none; font-size: 2,5rem;">
+                                            <i class="text-primary bi bi-arrow-up-short"></i>
+                                        </button>
+                                    <?php } ?>
+                                    <?php if($question->idx != count($questions)) { ?>
+                                        <button type="submit" name="down" value=<?= $question->idx ?> style="background: transparent; border: none; font-size: 2,5rem;">
+                                            <i class="text-primary bi bi-arrow-down-short"></i>
+                                        </button>
+                                        <input type='text' name='idx' value='<?= $question->idx ?>' hidden>
+                                    <?php } ?>
+                                </div>
+                            </div>
+
+
+                            <div class="description"><?= $question->description ?></div><br />
+                            
+
+                            <div class="d-flex justify-content-between align-items-center mt-3">
+        
+                                <div class="d-flex flex-column">
+                                    <div class="type">Type : <?= $question->type ?></div>
+                                    <div class="required">Required : <?= $question->required ? 'true' : 'false' ?></div>
+                                </div>
+
+                                <div class="d-flex">
+                                    <a href="Form/edit_question">
+                                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                                            <i class="text-primary bi bi-pencil me-2"></i>
+                                        </button>
+                                    </a>
+                                    <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                                        <i class="text-primary bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                    <?php endforeach; ?>
+                <?php endif; ?>
+                <br />
+            </form>
         </div>
     </body>
 </html>
