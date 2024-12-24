@@ -54,7 +54,7 @@
 
                     
                 </div>
-            </form>  
+             
         </div>
     </header>
     <body class="bg-dark">
@@ -63,7 +63,7 @@
             <h2 class="title">Form "Data sheet" by <?= User::get_fullname_by_id($form->owner) ?></h1>
             <p>This form is intended to collect your administrative information.</p>
 
-            <form action="form/actionOnQuestion" method="post">
+            
 
                 <div class="form-check form-switch" style="display:contents;">
                     <label class="form-check-label" for="flexSwitchCheckDefault">Public :</label>
@@ -78,56 +78,58 @@
                 <?php if (count($questions) != 0): ?>
                     
                     <?php foreach ($questions as $question): ?>
+
+                        <form action="form/form#anchor" method="post">
+                            <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
                         
-                        <div class="form-container p-4 text-white border border-light rounded mt-3" style="background-color:#292126">
-                            
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h3 class="mb-0">
-                                    <div class="title"><?= $question->title ?></div>
-                                </h3>
+                            <div class="form-container p-4 text-white border border-light rounded mt-3" id="question-<?= $question->idx ?>" style="background-color:#292126">
                                 
-                                <div class="d-flex" style="font-size: 2.5rem;">
-                                    <?php if($question->idx != 1) { ?>
-                                        <button type="submit" name="up" style="background: transparent; border: none; font-size: 2,5rem;">
-                                            <i class="text-primary bi bi-arrow-up-short"></i>
-                                        </button>
-                                    <?php } ?>
-                                    <?php if($question->idx != count($questions)) { ?>
-                                        <button type="submit" name="down" value=<?= $question->idx ?> style="background: transparent; border: none; font-size: 2,5rem;">
-                                            <i class="text-primary bi bi-arrow-down-short"></i>
-                                        </button>
-                                        <input type='text' name='idx' value='<?= $question->idx ?>' hidden>
-                                    <?php } ?>
-                                </div>
-                            </div>
-
-
-                            <div class="description"><?= $question->description ?></div><br />
-                            
-
-                            <div class="d-flex justify-content-between align-items-center mt-3">
-        
-                                <div class="d-flex flex-column">
-                                    <div class="type">Type : <?= $question->type ?></div>
-                                    <div class="required">Required : <?= $question->required ? 'true' : 'false' ?></div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h3 class="mb-0">
+                                        <div class="title"><?= $question->title ?></div>
+                                    </h3>
+                                    
+                                    <div class="d-flex" style="font-size: 2.5rem;">
+                                        <?php if($question->idx != 1) { ?>
+                                            <button type="submit" name="up" style="background: transparent; border: none; font-size: 2.5rem;">
+                                                <i class="text-primary bi bi-arrow-up-short"></i>
+                                            </button>
+                                        <?php } ?>
+                                        <?php if($question->idx != count($questions)) { ?>
+                                            <button type="submit" name="down" style="background: transparent; border: none; font-size: 2.5rem;">
+                                                <i class="text-primary bi bi-arrow-down-short"></i> 
+                                            </button>
+                                        <?php } ?>
+                                    </div>
                                 </div>
 
-                                <div class="d-flex">
-                                    <a href="Form/edit_question">
+
+                                <div class="description"><?= $question->description ?></div><br />
+                                
+
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+            
+                                    <div class="d-flex flex-column">
+                                        <div class="type">Type : <?= $question->type ?></div>
+                                        <div class="required">Required : <?= $question->required ? 'true' : 'false' ?></div>
+                                    </div>
+
+                                    <div class="d-flex">
+                                        <a href="Form/edit_form">
+                                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                                                <i class="text-primary bi bi-pencil me-2"></i>
+                                            </button>
+                                        </a>
                                         <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                            <i class="text-primary bi bi-pencil me-2"></i>
+                                            <i class="text-primary bi bi-trash"></i>
                                         </button>
-                                    </a>
-                                    <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                        <i class="text-primary bi bi-trash"></i>
-                                    </button>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        
+                            </form>
                     <?php endforeach; ?>
                 <?php endif; ?>
-                <br />
+                <br />    
             </form>
         </div>
     </body>

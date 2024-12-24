@@ -89,22 +89,32 @@ class ControllerForm extends Controller {
 
     public function form() {
         $form = Form::get_form_by_id(14);
-        $questions = Question::get_questions_by_id_form(14);
-        (new view("form"))->show(["form" => $form, "questions" => $questions]);
-    }
+        
 
-    public function actionOnQuestion() {
-        $form = Form::get_form_by_id(14);
-        $questions = Question::get_questions_by_id_form(14);
         if(isset($_POST['down'])) {
             $idx = $_POST['idx'];
-            Question::inversion_question_down($idx);
-
-            (new view("form"))->show(["form" => $form, "questions" => $questions]);
-
-
+            Question::inversion_question($idx, $idx + 1, 14);
+            $questions = Question::get_questions_by_id_form(14);
+            
+            header("Location: form/form#question-$idx");
+            exit;
+            
         }
-    }
+
+        if(isset($_POST['up'])) {
+            $idx = $_POST['idx'];
+            Question::inversion_question($idx, $idx - 1, 14);
+            $questions = Question::get_questions_by_id_form(14);
+            
+            header("Location: form/form#question-$idx");
+            exit;
+            
+        }
+
+        $questions = Question::get_questions_by_id_form(14);
+        (new view("form"))->show(["form" => $form, "questions" => $questions]);
+
+        }   
 
    
    

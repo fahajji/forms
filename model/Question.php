@@ -18,8 +18,8 @@ class Question extends Model {
         
     }
 
-    public static function get_question_bi_idx(int $idx) : Question|false {
-        $query = self::execute("SELECT * FROM Questions WHERE idx = :idx", ["idx" => $idx]);
+    public static function get_question_by_idx_and_form(int $idx, int $form) : Question|false {
+        $query = self::execute("SELECT * FROM Questions WHERE idx = :idx AND form = :form", ["idx" => $idx, "form" => $form]);
         $row = $query->fetch();
         if($query->rowCount() == 0) {
             return false;
@@ -28,19 +28,25 @@ class Question extends Model {
         }
     }
 
-    public static function inversion_question_down(int $idx) : void {
-        $replaced = self::get_question_bi_idx($idx);
-        $replacement = self::get_question_bi_idx($idx + 1);
+    public static function inversion_question(int $old_idx, $new_idx, int $form): void {
+        
+        $replaced = self::get_question_by_idx_and_form($old_idx, $form);
+        $replacement = self::get_question_by_idx_and_form($new_idx, $form);
 
-
-        /* self::execute("UPDATE Questions SET form=:form, idx=:idx, title=:title, type=:type, required=:required, description=:description, id=:id
-         WHERE idx=:idx + 1", 
-        ["form"=>$replaced->form, "idx"=>$replaced->idx, "title"=>$replaced->title, "type"=>$replaced->type, "required"=>$replaced->required, 
-        "description"=>$replaced->description, "id"=>$replaced->id]);
-
-        self::execute("UPDATE Questions SET form=:form, idx=:idx, title=:title, type=:type, required=:required, description=:description, id=:id
-         WHERE idx=:idx", 
-        ["form"=>$replacement->form, "idx"=>$replacement->idx, "title"=>$replacement->title, "type"=>$replacement->type, "required"=>$replacement->required, 
-        "description"=>$replacement->description, "id"=>$replacement->id]); */
+        
+        self::execute(
+            "UPDATE Questions SET idx = :tmp_idx WHERE idx = :current_idx AND form = :form",
+            ["tmp_idx" => 99, "current_idx" => $replaced->idx, "form" => $form]
+        );
+    
+        self::execute(
+            "UPDATE Questions SET idx = :new_idx WHERE idx = :current_idx AND form = :form",
+            ["new_idx" => $replaced->idx, "current_idx" => $replacement->idx, "form" => $form]
+        );
+    
+        self::execute(
+            "UPDATE Questions SET idx = :new_idx WHERE idx = :tmp_idx AND form = :form",
+            ["new_idx" => $replacement->idx, "tmp_idx" => 99, "form" => $form]
+        );
     }
 }
