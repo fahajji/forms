@@ -12,7 +12,7 @@ require_once 'model/Question.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->form();
+        $this->confirm_delete_question();
         
     }
 
@@ -111,10 +111,21 @@ class ControllerForm extends Controller {
             
         }
 
+        if (isset($_POST['trash'])) {
+            (new View("confirm_delete_question"))->show(["form" => $form]);
+        }
+
         $questions = Question::get_questions_by_id_form(14);
         (new view("form"))->show(["form" => $form, "questions" => $questions]);
 
-        }   
+        } 
+        
+        public function confirm_delete_question() : void {
+            $form = Form::get_form_by_id(14);
+            $questions = Question::get_questions_by_id_form($form->id);
+            (new View("confirm_delete_question"))->show(["questions" => $questions]);
+
+        }
 
    
    

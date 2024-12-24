@@ -30,7 +30,7 @@
                     </a>
 
                         <div class="p-2 bd-highlight">
-                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <i class="text-primary bi bi-trash"></i>
                             </button>
                         </div>
