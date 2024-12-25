@@ -1,6 +1,7 @@
 <?php
 
 require_once "framework/Model.php";
+require_once 'model/Answer.php';
 
 class Question extends Model {
     public function __construct(public int $form, public int $idx, public string $title, public string $type, public bool $required, public ?string $description = NULL, public ?int $id = NULL) {
@@ -28,6 +29,28 @@ class Question extends Model {
         }
     }
 
+    //suppression de la question par son id et de ses dépendances
+    public static function delete_question(int $id) : bool {
+        $query = self::execute("DELETE FROM Questions WHERE id = :id", ["id" => $id]);
+        if ($query->rowCount() > 0) {
+            return true;
+        } else {
+            return false;
+        }
+
+        Answer::delete_answers($id);
+
+        $instances[] = Answer::get_instances_by_question($id);
+        foreach($instances as $row) {
+            $query = self::execute("DELETE FROM Instances WHERE instance = :instance", ["instance" => $row->instance]);
+            
+        }
+
+        
+     }
+
+
+    //gestion de la montée ou la déscente d'une question dans l'ordre d'affichage des questions
     public static function inversion_question(int $old_idx, $new_idx, int $form): void {
         
         $replaced = self::get_question_by_idx_and_form($old_idx, $form);

@@ -50,9 +50,6 @@
                             </button>
                         </div>
                     </a>
-
-
-                    
                 </div>
              
         </div>
@@ -81,6 +78,8 @@
 
                         <form action="form/form#anchor" method="post">
                             <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
+                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                          
                         
                             <div class="form-container p-4 text-white border border-light rounded mt-3" id="question-<?= $question->idx ?>" style="background-color:#292126">
                                 
@@ -120,9 +119,13 @@
                                                 <i class="text-primary bi bi-pencil me-2"></i>
                                             </button>
                                         </a>
-                                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                            <i class="text-primary bi bi-trash"></i>
-                                        </button>
+                                        <form action="form/confirm_delete_question" method="post">
+                                            <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                            <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
+                                                <i class="text-primary bi bi-trash"></i>
+                                            </button>
+                                        </form>
                                     </div>
                                 </div>
                             </div>

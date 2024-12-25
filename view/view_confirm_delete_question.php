@@ -2,7 +2,7 @@
 <html>
     <head>
         <meta charset="UTF-8">
-        <title>Confirm detele question ? </title>
+        <title>Confirmation delete question</title>
         <base href="<?= $web_root ?>"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -26,15 +26,18 @@
            </div> 
         
            <div class="text-center text-wrap">
-                Do you really want to delete question "" and all of its dependencies ? <br /><br />
+                Do you really want to delete question "<?= $question_trash->title?>" and all of its dependencies ? <br /><br />
                 This process cannot be undone.
                 <br /><br />
             </div>
 
             <div class="d-flex justify-content-center gap-2">
-                <form action="form/confirm_public_form" method="post">
-                    <button type="submit" name="cancel" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>    
-                    <button type="submit" name="delete" value="delete" class="btn btn-danger btn-sm">Delete</button>
+                <form action="form/confirm_delete_question" method="post">
+                    <input type="hidden" name="id" value="<?= htmlspecialchars($question_trash->id, ENT_QUOTES) ?>">
+                    
+
+                    <button type="submit" name="confirm" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>    
+                    <button type="submit" name="confirm" value="delete" class="btn btn-danger btn-sm">Delete</button>
                 </form>
             </div>  
 

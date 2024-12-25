@@ -12,10 +12,11 @@ require_once 'model/Question.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->confirm_delete_question();
+        $this->form();
         
     }
 
+    //gestion de l'ajout d'un formulaire
     public function add_form() : void {
         $title = '';
         $description = '';
@@ -40,12 +41,12 @@ class ControllerForm extends Controller {
 
     }
     
-
+    //gestion de l'edit du formulaire
     public function edit_form() : void {
         $form = Form::get_form_by_id(3);
         $errors = [];
 
-        
+        //Affichage de la fenêtre de confirmation pour rendre un un formulaire public 
         if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
             $title = $_POST['title'];
             $description = $_POST['description'];
@@ -72,6 +73,7 @@ class ControllerForm extends Controller {
 
     }
 
+    //gestion de la confirmation pour rendre un formulaire public
     public function confirm_public_form() : void {
         $form = Form::get_form_by_id(14);
         if (isset($_POST['confirm'])) {
@@ -88,13 +90,13 @@ class ControllerForm extends Controller {
     }
 
     public function form() {
-        $form = Form::get_form_by_id(14);
+        $form = Form::get_form_by_id(15);
         
-
+        //gestion du changement d'ordre de l'affichage des questions
         if(isset($_POST['down'])) {
             $idx = $_POST['idx'];
-            Question::inversion_question($idx, $idx + 1, 14);
-            $questions = Question::get_questions_by_id_form(14);
+            Question::inversion_question($idx, $idx + 1, 15);
+            $questions = Question::get_questions_by_id_form(15);
             
             header("Location: form/form#question-$idx");
             exit;
@@ -103,28 +105,40 @@ class ControllerForm extends Controller {
 
         if(isset($_POST['up'])) {
             $idx = $_POST['idx'];
-            Question::inversion_question($idx, $idx - 1, 14);
-            $questions = Question::get_questions_by_id_form(14);
+            Question::inversion_question($idx, $idx - 1, 15);
+            $questions = Question::get_questions_by_id_form(15);
             
             header("Location: form/form#question-$idx");
             exit;
             
         }
-
-        if (isset($_POST['trash'])) {
-            (new View("confirm_delete_question"))->show(["form" => $form]);
+        //gestion de l'affichage de la fenête de confirmation de la suppression de la question
+        if (isset($_POST['trash']) && isset($_POST['idx']) && isset($_POST['form'])) {
+            $idx = $_POST['idx'];
+            $form = $_POST['form'];
+            $question_trash = Question::get_question_by_idx_and_form($idx, $form);
+            (new View("confirm_delete_question"))->show(["question_trash" => $question_trash]);
+            return;
         }
 
-        $questions = Question::get_questions_by_id_form(14);
+        $questions = Question::get_questions_by_id_form(15);
         (new view("form"))->show(["form" => $form, "questions" => $questions]);
 
         } 
-        
-        public function confirm_delete_question() : void {
-            $form = Form::get_form_by_id(14);
-            $questions = Question::get_questions_by_id_form($form->id);
-            (new View("confirm_delete_question"))->show(["questions" => $questions]);
 
+        //gestion de la suprpresion de la question
+        public function confirm_delete_question() : void {
+            if(isset($_POST['confirm'])) {
+                if ($_POST['confirm'] === 'delete') {
+                    $id = $_POST['id'];
+                    Question::delete_question($id);
+                    $this->redirect("form", "form");
+                    
+                } elseif($_POST['confirm'] === "cancel") {
+                    $this->redirect("form", "form");
+                }
+
+            }
         }
 
    
