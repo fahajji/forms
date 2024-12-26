@@ -8,5 +8,16 @@ class Instance extends Model {
         
     }
 
+    public static function get_instances_by_form(int $form) : array {
+        $query = self::execute("SELECT * FROM Instances WHERE form = :form", ["form" => $form]);
+        $data = $query->fetchAll();
+        $instances = [];
+        foreach($data as $row) {
+            $instances[] = new Instance($row['form'], $row['user'], $row['started'], $row['completed'], $row['id']);
+        }
+
+        return $instances;
+    }
+
     
 }

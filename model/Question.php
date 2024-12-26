@@ -30,22 +30,26 @@ class Question extends Model {
     }
 
     //suppression de la question par son id et de ses dépendances
-    public static function delete_question(int $id) : bool {
-        $query = self::execute("DELETE FROM Questions WHERE id = :id", ["id" => $id]);
-        if ($query->rowCount() > 0) {
-            return true;
-        } else {
+    public static function delete_question(int $id_question, $id_form) : bool {
+        $query = self::execute("DELETE FROM Questions WHERE id = :id", ["id" => $id_question]);
+        if($query->rowCount() == 0) {
+            return false;
+        }
+        
+        
+        //Récupération des instances à supprimer
+        $instances = Instance::get_instances_by_form($id_form);
+        foreach($instances as $row) {
+            $query = self::execute("DELETE FROM Instances WHERE id = :id AND form = :form", ["id" => $row->id, "form" => $id_form]);  
+        }
+
+        if($query->rowCount() == 0) {
             return false;
         }
 
-        Answer::delete_answers($id);
+        Answer::delete_answers($id_question);
 
-        $instances[] = Answer::get_instances_by_question($id);
-        foreach($instances as $row) {
-            $query = self::execute("DELETE FROM Instances WHERE instance = :instance", ["instance" => $row->instance]);
-            
-        }
-
+        return true;
         
      }
 

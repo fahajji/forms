@@ -33,9 +33,9 @@
 
             <div class="d-flex justify-content-center gap-2">
                 <form action="form/confirm_delete_question" method="post">
-                    <input type="hidden" name="id" value="<?= htmlspecialchars($question_trash->id, ENT_QUOTES) ?>">
+                    <input type="hidden" name="question_trash" value="<?= htmlspecialchars($question_trash->id, ENT_QUOTES) ?>">
+                    <input type="hidden" name="form" value="<?= htmlspecialchars($question_trash->form, ENT_QUOTES) ?>">
                     
-
                     <button type="submit" name="confirm" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>    
                     <button type="submit" name="confirm" value="delete" class="btn btn-danger btn-sm">Delete</button>
                 </form>

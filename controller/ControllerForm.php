@@ -130,8 +130,9 @@ class ControllerForm extends Controller {
         public function confirm_delete_question() : void {
             if(isset($_POST['confirm'])) {
                 if ($_POST['confirm'] === 'delete') {
-                    $id = $_POST['id'];
-                    Question::delete_question($id);
+                    $id_question = $_POST['question_trash'];
+                    $id_form = $_POST['form'];
+                    Question::delete_question($id_question, $id_form);
                     $this->redirect("form", "form");
                     
                 } elseif($_POST['confirm'] === "cancel") {
