@@ -121,7 +121,7 @@ class ControllerForm extends Controller {
             return;
         }
         
-        //Formulaire read-only pour les formulaires faisant l'objet d'au moins une isntance
+        //Formulaire read-only pour les formulaires faisant l'objet d'au moins une instance
         if(!empty(Instance::get_instances_by_form($form->id))) {
             $questions = Question::get_questions_by_id_form($form->id);
             (new view("form_read_only"))->show(["form" => $form, "questions" => $questions]);
@@ -153,7 +153,7 @@ class ControllerForm extends Controller {
         public function confirm_delete_instances() : void {
             if (isset($_POST['delete_instances'])) {
                 $id_form = $_POST['form'];
-                (new view("confirm_delete_instances"))->show(['id_form' => $id_form]);
+                (new view("confirm_delete_instances"))->show(["id_form" => $id_form]);
                 return;
             }
 
@@ -166,6 +166,29 @@ class ControllerForm extends Controller {
                 } elseif ($_POST['confirm'] == 'no') {
                     $this->redirect("form", "form");
                 }
+            }
+        }
+
+        //gestion de la suppresion d'un formulaire et des dépendances 
+        public function confirm_delete_form() : void {
+            if (isset($_POST['trash'])) {
+                $id_form = $_POST['form'];
+                $form_trash = Form::get_form_by_id($id_form);
+                (new View("confirm_delete_form"))->show(["id_form" => $id_form, "form_trash" => $form_trash]);
+                return;
+            }
+
+            if(isset($_POST['confirm'])) {
+                if ($_POST['confirm'] === 'delete') {
+                    $id_form = $_POST['form_trash'];
+                    $form_trash = Form::get_form_by_id($id_form);
+                    $form_trash->delete();
+                    $this->redirect("form", "form");
+                    
+                } elseif($_POST['confirm'] === "cancel") {
+                    $this->redirect("form", "form");
+                }
+
             }
         }
 

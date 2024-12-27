@@ -17,8 +17,6 @@
                     <span class="text-rimary material-symbols-outlined">arrow_back</span>
                 </div>
             </a>
-            <form id="form d-flex flex-row-reverse bd-highlight" action="form/form" method="post">
-
                 <div class="d-flex flex-row-reverse bd-highlight">
 
                     <a href="">
@@ -28,12 +26,15 @@
                             </button>
                         </div>
                     </a>
-
+                    <!--  Formulaire renvoyant à la page de confirmation de suppresion du formulaire  -->
+                    <form action="form/confirm_delete_form" method="post">
+                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">delete</span>
                             </button>
                         </div>
+                    </form>
                     
                     <a href="Form/edit_form">
                         <div class="p-2 bd-highlight">
@@ -134,7 +135,6 @@
                     <?php endforeach; ?>
                 <?php endif; ?>
                 <br />    
-            </form>
         </div>
     </body>
 </html>

@@ -33,12 +33,15 @@
                             </button>
                         </div>
                     </a>
-
+                    <!--  Formulaire renvoyant à la page de confirmation de suppresion du formulaire  -->
+                    <form action="form/confirm_delete_form" method="post">
+                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">delete</span>
                             </button>
                         </div>
+                    </form>
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion des instances du formulaire  -->
                     <form action="form/confirm_delete_instances" method="post">
                         <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">

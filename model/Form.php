@@ -59,4 +59,15 @@ class Form extends Model {
         return $this;
     }
 
+    public function delete() : void {
+        if(self::get_form_by_id($this->id)) {
+            $query = self::execute("DELETE FROM Forms WHERE id = :id", ["id" => $this->id]);
+            $questions = Question::get_questions_by_id_form($this->id);
+            foreach($questions as $row) {
+                Question::delete_question($row->id, $this->id);
+            }
+        }
+
+    }
+
 }
