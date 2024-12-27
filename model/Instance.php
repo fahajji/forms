@@ -19,5 +19,16 @@ class Instance extends Model {
         return $instances;
     }
 
+    public static function delete_instances_by_form(int $form) : bool {
+        $data = self::get_instances_by_form($form);
+        foreach($data as $row) {
+            $query = self::execute("DELETE FROM Instances WHERE form = :form", ["form" => $form]);  
+            if($query->rowCount() == 0) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     
 }

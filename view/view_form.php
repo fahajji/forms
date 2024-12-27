@@ -7,14 +7,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
     </head> 
     <header>
-        <div class="py-1 position-relative">
+        <div class="py-1 position-relative" style="border-bottom: 1px solid grey;">
             <a href="Form/view_forms">
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem;">
-                    <i class="text-primary bi bi-arrow-left-short"></i>
+                    <span class="text-rimary material-symbols-outlined">arrow_back</span>
                 </div>
             </a>
             <form id="form d-flex flex-row-reverse bd-highlight" action="form/form" method="post">
@@ -24,21 +24,21 @@
                     <a href="">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                <i class="text-primary bi bi-share"></i>
+                                <span class="text-primary material-symbols-outlined">share</span>
                             </button>
                         </div>
                     </a>
 
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                <i class="text-primary bi bi-trash"></i>
+                                <span class="text-primary material-symbols-outlined">delete</span>
                             </button>
                         </div>
                     
                     <a href="Form/edit_form">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                <i class="text-primary bi bi-pencil"></i>
+                                <span class="text-primary material-symbols-outlined">edit</span>
                             </button>
                         </div>
                     </a>
@@ -46,7 +46,7 @@
                     <a href="Form/add_question">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                <i class="text-primary bi bi-database-add"></i>
+                                <span class="text-primary material-symbols-outlined">splitscreen_add</span>
                             </button>
                         </div>
                     </a>
@@ -64,13 +64,14 @@
 
                 <div class="form-check form-switch" style="display:contents;">
                     <label class="form-check-label" for="flexSwitchCheckDefault">Public :</label>
-                    <input class="form-check-input mt-auto" type="checkbox" id="flexSwitchCheckDefault" style="float:none;margin-left:0.5rem; font-size: 1.5rem;">
+                    <input class="form-check-input mt-auto" type="checkbox" id="flexSwitchCheckDefault" style="float:none;margin-left:0.5rem; font-size: 1.5rem;" 
+                    <?= $form->is_public == 1 ? 'checked' : '' ?>>
                 </div>
 
                 <br />
                 <br />
 
-                <p>Questions</p>
+                <h3>Questions</h3>
 
                 <?php if (count($questions) != 0): ?>
                     
@@ -81,7 +82,7 @@
                             <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                           
                         
-                            <div class="form-container p-4 text-white border border-light rounded mt-3" id="question-<?= $question->idx ?>" style="background-color:#292126">
+                            <div class="form-container p-4 text-white rounded mt-3" id="question-<?= $question->idx ?>" style="background-color:#292126; border: 1px solid grey;">
                                 
                                 <div class="d-flex justify-content-between align-items-center">
                                     <h3 class="mb-0">
@@ -91,19 +92,19 @@
                                     <div class="d-flex" style="font-size: 2.5rem;">
                                         <?php if($question->idx != 1) { ?>
                                             <button type="submit" name="up" style="background: transparent; border: none; font-size: 2.5rem;">
-                                                <i class="text-primary bi bi-arrow-up-short"></i>
+                                                <span class="text-primary material-symbols-outlined">arrow_upward</span>
                                             </button>
                                         <?php } ?>
                                         <?php if($question->idx != count($questions)) { ?>
                                             <button type="submit" name="down" style="background: transparent; border: none; font-size: 2.5rem;">
-                                                <i class="text-primary bi bi-arrow-down-short"></i> 
+                                            <span class="text-primary material-symbols-outlined">arrow_downward</span>
                                             </button>
                                         <?php } ?>
                                     </div>
                                 </div>
 
 
-                                <div class="description"><?= $question->description ?></div><br />
+                                <div class="description"><i><?= $question->description ?></i></div>
                                 
 
                                 <div class="d-flex justify-content-between align-items-center mt-3">
@@ -116,14 +117,14 @@
                                     <div class="d-flex">
                                         <a href="Form/edit_form">
                                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                                <i class="text-primary bi bi-pencil me-2"></i>
+                                                <span class="text-primary material-symbols-outlined">edit</span>
                                             </button>
                                         </a>
                                         <form action="form/confirm_delete_question" method="post">
                                             <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
                                             <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                                             <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
-                                                <i class="text-primary bi bi-trash"></i>
+                                                <span class="text-primary material-symbols-outlined">delete</span>
                                             </button>
                                         </form>
                                     </div>

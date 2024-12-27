@@ -90,13 +90,13 @@ class ControllerForm extends Controller {
     }
 
     public function form() {
-        $form = Form::get_form_by_id(15);
-        
+        $form = Form::get_form_by_id(16);
+
         //gestion du changement d'ordre de l'affichage des questions
         if(isset($_POST['down'])) {
             $idx = $_POST['idx'];
-            Question::inversion_question($idx, $idx + 1, 15);
-            $questions = Question::get_questions_by_id_form(15);
+            Question::inversion_question($idx, $idx + 1, $form->id);
+            $questions = Question::get_questions_by_id_form($form->id);
             
             header("Location: form/form#question-$idx");
             exit;
@@ -105,8 +105,8 @@ class ControllerForm extends Controller {
 
         if(isset($_POST['up'])) {
             $idx = $_POST['idx'];
-            Question::inversion_question($idx, $idx - 1, 15);
-            $questions = Question::get_questions_by_id_form(15);
+            Question::inversion_question($idx, $idx - 1, $form->id);
+            $questions = Question::get_questions_by_id_form($form->id);
             
             header("Location: form/form#question-$idx");
             exit;
@@ -120,13 +120,20 @@ class ControllerForm extends Controller {
             (new View("confirm_delete_question"))->show(["question_trash" => $question_trash]);
             return;
         }
+        
+        //Formulaire read-only pour les formulaires faisant l'objet d'au moins une isntance
+        if(!empty(Instance::get_instances_by_form($form->id))) {
+            $questions = Question::get_questions_by_id_form($form->id);
+            (new view("form_read_only"))->show(["form" => $form, "questions" => $questions]);
+            return;
+        }
 
-        $questions = Question::get_questions_by_id_form(15);
+        $questions = Question::get_questions_by_id_form($form->id);
         (new view("form"))->show(["form" => $form, "questions" => $questions]);
 
         } 
 
-        //gestion de la suprpresion de la question
+        //gestion de la suppression d'une question d'un formulaire
         public function confirm_delete_question() : void {
             if(isset($_POST['confirm'])) {
                 if ($_POST['confirm'] === 'delete') {
@@ -139,6 +146,26 @@ class ControllerForm extends Controller {
                     $this->redirect("form", "form");
                 }
 
+            }
+        }
+
+        //gestion de la suppresion des instances d'un formulaire 
+        public function confirm_delete_instances() : void {
+            if (isset($_POST['delete_instances'])) {
+                $id_form = $_POST['form'];
+                (new view("confirm_delete_instances"))->show(['id_form' => $id_form]);
+                return;
+            }
+
+            if (isset($_POST['confirm'])) {
+                if ($_POST['confirm'] == 'yes') {
+                    $id_form = $_POST['form'];
+                    Instance::delete_instances_by_form($id_form);
+                    $this->redirect("form", "form");
+    
+                } elseif ($_POST['confirm'] == 'no') {
+                    $this->redirect("form", "form");
+                }
             }
         }
 
