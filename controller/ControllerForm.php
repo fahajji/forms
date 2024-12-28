@@ -5,17 +5,19 @@ require_once 'framework/View.php';
 require_once 'framework/Controller.php';
 require_once 'model/User.php';
 require_once 'model/User_form_accesses.php';
+require_once 'model/Question.php';
 
 
 
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->edit_form();
+        $this->form();
         
     }
 
-    public function form() : void {
+    //gestion de l'ajout d'un formulaire 
+    public function add_form() : void {
         $title = '';
         $description = '';
         $owner = User::get_id_by_user($this->get_user_or_redirect());
@@ -35,56 +37,189 @@ class ControllerForm extends Controller {
             }
         }
 
-        (new View("form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, "errors" => $errors]);
+        (new View("add_form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, "errors" => $errors]);
 
     }
     
-
+    //gestion de l'edit du formulaire
     public function edit_form() : void {
-        $form = Form::get_form_by_id(3);
         $errors = [];
-
+        //Récupère les données du formulaire à éditer
+        if(isset($_POST['id_form'])) {
+            $id_form = $_POST['id_form'];
+            $form = Form::get_form_by_id($id_form);
+            $errors = [];
         
-        if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
-            $title = $_POST['title'];
-            $description = $_POST['description'];
-            $is_public = isset($_POST['is_public']) ? 1 : 0;  
+            //Récupère les modification apporter au formulaire 
+            if (isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
+                $id_form = $_POST['id_form'];
+                $title = $_POST['title'];
+                $description = $_POST['description'];
+                $is_public = isset($_POST['is_public']) ? 1 : 0;  
 
-            $form->title = $title;
-            $form->description = $description;
+                $form = Form::get_form_by_id($id_form);
+                $form->title = $title;
+                $form->description = $description;
+                
+                //vérifie si le formulaire est public et s'il a un partage de type 'user'
+                if($is_public == 1 && User_form_accesses::get_user_access_by_form($form->id)) {
+                    (new View("confirm_public_form"))->show(["form" => $form]);
+                    return;
+                    
+                }
             
-            if ($is_public == 1 && User_form_accesses::get_user_access_by_form($form->id)) {
+                $form->is_public = $is_public;
+                $errors = $form->validate_title();
+                if (count($errors) == 0) {
+                    $form->edit_persist();
+                    $this->redirect("form", "form");
+
+                }
+            }
+
+            (new View("edit_form"))->show(["form" => $form, "errors" => $errors]);
+         
+        }
+    }
+
+    //gestion de la modification du status public ou non d'un formulaire
+    public function confirm_public_form() : void {
+        //Affiche une page de confirmation si le formulaire est rendu public
+        if (isset($_POST['is_public'])) {
+            $is_public = $_POST['is_public'] ? 1 : 0;
+            $id_form = $_POST['id_form'];
+            $form = Form::get_form_by_id($id_form);
+            if($is_public == 1) {
                 (new View("confirm_public_form"))->show(["form" => $form]);
                 return;
-                
-            }
-        
-    
-            $form->is_public = $is_public;
-            $errors = $form->validate_title();
-            if (count($errors) == 0) {
+            // Sinon la modification est enregistrée
+            } else {
+                $form = Form::get_form_by_id($id_form);
+                $form->is_public = 0;
                 $form->edit_persist();
+                $this->redirect("form", "form");
+                
             }
         }
     
-        (new View("edit_form"))->show(["form" => $form, "errors" => $errors]);
-
-    }
-
-    public function confirm_public_form() : void {
-        $form = Form::get_form_by_id(14);
+        //gestion de la page de confirmation 
         if (isset($_POST['confirm'])) {
             if ($_POST['confirm'] === 'yes') {
+                $id_form = $_POST['id_form'];
+                $form = Form::get_form_by_id($id_form);
                 User_form_accesses::delete($form->id);
                 $form->is_public = 1;
                 $form->edit_persist();
                 $this->redirect("form", "index");
 
             } elseif ($_POST['confirm'] === 'no') {
-                $this->redirect("form", "index");
+                $this->redirect("form", "form");
             }
         }
     }
+
+    public function form() {
+        $form = Form::get_form_by_id(2);
+
+        //gestion du changement d'ordre de l'affichage des questions
+        if(isset($_POST['down'])) {
+            $idx = $_POST['idx'];
+            Question::inversion_question($idx, $idx + 1, $form->id);
+            $questions = Question::get_questions_by_id_form($form->id);
+            
+            header("Location: form/form#question-$idx");
+            exit;
+            
+        }
+
+        if(isset($_POST['up'])) {
+            $idx = $_POST['idx'];
+            Question::inversion_question($idx, $idx - 1, $form->id);
+            $questions = Question::get_questions_by_id_form($form->id);
+            
+            header("Location: form/form#question-$idx");
+            exit;
+            
+        }
+        //gestion de l'affichage de la fenête de confirmation de la suppression de la question
+        if (isset($_POST['trash']) && isset($_POST['idx']) && isset($_POST['form'])) {
+            $idx = $_POST['idx'];
+            $form = $_POST['form'];
+            $question_trash = Question::get_question_by_idx_and_form($idx, $form);
+            (new View("confirm_delete_question"))->show(["question_trash" => $question_trash]);
+            return;
+        }
+        
+        //Formulaire read-only pour les formulaires faisant l'objet d'au moins une instance
+        if(!empty(Instance::get_instances_by_form($form->id))) {
+            $questions = Question::get_questions_by_id_form($form->id);
+            (new view("form_read_only"))->show(["form" => $form, "questions" => $questions]);
+            return;
+        }
+
+        $questions = Question::get_questions_by_id_form($form->id);
+        (new view("form"))->show(["form" => $form, "questions" => $questions]);
+
+        } 
+
+        //gestion de la suppression d'une question d'un formulaire
+        public function confirm_delete_question() : void {
+            if(isset($_POST['confirm'])) {
+                if ($_POST['confirm'] === 'delete') {
+                    $id_question = $_POST['question_trash'];
+                    $id_form = $_POST['form'];
+                    Question::delete_question($id_question, $id_form);
+                    $this->redirect("form", "form");
+                    
+                } elseif($_POST['confirm'] === "cancel") {
+                    $this->redirect("form", "form");
+                }
+
+            }
+        }
+
+        //gestion de la suppresion des instances d'un formulaire 
+        public function confirm_delete_instances() : void {
+            if (isset($_POST['delete_instances'])) {
+                $id_form = $_POST['form'];
+                (new view("confirm_delete_instances"))->show(["id_form" => $id_form]);
+                return;
+            }
+
+            if (isset($_POST['confirm'])) {
+                if ($_POST['confirm'] == 'yes') {
+                    $id_form = $_POST['form'];
+                    Instance::delete_instances_by_form($id_form);
+                    $this->redirect("form", "form");
+    
+                } elseif ($_POST['confirm'] == 'no') {
+                    $this->redirect("form", "form");
+                }
+            }
+        }
+
+        //gestion de la suppresion d'un formulaire et des dépendances 
+        public function confirm_delete_form() : void {
+            if (isset($_POST['trash'])) {
+                $id_form = $_POST['form'];
+                $form_trash = Form::get_form_by_id($id_form);
+                (new View("confirm_delete_form"))->show(["id_form" => $id_form, "form_trash" => $form_trash]);
+                return;
+            }
+
+            if(isset($_POST['confirm'])) {
+                if ($_POST['confirm'] === 'delete') {
+                    $id_form = $_POST['form_trash'];
+                    $form_trash = Form::get_form_by_id($id_form);
+                    $form_trash->delete();
+                    $this->redirect("form", "form");
+                    
+                } elseif($_POST['confirm'] === "cancel") {
+                    $this->redirect("form", "form");
+                }
+
+            }
+        }
 
    
    

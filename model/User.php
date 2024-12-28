@@ -38,6 +38,16 @@ class User extends Model {
         }
     }
 
+    public static function get_fullname_by_id(int $id) : String|false {
+        $query = self::execute("SELECT * FROM users WHERE id = :id", ["id" =>$id]);
+        $data = $query->fetch();
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            return $data["full_name"];
+        }
+    }
+
     public function validate_email() : array {
         $errors = [];
         if (!strlen($this->email) > 0) {
