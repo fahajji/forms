@@ -27,6 +27,7 @@
 
             <div class="d-flex justify-content-center gap-2">
                 <form action="form/confirm_public_form" method="post">
+                    <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                     <button type="submit" name="confirm" value="yes" class="btn btn-danger btn-sm">Yes</button>
                     <button type="submit" name="confirm" value="no" class="btn btn-secondary btn-sm">No</button>
                 </form>

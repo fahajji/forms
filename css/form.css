@@ -20,3 +20,23 @@ header {
     border-color: #28a745; 
     border-width: 2px;
 }
+
+.form-check {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem; /* Espace entre le label et le toggle */
+}
+
+.toggle-icon {
+    transition: color 0.3s ease, transform 0.3s ease;
+}
+
+.toggle-icon[data-state="on"] {
+    color: green;
+    transform: rotate(0deg);
+}
+
+.toggle-icon[data-state="off"] {
+    color: red;
+    transform: rotate(-180deg);
+}

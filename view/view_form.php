@@ -19,13 +19,13 @@
             </a>
                 <div class="d-flex flex-row-reverse bd-highlight">
 
-                    <a href="">
+                   
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">share</span>
                             </button>
                         </div>
-                    </a>
+                    
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion du formulaire  -->
                     <form action="form/confirm_delete_form" method="post">
                         <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
@@ -36,21 +36,21 @@
                         </div>
                     </form>
                     
-                    <a href="Form/edit_form">
+                    <form action="form/edit_form" method="post">
+                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">edit</span>
                             </button>
                         </div>
-                    </a>
-                        
-                    <a href="Form/add_question">
+                    </form>
+                
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">splitscreen_add</span>
                             </button>
                         </div>
-                    </a>
+                    
                 </div>
              
         </div>
@@ -58,19 +58,24 @@
     <body class="bg-dark">
        
         <div class="container-lg mt-4 bg-dark text-white">
-            <h2 class="title">Form "Data sheet" by <?= User::get_fullname_by_id($form->owner) ?></h1>
+            <h2 class="title">Form "<?= $form->title ?>" by <?= User::get_fullname_by_id($form->owner) ?></h1>
             <p>This form is intended to collect your administrative information.</p>
 
             
+            <form action="form/confirm_public_form" method="post" id="toggle-form">
+                <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                <div class="form-check form-switch" style="display: flex; align-items: center; justify-content: flex-start; margin: 0; padding: 0;">
+                    <label class="form-check-label" style="margin-right: 0.5rem;"> Public : </label>
+                    <button type="submit" name="is_public" style="background: transparent; border: none; cursor: pointer; 
+                    "value="<?= $form->is_public == 1 ? 0 : 1 ?>">
 
-                <div class="form-check form-switch" style="display:contents;">
-                    <label class="form-check-label" for="flexSwitchCheckDefault">Public :</label>
-                    <input class="form-check-input mt-auto" type="checkbox" id="flexSwitchCheckDefault" style="float:none;margin-left:0.5rem; font-size: 1.5rem;" 
-                    <?= $form->is_public == 1 ? 'checked' : '' ?>>
+                        <span class="material-symbols-outlined toggle-icon" data-state="<?= $form->is_public == 1 ? 'on' : 'off' ?>"
+                            style="font-size: 3rem; color: <?= $form->is_public == 1 ? 'green' : 'red' ?>;">
+                            <?= $form->is_public == 1 ? 'toggle_on' : 'toggle_off' ?>
+                        </span>
+                    </button>
                 </div>
-
-                <br />
-                <br />
+            </form>
 
                 <h3>Questions</h3>
 

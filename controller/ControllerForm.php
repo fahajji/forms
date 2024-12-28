@@ -16,7 +16,7 @@ class ControllerForm extends Controller {
         
     }
 
-    //gestion de l'ajout d'un formulaire
+    //gestion de l'ajout d'un formulaire 
     public function add_form() : void {
         $title = '';
         $description = '';
@@ -43,54 +43,83 @@ class ControllerForm extends Controller {
     
     //gestion de l'edit du formulaire
     public function edit_form() : void {
-        $form = Form::get_form_by_id(3);
         $errors = [];
+        //Récupère les données du formulaire à éditer
+        if(isset($_POST['id_form'])) {
+            $id_form = $_POST['id_form'];
+            $form = Form::get_form_by_id($id_form);
+            $errors = [];
+        
+            //Récupère les modification apporter au formulaire 
+            if (isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
+                $id_form = $_POST['id_form'];
+                $title = $_POST['title'];
+                $description = $_POST['description'];
+                $is_public = isset($_POST['is_public']) ? 1 : 0;  
 
-        //Affichage de la fenêtre de confirmation pour rendre un un formulaire public 
-        if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
-            $title = $_POST['title'];
-            $description = $_POST['description'];
-            $is_public = isset($_POST['is_public']) ? 1 : 0;  
-
-            $form->title = $title;
-            $form->description = $description;
+                $form = Form::get_form_by_id($id_form);
+                $form->title = $title;
+                $form->description = $description;
+                
+                //vérifie si le formulaire est public et s'il a un partage de type 'user'
+                if($is_public == 1 && User_form_accesses::get_user_access_by_form($form->id)) {
+                    (new View("confirm_public_form"))->show(["form" => $form]);
+                    return;
+                    
+                }
             
-            if ($is_public == 1 && User_form_accesses::get_user_access_by_form($form->id)) {
+                $form->is_public = $is_public;
+                $errors = $form->validate_title();
+                if (count($errors) == 0) {
+                    $form->edit_persist();
+                    $this->redirect("form", "form");
+
+                }
+            }
+
+            (new View("edit_form"))->show(["form" => $form, "errors" => $errors]);
+         
+        }
+    }
+
+    //gestion de la modification du status public ou non d'un formulaire
+    public function confirm_public_form() : void {
+        //Affiche une page de confirmation si le formulaire est rendu public
+        if (isset($_POST['is_public'])) {
+            $is_public = $_POST['is_public'] ? 1 : 0;
+            $id_form = $_POST['id_form'];
+            $form = Form::get_form_by_id($id_form);
+            if($is_public == 1) {
                 (new View("confirm_public_form"))->show(["form" => $form]);
                 return;
-                
-            }
-        
-    
-            $form->is_public = $is_public;
-            $errors = $form->validate_title();
-            if (count($errors) == 0) {
+            // Sinon la modification est enregistrée
+            } else {
+                $form = Form::get_form_by_id($id_form);
+                $form->is_public = 0;
                 $form->edit_persist();
+                $this->redirect("form", "form");
+                
             }
         }
     
-        (new View("edit_form"))->show(["form" => $form, "errors" => $errors]);
-
-    }
-
-    //gestion de la confirmation pour rendre un formulaire public
-    public function confirm_public_form() : void {
-        $form = Form::get_form_by_id(14);
+        //gestion de la page de confirmation 
         if (isset($_POST['confirm'])) {
             if ($_POST['confirm'] === 'yes') {
+                $id_form = $_POST['id_form'];
+                $form = Form::get_form_by_id($id_form);
                 User_form_accesses::delete($form->id);
                 $form->is_public = 1;
                 $form->edit_persist();
                 $this->redirect("form", "index");
 
             } elseif ($_POST['confirm'] === 'no') {
-                $this->redirect("form", "index");
+                $this->redirect("form", "form");
             }
         }
     }
 
     public function form() {
-        $form = Form::get_form_by_id(16);
+        $form = Form::get_form_by_id(2);
 
         //gestion du changement d'ordre de l'affichage des questions
         if(isset($_POST['down'])) {

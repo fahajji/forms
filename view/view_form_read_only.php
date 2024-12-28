@@ -69,16 +69,21 @@
             <h2 class="title">Form "Data sheet" by <?= User::get_fullname_by_id($form->owner) ?></h1>
             <p>This form is intended to collect your administrative information.</p>
 
-            
+            <form action="form/confirm_public_form" method="post" id="toggle-form">
+                <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                <div class="form-check form-switch" style="display: flex; align-items: center; justify-content: flex-start; margin: 0; padding: 0;">
+                    <label class="form-check-label" style="margin-right: 0.5rem;"> Public : </label>
+                    <button type="submit" name="is_public" style="background: transparent; border: none; cursor: pointer; 
+                    "value="<?= $form->is_public == 1 ? 0 : 1 ?>">
 
-                <div class="form-check form-switch" style="display:contents;">
-                    <label class="form-check-label" for="flexSwitchCheckDefault">Public :</label>
-                    <input class="form-check-input mt-auto" type="checkbox" id="flexSwitchCheckDefault" style="float:none;margin-left:0.5rem; font-size: 1.5rem;" 
-                    <?= "if($form->is_public == 1) ? checked : disable" ?>>
+                        <span class="material-symbols-outlined toggle-icon" data-state="<?= $form->is_public == 1 ? 'on' : 'off' ?>"
+                            style="font-size: 3rem; color: <?= $form->is_public == 1 ? 'green' : 'red' ?>;">
+                            <?= $form->is_public == 1 ? 'toggle_on' : 'toggle_off' ?>
+                        </span>
+                    </button>
                 </div>
+            </form>
 
-                <br />
-                <br />
                  <div class="form-container p-4 text-warning text-center rounded mt-3" style="background-color:#292126; border: 1px solid grey;">
                     <p class="mb-0">This form is read-only because there are already responses.</p>
                  </div>
