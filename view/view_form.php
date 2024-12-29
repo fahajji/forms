@@ -45,12 +45,14 @@
                         </div>
                     </form>
                 
+                    <form action="form/add_question" method="post">
+                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">splitscreen_add</span>
                             </button>
                         </div>
-                    
+                    </form>
                 </div>
              
         </div>
@@ -67,7 +69,7 @@
                 <div class="form-check form-switch" style="display: flex; align-items: center; justify-content: flex-start; margin: 0; padding: 0;">
                     <label class="form-check-label" style="margin-right: 0.5rem;"> Public : </label>
                     <button type="submit" name="is_public" style="background: transparent; border: none; cursor: pointer; 
-                    "value="<?= $form->is_public == 1 ? 0 : 1 ?>">
+                    "value="<?= $form->is_public == 1 ? 0 : 1 ?>" onclick="toggleAnimation(event)">
 
                         <span class="material-symbols-outlined toggle-icon" data-state="<?= $form->is_public == 1 ? 'on' : 'off' ?>"
                             style="font-size: 3rem; color: <?= $form->is_public == 1 ? 'green' : 'red' ?>;">
@@ -121,11 +123,12 @@
                                     </div>
 
                                     <div class="d-flex">
-                                        <a href="Form/edit_form">
+                                        <form action="form/edit_question" method="post">
+                                            <input type="hidden" name="id_form" value="<?= htmlspecialchars($question->$id, ENT_QUOTES) ?>">
                                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                                 <span class="text-primary material-symbols-outlined">edit</span>
                                             </button>
-                                        </a>
+                                        </form>
                                         <form action="form/confirm_delete_question" method="post">
                                             <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
                                             <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">

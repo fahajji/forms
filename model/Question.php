@@ -8,6 +8,37 @@ class Question extends Model {
 
     }
 
+    public function validate_title() : string|false {
+        $error_title = [];
+        if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
+            $error_title = "Title length must be between 3 and 60.";
+            return $error_title;
+        } else {
+            return false;
+        }
+
+    }
+
+    public function validate_type() : string|false {
+        $error_type = '';
+        if(empty($this->type)) {
+            $error_type = "Type must not be empty.";
+            return $error_type;
+        } else {
+            return false;
+        }
+    }
+
+    public static function get_question_by_id($id_question) {
+        $query = self::execute("SELECT * FROM Forms where id = :id", ["id" => $id_question]);
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            $row = $query->fetch();
+            return new Question($row['form'], $row['idx'], $row['title'], $row['type'], $row['required'], $row['description'], $row['id']);
+        }
+    }
+
     public static function get_questions_by_id_form(int $id_form) : array {
         $query = self::execute("SELECT * FROM Questions WHERE form = :form", ["form" => $id_form]);
         $data = $query->fetchAll();
@@ -51,6 +82,20 @@ class Question extends Model {
 
         return true;
         
+     }
+
+     public function persist() : Question {
+        if($this->id == NULL) {
+            $errors = $this->validate_title();
+            $errors = array_merge($errors, $this->validate_type());
+            if(empty($errors)) {
+                self::execute("INSERT INTO Questions (form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)", 
+                ["form" => $this->form, "idx" => $this->idx, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
+                return $this;
+            } else {
+                return $errors;
+            }
+        }
      }
 
 

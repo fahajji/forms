@@ -2,7 +2,9 @@
     color: red;
 }
 
-
+.error_title {
+    color: red !important;
+}
 
 header {
     background-color: rgb(45, 46, 46) !important;
