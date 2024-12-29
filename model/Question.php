@@ -29,8 +29,8 @@ class Question extends Model {
         }
     }
 
-    public static function get_question_by_id($id_question) {
-        $query = self::execute("SELECT * FROM Forms where id = :id", ["id" => $id_question]);
+    public static function get_question_by_id($id_question) : Question|false {
+        $query = self::execute("SELECT * FROM Questions where id = :id", ["id" => $id_question]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
@@ -84,16 +84,18 @@ class Question extends Model {
         
      }
 
-     public function persist() : Question {
+     public function persist() : Question|false {
         if($this->id == NULL) {
-            $errors = $this->validate_title();
-            $errors = array_merge($errors, $this->validate_type());
-            if(empty($errors)) {
-                self::execute("INSERT INTO Questions (form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)", 
-                ["form" => $this->form, "idx" => $this->idx, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
+            $error_title = $this->validate_title();
+            $error_type = $this->validate_type();
+            if(empty($error_title) && (empty($error_type))) {
+                self::execute("INSERT INTO Questions(form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)", 
+                ["form" => $this->form, "idx" => $this->idx, "title" => $this->title, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
+                $question = self::get_question_by_id(self::lastInsertId());
+                $this->id = $$question->id;
                 return $this;
             } else {
-                return $errors;
+                return false;
             }
         }
      }

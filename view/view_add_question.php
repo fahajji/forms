@@ -79,7 +79,7 @@
 
                 <div class="mb-3">
                         
-                        <input name="required" type="checkbox" value="1" <?= $required ? 'checked' : '' ?>>
+                        <input name="required" type="checkbox" value= "<?= $required ?>">
                         <label class="bg-dark form-label">Required question</label>
                     
                 </div>       

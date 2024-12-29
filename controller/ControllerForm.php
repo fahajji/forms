@@ -49,40 +49,38 @@ class ControllerForm extends Controller {
         $error_title = '';
         $error_type = '';
 
+        if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type'])) {
+            $title = $_POST['title'];
+            $description = $_POST['description'];
+            $type = $_POST['type'];
+            $required = $_POST['required'] ? TRUE : FALSE;
+            $id_form = $_POST['id_form'];
+            $form = Form::get_form_by_id($id_form);
+            $idx = $form->get_last_idx() + 1;
+            
+            $question = new Question($id_form, $idx, $title, $type, $required, $description);
+            $error_title = $question->validate_title();
+            $error_type = $question->validate_type();
+
+            if(!$error_title && !$error_type) {
+                $question->persist();
+                $this->redirect("form", "form");
+            }
+        }
+
         if(isset($_POST['id_form'])) {
             $id_form = $_POST['id_form'];
             $form = Form::get_form_by_id($id_form);
             if(empty(Instance::get_instances_by_form($id_form))) {
-                if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type']) && isset($_POST['required'])) {
-                    $title = $_POST['title'];
-                    $description = $_POST['description'];
-                    $type = $_POST['type'];
-                    $required = $_POST['required'] ? 1 : 0;
-                    $idx = $form->get_last_idx() + 1;
-
-                    $question = new Question($id_form, $idx, $title, $type, $required, $description);
-                    $error_title = $question->validate_title();
-                    $error_type = $question->validate_type();
-
-                    if(!$error_title && !$error_type) {
-                        $question->persist();
-                        $this->redirect("form", "form");
-                    }
-
-                }
-            }
-
-            (new View("add_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required, 
+                (new View("add_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required, 
             "error_title" => $error_title, "error_type" => $error_type, "form" => $form]);
-
-        }     
+            }
+        }   
     }
-    
     
     public function edit_question() : void {
         $error_title = '';
         $error_type = '';
-        if(isset($_POST['id_question'])) {
             if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['type']) || isset($_POST['required'])) {
                 $id_question = $_POST['id_question'];
                 $title = $_POST['title'];
@@ -103,10 +101,14 @@ class ControllerForm extends Controller {
                     $question->persist();
                     $this->redirect("form", "form");
                 }
-        }
+            }
 
-        (new View("edit_question"))->show(["question" => $question, "errors" => $errors]);
-    }
+            if(isset($_POST['id_question'])) {
+                $id_question = $_POST['id_question'];
+                $question = Question::get_question_by_id($id_question);
+
+            (new View("edit_question"))->show(["question" => $question, "error_title" => $error_title, "error_type" => $error_type]);
+        }
 }
 
     //gestion de l'edit du formulaire
@@ -210,7 +212,7 @@ class ControllerForm extends Controller {
             
         }
         //gestion de l'affichage de la fenête de confirmation de la suppression de la question
-        if (isset($_POST['trash']) && isset($_POST['idx']) && isset($_POST['form'])) {
+        if (isset($_POST['trash'])) {
             $idx = $_POST['idx'];
             $form = $_POST['form'];
             $question_trash = Question::get_question_by_idx_and_form($idx, $form);

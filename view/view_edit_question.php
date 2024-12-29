@@ -18,7 +18,7 @@
                 </div>
             </a>
             <form action="form/edit_question" method="post">
-            <input type="hidden" name="id_form" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
+            <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
 
             <div class="position-absolute top-50 end-0 translate-middle me-2">
                 <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;"> 
@@ -36,7 +36,7 @@
                     <input id="title" name="title" class="bg-dark form-control text-white 
                         <?php if (!empty($error_title)): ?>is-invalid
                         <?php endif; ?>" 
-                        value="<?= $title ?>">
+                        value="<?= $question->title ?>">
 
                     <?php if (!empty($error_title)): ?>
                         <div class="error_title">
@@ -50,7 +50,7 @@
             
                 <div class="mb-3">
                         <label for="description" class="form-label">Description</label>  
-                        <textarea id="description" name="description" class="bg-dark form-control text-white" rows="7" value="<?= $description ?>"> </textarea>
+                        <textarea id="description" name="description" class="bg-dark form-control text-white" rows="7" value="<?= $question->description ?>"> </textarea>
                 </div>
                 
                 <div class="mb-3">
@@ -60,12 +60,12 @@
                             <?= !empty($error_type) ? 'is-invalid' : '' ?>" 
                             name="type" style="width: 100%;">
 
-                            <option value="">-- Select a type -- </option>
-                            <option value="short">Short text</option>
-                            <option value="long">Long text</option>
-                            <option value="date">Date</option>
-                            <option value="email">Email</option>
-                            </select>
+                            <option value="">-- Select a type --</option>
+                            <option value="short" <?= $question->type === 'short' ? 'selected' : '' ?>>Short text</option>
+                            <option value="long" <?= $question->type === 'long' ? 'selected' : '' ?>>Long text</option>
+                            <option value="date" <?= $question->type === 'date' ? 'selected' : '' ?>>Date</option>
+                            <option value="email" <?= $question->type === 'email' ? 'selected' : '' ?>>Email</option>
+                        </select>
 
                         <?php if (!empty($error_type)): ?>
                             <div class='error_type'>
@@ -79,7 +79,7 @@
 
                 <div class="mb-3">
                         
-                        <input name="required" type="checkbox" value="1" <?= $required ? 'checked' : '' ?>>
+                        <input name="required" type="checkbox" value="1" <?= $question->required ? 'checked' : '' ?>>
                         <label class="bg-dark form-label">Required question</label>
                     
                 </div>       
