@@ -27,6 +27,12 @@ class Form extends Model {
             return new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
     } 
+
+    public function get_last_idx() : int {
+        $questions = Question::get_questions_by_id_form($this->id);
+        return count($questions);
+        
+    }
     
     public function persist() : Form {
         if($this->id == NULL) {

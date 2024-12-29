@@ -15,7 +15,7 @@
     <header>
         <div class="py-1 position-relative" style="border-bottom: 1px solid grey;">
             <a href="Form/view_forms">
-                <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem;">
+                <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
                     <span class="text-rimary material-symbols-outlined">arrow_back</span>
                 </div>
             </a>

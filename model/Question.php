@@ -8,6 +8,37 @@ class Question extends Model {
 
     }
 
+    public function validate_title() : string|false {
+        $error_title = [];
+        if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
+            $error_title = "Title length must be between 3 and 60.";
+            return $error_title;
+        } else {
+            return false;
+        }
+
+    }
+
+    public function validate_type() : string|false {
+        $error_type = '';
+        if(empty($this->type)) {
+            $error_type = "Type must not be empty.";
+            return $error_type;
+        } else {
+            return false;
+        }
+    }
+
+    public static function get_question_by_id($id_question) : Question|false {
+        $query = self::execute("SELECT * FROM Questions where id = :id", ["id" => $id_question]);
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            $row = $query->fetch();
+            return new Question($row['form'], $row['idx'], $row['title'], $row['type'], $row['required'], $row['description'], $row['id']);
+        }
+    }
+
     public static function get_questions_by_id_form(int $id_form) : array {
         $query = self::execute("SELECT * FROM Questions WHERE form = :form", ["form" => $id_form]);
         $data = $query->fetchAll();
@@ -51,6 +82,22 @@ class Question extends Model {
 
         return true;
         
+     }
+
+     public function persist() : Question|false {
+        if($this->id == NULL) {
+            $error_title = $this->validate_title();
+            $error_type = $this->validate_type();
+            if(empty($error_title) && (empty($error_type))) {
+                self::execute("INSERT INTO Questions(form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)", 
+                ["form" => $this->form, "idx" => $this->idx, "title" => $this->title, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
+                $question = self::get_question_by_id(self::lastInsertId());
+                $this->id = $$question->id;
+                return $this;
+            } else {
+                return false;
+            }
+        }
      }
 
 
