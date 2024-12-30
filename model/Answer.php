@@ -18,4 +18,16 @@ class Answer extends Model {
         }
     }
 
+    public function get_answers_by_question() : array {
+        $query = self::execute("SELECT * FROM Answers WHERE question = :question", ["question" => $this->question]);
+        $data = $query->fetchAll();
+        $answers = [];
+        foreach($data as $answer) {
+            $answers = $answer['value'];
+        }
+
+        return $answers;
+    }
+
+   
 }
