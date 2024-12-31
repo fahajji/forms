@@ -18,12 +18,12 @@ class Answer extends Model {
         }
     }
 
-    public function get_answers_by_question() : array {
-        $query = self::execute("SELECT * FROM Answers WHERE question = :question", ["question" => $this->question]);
+    public static function get_answers_by_question(int $id_question) : array {
+        $query = self::execute("SELECT * FROM Answers WHERE question = :question", ["question" => $id_question]);
         $data = $query->fetchAll();
         $answers = [];
-        foreach($data as $answer) {
-            $answers = $answer['value'];
+        foreach($data as $row) {
+            $answers[] = new Answer($row['instance'], $row['question'], $row['value']);
         }
 
         return $answers;

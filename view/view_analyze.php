@@ -11,42 +11,73 @@
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
     </head> 
     <header>
-        <div class="py-4 position-relative">
-                <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
-                    <span class="text-primary material-symbols-outlined">arrow_back</span>
-                </div>
+        <div class="py-3 position-relative" style="border-bottom: 1px solid grey;">
+                <form action="form/form" method="post">
+                    <button type="submit" style="background: transparent; border: none;">
+                        <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
+                            <span class="text-primary material-symbols-outlined">arrow_back</span>
+                        </div>
+                    </button>
+                </form>
         </div>
     </header>
     <body class="bg-dark">
-       
-        
-            <h2 class="text-white">Statistics of form "<?= $form->title ?>":</h1>
+        <div class="container-form bg-dark text-white">
+            <h3 class="text-white p-3">Statistics of form "<?= $form->title ?>":</h3>
 
-            <div class="input-group mb-3">
-                <select class="bg-dark text-white form-control w-auto p-3>
+            <form action="form/analyze" method="post">
+            <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                <div class="input-group mb-3 p-3">
+                    <select name="question_stat" class="bg-dark text-white form-control" style="border: 1px solid grey;" required>
+                        <option value="">-Question-</option>
 
-                    <option value="">-Question-</option>
-                        <?php foreach ($questions as $question): ?>
-                    
-                            <option value="questions"><?= $question->title ?></option>
+                        <?php if(isset($_POST['question_stat'])): ?>
+                            <?php foreach ($questions as $question): ?>
+                                <option value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>" <?= $question->id == $question_stat->id  ? 'selected' : '' ?>>
+                                    <?= $question->title ?></option>
+                            <?php endforeach; ?>
+
+                        <?php else: ?>
                         
-                        <?php endforeach; ?>
-                </select>
+                            <?php foreach ($questions as $question): ?>
+                                <option value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>"><?= $question->title ?></option>
+                            <?php endforeach; ?>
+                       <?php endif; ?>
+                    </select>   
 
-                <button class="btn btn-outline-secondary" type="button">
-                    <span class="bg-primary text-white material-symbols-outlined"> visibility </span>
-                </button>
-            </div>
+                    <button type="submit" class="bg-primary btn btn-outline-secondary " type="button">
+                        <span class="text-white align-middle material-symbols-outlined"> visibility </span>
+                    </button>
+                </div>
+            </form>
 
+            <?php if(isset($_POST['question_stat'])): {
+                $question_stat = $_POST['question_stat'];
+                $values = array_column($answers, 'value');
+                $occurences = array_count_values($values);
+                $totalResponses = count($values); ?>
 
-            <table class="table table-dark">
-                <thead>
+                <table class="table table-dark mx-auto" style="width:97%">
+                    <thead>
+                        <tr>
+                            <th scope="col">Value</th>
+                            <th scope="col">Count</th>
+                            <th scope="col">Ratio</th>
+                        </tr>
+                    </thead>
+                    <?php foreach ($occurences as $values => $count):
+                        $ratio = (int)(($count / $totalResponses) * 100) ?>
+                    <tbody>
                     <tr>
-                        <th scope="col">Value</th>
-                        <th scope="col">Count</th>
-                        <th scope="col">Ratio</th>
-                        
+                        <th scope="row"><?= $values ?></th>
+                        <td><?= $count ?></td>
+                        <td><?= $ratio ?>%</td>
                     </tr>
-                </thead>
+                    <?php endforeach; ?>
+                    <?php } ?>    
+                </tbody>
+                </table>   
+            <?php endif ?>
+        </div> 
     </body>
 </html>
