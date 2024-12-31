@@ -189,7 +189,7 @@ class ControllerForm extends Controller {
     }
 
     public function form() {
-        $form = Form::get_form_by_id(14);
+        $form = Form::get_form_by_id(16);
 
         //gestion du changement d'ordre de l'affichage des questions
         if(isset($_POST['down'])) {
@@ -289,6 +289,29 @@ class ControllerForm extends Controller {
                 }
 
             }
+        }
+
+        public function analyze() : void {
+            if(isset($_POST['question_stat'])) {
+                $id_question = $_POST['question_stat'];
+                $id_form = $_POST['id_form'];
+                $question_stat = Question::get_question_by_id($id_question);
+                $form = Form::get_form_by_id($id_form);
+                $questions = Question::get_questions_by_id_form($id_form);
+                $answers = Answer::get_answers_by_question($question_stat->id); 
+               
+                (new View("analyze"))->show(["question_stat" => $question_stat, "form" => $form, "answers" => $answers, "questions" => $questions]);
+                return;
+            }
+            
+            if(isset($_POST['form'])) {
+                $id_form = $_POST['form'];
+                $form = Form::get_form_by_id($id_form);
+                $questions = Question::get_questions_by_id_form($id_form);
+
+                (new View("analyze"))->show(["form" => $form, "questions" => $questions]);
+            }  
+            
         }
 
    
