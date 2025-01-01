@@ -56,13 +56,14 @@
                         </div>
                     </form>
                         
-                    <a href="Form/add_question">
+                    <form action="form/instances" method="post">
+                    <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">history</span>
                             </button>
                         </div>
-                    </a>
+                    </form>
                 </div>
              
         </div>

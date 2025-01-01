@@ -12,7 +12,7 @@ require_once 'model/Question.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->form();
+        $this->instances();
         
     }
 
@@ -289,6 +289,15 @@ class ControllerForm extends Controller {
                 }
 
             }
+        }
+
+        public function instances() {
+            // if(isset($_POST['form'])) {
+                $id_form = 15;
+                $form = Form::get_form_by_id($id_form);
+                $instances = Instance::get_instances_submitted_by_form($id_form);
+            // }
+            (new View("view_instances"))->show(["form" => $form, "instances" => $instances]);
         }
 
         public function analyze() : void {

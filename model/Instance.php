@@ -19,6 +19,17 @@ class Instance extends Model {
         return $instances;
     }
 
+    public static function get_instances_submitted_by_form(int $form) : array {
+        $query = self::execute("SELECT * FROM Instances WHERE form = :form AND completed IS NOT NULL ORDER BY completed DESC", ["form" => $form]);
+        $data = $query->fetchAll();
+        $instances = [];
+        foreach($data as $row) {
+            $instances[] = new Instance($row['form'], $row['user'], $row['started'], $row['completed'], $row['id']);
+        }
+
+        return $instances;
+    }
+
     public static function delete_instances_by_form(int $form) : bool {
         $data = self::get_instances_by_form($form);
         foreach($data as $row) {
