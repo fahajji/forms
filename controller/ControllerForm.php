@@ -292,6 +292,7 @@ class ControllerForm extends Controller {
         }
 
         public function instances() : void {  
+            $error = '';
             if(isset($_POST['confirm_delete'])) {
                 $id_form = ($_POST['form']);
                 $form = Form::get_form_by_id($id_form);
@@ -300,12 +301,15 @@ class ControllerForm extends Controller {
 
                         (new View("confirm_delete_selected_instances"))->show(["form" => $form, "selected_instances" => $selected_instances]);
                         die;
-
-                        } else {
+                    }
+                    
+                    if(empty($_POST['options'])) {
+                        $instances = Instance::get_instances_submitted_by_form($id_form);
+                        $error = "No instance(s) have been selected";
       
-                        (new View("confirm_delete_selected_instances"))->show(["form" => $form]);
+                        (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
                         die;
-                        } 
+                    } 
 
             }
 
@@ -314,22 +318,22 @@ class ControllerForm extends Controller {
                 $form = Form::get_form_by_id($id_form);
                 $instances = Instance::get_instances_submitted_by_form($id_form);
 
-                if($_POST['confirm'] === 'delete') {
+                if(isset($_POST['confirm'])) {
+                    if($_POST['confirm'] === 'delete') {
                     $selected_instances = $_POST['selected_instances'];
                     $selected_instances_int = array_map('intval', $selected_instances);
                     $id_form = ($_POST['form']);
                     Instance::delete_selected_instances($selected_instances_int);
                     $instances = Instance::get_instances_submitted_by_form($id_form);
-                    $this->redirect("form", "instances");
-                    
-                    
+                    }
                 }   
                 
-                if($_POST['confirm'] === 'cancel') {
-                        $this->redirect("form", "instances");
+                if(isset($_POST['confirm']) === 'cancel') { 
+                    if($_POST['confirm'] === 'cancel');
+                    $this->redirect("form", "instances");    
                 }
 
-                (new View("instances"))->show(["form" => $form, "instances" => $instances]);
+                (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
             }
         
         }

@@ -27,6 +27,10 @@
         <form action="form/instances" method="post">
             <h3 class="mx-2 text-white my-3">Submitted instance(s) of form "<?= $form->title ?>"</h3> 
             <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+            
+            <?php if (!empty($error)): ?>
+                <p class="text-danger text-end me-4"> <?= $error ?> </p>  
+            <?php endif ?>
             <?php foreach ($instances as $instance): ?>
                 <table class="table table-bordered rounded-3 mx-auto" style="width:94%; border: 1px solid grey;"> 
                     <tbody>
@@ -39,7 +43,7 @@
                         <tr>
                             <th class="fw-normal text-white" style="background-color:#292126;" scope="row">
                                 Answered by <?= User::get_fullname_by_id($instance->user) ?> <br />
-                                <a href="form/form">Review</a>
+                                <a href="form/instances">Review</a>
                             </th>
                         </tr>
                     </tbody>
