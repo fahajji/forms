@@ -18,7 +18,17 @@ class Instance extends Model {
 
         return $instances;
     }
-
+    
+    public static function get_instances_by_id(int $instance) : Instance|false {
+        $query = self::execute("SELECT * FROM Instances WHERE id = :id", ["form" => $instance]);
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            $row = $query->fetch();
+            return new Instance($row['form'], $row['user'], $row['started'], $row['completed'], $row['id']);    
+        } 
+            
+    }
     public static function get_instances_submitted_by_form(int $form) : array {
         $query = self::execute("SELECT * FROM Instances WHERE form = :form AND completed IS NOT NULL ORDER BY completed DESC", ["form" => $form]);
         $data = $query->fetchAll();
@@ -39,6 +49,17 @@ class Instance extends Model {
             }
         }
         return true;
+    }
+
+    public static function delete_selected_instances(array $instances) : bool {
+        foreach($instances as $instance) {
+            $query = self::execute("DELETE FROM Instances WHERE id = :id", ["id" => $instance]);
+            
+            if($query->rowCount() == 0) {
+                return false;
+            }
+        }   
+         return true;  
     }
 
     

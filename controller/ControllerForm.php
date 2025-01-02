@@ -12,7 +12,7 @@ require_once 'model/Question.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->instances();
+        $this->form();
         
     }
 
@@ -189,7 +189,7 @@ class ControllerForm extends Controller {
     }
 
     public function form() {
-        $form = Form::get_form_by_id(16);
+        $form = Form::get_form_by_id(15);
 
         //gestion du changement d'ordre de l'affichage des questions
         if(isset($_POST['down'])) {
@@ -291,14 +291,69 @@ class ControllerForm extends Controller {
             }
         }
 
-        public function instances() {
-            // if(isset($_POST['form'])) {
-                $id_form = 15;
+        public function instances() : void {  
+            if(isset($_POST['confirm_delete'])) {
+                $id_form = ($_POST['form']);
+                $form = Form::get_form_by_id($id_form);
+                    if(!empty($_POST['options'])) {
+                        $selected_instances = $_POST['options'];
+
+                        (new View("confirm_delete_selected_instances"))->show(["form" => $form, "selected_instances" => $selected_instances]);
+                        die;
+
+                        } else {
+      
+                        (new View("confirm_delete_selected_instances"))->show(["form" => $form]);
+                        die;
+                        } 
+
+            }
+
+            if(isset($_POST['form'])) {
+                $id_form = ($_POST['form']);
                 $form = Form::get_form_by_id($id_form);
                 $instances = Instance::get_instances_submitted_by_form($id_form);
-            // }
-            (new View("view_instances"))->show(["form" => $form, "instances" => $instances]);
+
+                if($_POST['confirm'] === 'delete') {
+                    $selected_instances = $_POST['selected_instances'];
+                    $selected_instances_int = array_map('intval', $selected_instances);
+                    $id_form = ($_POST['form']);
+                    Instance::delete_selected_instances($selected_instances_int);
+                    $instances = Instance::get_instances_submitted_by_form($id_form);
+                    $this->redirect("form", "instances");
+                    
+                    
+                }   
+                
+                if($_POST['confirm'] === 'cancel') {
+                        $this->redirect("form", "instances");
+                }
+
+                (new View("instances"))->show(["form" => $form, "instances" => $instances]);
+            }
+        
         }
+        public function review() : void {
+            if (isset($_POST['review'])) {
+                $id_instance = ($_POST['instance']);
+                $instance = Instance::get_instances_by_id($id_instance);
+                $date_starter = (new DateTime())->setTimestamp($instance->started);
+                $date_completed = (new DateTime())->setTimestamp($instance->completed);
+                $currentDate = new DateTime();
+
+                $days_started = $currentDate->diff($date_starter);
+                $days_completed = $currentDate->diff($date_completed);
+                 
+
+                $id_form = ($_POST['form']);
+                $form = Form::get_form_by_id($id_form);
+                
+
+            (new View("review"))->show(["instances" => $instance, "form" => $form, "days_started" => $days_started, "days_completed" => $days_completed]);
+            
+            }
+        }
+
 
         public function analyze() : void {
             if(isset($_POST['question_stat'])) {
