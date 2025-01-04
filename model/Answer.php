@@ -29,5 +29,16 @@ class Answer extends Model {
         return $answers;
     }
 
+    public static function get_answers_by_instances(int $id_instance) : array {
+        $query = self::execute("SELECT * FROM Answers WHERE instance = :instance", ["instance" => $id_instance]);
+        $data = $query->fetchAll();
+        $answers = [];
+        foreach($data as $row) {
+            $answers[] = new Answer($row['instance'], $row['question'], $row['value']);
+        }
+
+        return $answers;
+    }
+
    
 }
