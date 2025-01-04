@@ -189,7 +189,7 @@ class ControllerForm extends Controller {
     }
 
     public function form() {
-        $form = Form::get_form_by_id(15);
+        $form = Form::get_form_by_id(16);
 
         //gestion du changement d'ordre de l'affichage des questions
         if(isset($_POST['down'])) {
@@ -337,25 +337,42 @@ class ControllerForm extends Controller {
             }
         
         }
-        public function review() : void {
-            if (isset($_POST['review'])) {
-                $id_instance = ($_POST['instance']);
-                $instance = Instance::get_instances_by_id($id_instance);
-                $date_starter = (new DateTime())->setTimestamp($instance->started);
-                $date_completed = (new DateTime())->setTimestamp($instance->completed);
-                $currentDate = new DateTime();
+        public function instance() : void {
+            if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
+                $id_instance = ($_GET["param1"]);
+                $order = 1;
 
-                $days_started = $currentDate->diff($date_starter);
-                $days_completed = $currentDate->diff($date_completed);
-                 
-
-                $id_form = ($_POST['form']);
-                $form = Form::get_form_by_id($id_form);
-                
-
-            (new View("review"))->show(["instances" => $instance, "form" => $form, "days_started" => $days_started, "days_completed" => $days_completed]);
-            
             }
+
+            if(isset($_POST['next'])) {
+                $id_instance = ($_POST['instance']);
+                $order = ($_POST['order']);
+            }
+
+            if(isset($_POST['previous'])) {
+                $id_instance = ($_POST['instance']);
+                $order = ($_POST['order']);
+            }
+
+            $instance = Instance::get_instances_by_id($id_instance);
+            $form = Form::get_form_by_id($instance->form);
+
+            $date_starter = (new DateTime($instance->started));
+            $date_completed = (new DateTime($instance->completed));
+            $currentDate = new DateTime();
+            $days_started = $currentDate->diff($date_starter);
+            $days_completed = $currentDate->diff($date_completed);
+
+            $answers = Answer::get_answers_by_instances($id_instance);
+            $count = count($answers);
+            $answer = $answers[$order - 1];
+            $question = Question::get_question_by_id($answer->question);
+            $title_question = $question->title;
+            
+
+            (new View("review"))->show(["instance" => $instance, "form" => $form, "answer" => $answer, "question" => $question, "count" => $count, "order" => $order, "title_question" => $title_question,
+             "days_started" => $days_started, "days_completed" => $days_completed]);
+
         }
 
 

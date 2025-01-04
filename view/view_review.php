@@ -11,31 +11,79 @@
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
     </head> 
     <header>
-        <div class="py-3 position-relative" style="border-bottom: 1px solid grey;">
+        <div class="position-relative" style="border-bottom: 1px solid grey;">
                 <form action="form/instances" method="post">
-                    <button type="submit" style="background: transparent; border: none;">
-                        <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
-                            <span class="text-primary material-symbols-outlined">arrow_back</span>
-                        </div>
-                    </button>
+                    <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">    
+                        <button type="submit" style="background: transparent; border: none;">
+                            <span class="fs-2 text-primary material-symbols-outlined">arrow_back</span>
+                        </button>
+                    </div>
                 </form>
+
+                <div class="d-flex flex-row-reverse bd-highlight">
+
+                    <?php if($order != $count): ?>
+                        <form action="form/instance" method="post"> 
+                            <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>">
+                            <input type="hidden" name="order" value="<?= htmlspecialchars($order + 1, ENT_QUOTES) ?>">
+                            <button name="next" type="submit" style="background: transparent; border: none;">
+                                <div class="p-2 bd-highlight">  
+                                    <span class="fs-2 text-primary material-symbols-outlined">skip_next</span> 
+                                </div>
+                            </button>
+                        </form>
+                    <?php endif ?>
+                    
+                    <?php if($order != 1): ?>
+                        <form action="form/instance" method="post"> 
+                            <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>">
+                            <input type="hidden" name="order" value="<?= htmlspecialchars($order - 1, ENT_QUOTES) ?>">
+                            <div class="p-2 bd-highlight">
+                                <button name="previous" type="submit" name="delete_instances" style="background: transparent; border: none;"> 
+                                    <span class="fs-2 text-primary material-symbols-outlined ">skip_previous</span>
+                                </button>
+                            </div>
+                        </form>
+                    <?php endif ?>
+                </div>
         </div>
     </header>
     
 
     <body class="bg-dark">
-        
-        <h3 class="mx-2 text-white my-3">Answer the form "<?= $form->title ?>"</h3>
-        <div text-white>
-            <p> Title : <?= $form->title ?>
-            Started : <?= $days_started->days ?> days ago
-            completed : <?= $days_completed->days ?> days ago
-            Answered by : <?= User::get_fullname_by_id($instance->user) ?>
 
-            </p>
+    <div class="w-100 p-3">
+        
+        <h3 class="mx-2 text-white my-3 mx-2">Answer the form</h3>
+        <table class="table table-borderless table-dark table-sm mx-4">
+
+            <tbody>
+                <tr>
+                    <td>Title :</td>
+                    <td><b><?= $form->title ?></b></td>
+                </tr>
+                <tr>
+                    <td>Started :</td>
+                    <td><b><?= $days_started->days ?> days ago</b></td>
+                </tr>
+                <tr>
+                    <td>completed :</td>
+                    <td><b><?= $days_completed->days ?> days ago</b></td>
+                </tr>
+
+                <tr>
+                    <td>Answered by :</td>
+                    <td><b><?= User::get_fullname_by_id($instance->user) ?></b></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3 class="mx-2 text-white my-3 mx-2">Question <?= $order?> / <?= $count?> </h3>
+
+        <h3 class="text-white  mx-4"><?= $title_question ?> <span class="text-danger"> <?= $question->required ? '(*)' : '' ?></span></h3>
+        
+        <input class="text-white rounded" style=" background-color: #2d2e2e; border: 1px solid grey; width: 97%; height: 50px; padding-left: 10px;" type="text" value="<?= $answer->value ?>" readonly>
         </div>
-        
-
-        
     </body>
 </html>

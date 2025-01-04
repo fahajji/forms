@@ -20,7 +20,7 @@ class Instance extends Model {
     }
     
     public static function get_instances_by_id(int $instance) : Instance|false {
-        $query = self::execute("SELECT * FROM Instances WHERE id = :id", ["form" => $instance]);
+        $query = self::execute("SELECT * FROM Instances WHERE id = :id", ["id" => $instance]);
         if ($query->rowCount() == 0) {
             return false;
         } else {

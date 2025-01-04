@@ -43,7 +43,7 @@
                         <tr>
                             <th class="fw-normal text-white" style="background-color:#292126;" scope="row">
                                 Answered by <?= User::get_fullname_by_id($instance->user) ?> <br />
-                                <a href="form/instances">Review</a>
+                                <a href='form/instance/<?= $instance->id ?>'>Review</a>
                             </th>
                         </tr>
                     </tbody>
