@@ -6,13 +6,14 @@ require_once 'framework/Controller.php';
 require_once 'model/User.php';
 require_once 'model/User_form_accesses.php';
 require_once 'model/Question.php';
+require_once 'model/Role.php';
 
 
 
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->form();
+        $this->edit_instance();
         
     }
 
@@ -337,6 +338,17 @@ class ControllerForm extends Controller {
             }
         
         }
+
+        public function edit_instance() : void {
+            $user = User::get_user_by_fullname("Benoît Penelle");
+            $form = Form::get_form_by_id(16);
+            $last_instance = Instance::get_last_instance_by_form($form->id);
+            if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
+                (new View("confirm_open_instance"))->show([]);
+            }
+            
+        }
+
         public function instance() : void {
             if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
                 $id_instance = ($_GET["param1"]);

@@ -4,7 +4,7 @@ require_once "framework/Model.php";
 require_once 'model/Answer.php';
 
 class Instance extends Model {
-    public function __construct(public int $form, public int $user, public ?string $started = NULL, public ?string $completed = NULL, public ?int $id = NULL) {
+    public function __construct(public int $form, public int $user, public string $started, public ?string $completed = NULL, public ?int $id = NULL) {
         
     }
 
@@ -38,6 +38,20 @@ class Instance extends Model {
         }
 
         return $instances;
+    }
+
+    public static function get_last_instance_by_form(int $form) : Instance|false {
+        $query = self::execute("SELECT * FROM Instances WHERE form = :form", ["form" => $form]);
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            $data = $query->fetchAll();
+            $instances = [];
+            foreach($data as $row) {
+                $instances[] = new Instance($row['form'], $row['user'], $row['started'], $row['completed'], $row['id']);
+            }
+        }
+        return $instances[count($instances) - 1];
     }
 
     public static function delete_instances_by_form(int $form) : bool {
