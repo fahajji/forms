@@ -48,6 +48,33 @@ class User extends Model {
         }
     }
 
+    public static function get_all_users() : array {
+        $query = self::execute("SELECT * FROM users WHERE role = :role", ["role" => "user"]);
+        $data = $query->fetchAll();
+        $users = [];
+        foreach($data as $row) {
+            $users[] = new User($row["email"], $row["full_name"], $row["password"], $row["role"]);
+        }
+        return $users;
+    }
+
+    public static function validate_login(string $email, string $password) : array {
+        $errors = [];
+        $user = self::get_user_by_email($email);
+        if($user) {
+            if (!self::check_password($password, $user->hashed_password)) {
+                $errors[] = "Wrong password. Please try again.";
+            } else {
+                $errors[] = "Can't find a member with the pseudo '$user'. Please sign up.";
+            }
+        }
+        return $errors;
+    }
+
+    private static function check_password(string $clear_password, string $hash) : bool {
+        return password_verify($clear_password, $hash);
+    }
+
     public function validate_email() : array {
         $errors = [];
         if (!strlen($this->email) > 0) {
