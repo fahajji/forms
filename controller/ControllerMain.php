@@ -11,8 +11,31 @@ class ControllerMain extends Controller {
         if($this->user_logged()) {
             $this->redirect("", "");
         } else {
-        $this->signup();
+        $this->login();
         }
+    }
+    
+    //gestion de la connexion d'un utilisateur
+    public function login() : void {
+        $email = '';
+        $password = '';
+        $errors = [];
+        $all_emails = User::get_all_emails();
+        sort($all_emails);
+        
+
+        if (isset($_POST['email']) && isset($_POST['password'])) {
+            $email = $_POST['email'];
+            $password = $_POST['password'];
+
+            $errors = User::validate_login($email, $password);
+            if(empty($errors)) {
+                $this->log_user(User::get_user_by_email($email));
+            }
+        }
+
+        (new View("login"))->show(["email" => $email, "password" => $password, "errors" => $errors, "all_emails" => $all_emails]);
+
     }
     
     //gestion de l'inscription d'un utilisateur
