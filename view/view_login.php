@@ -33,7 +33,7 @@
                         <td>
                             <div class="mb-3 input-group">
                                 <span class="input-group-text material-symbols-outlined">key</span>
-                                <input id="full_name" placeholder="Full Name" name="password" type="password" size="35" class="form-control"  value="<?= $password ?>">
+                                <input id="full_name" placeholder="Password" name="password" type="password" size="35" class="form-control"  value="<?= $password ?>">
                             </div>
                         </td>   
                     </tr>
@@ -54,8 +54,8 @@
             <hr class="w-80 mx-auto my-4" style="border-color: white; border-width: 2px;">
 
             <h4 class="text-center text-warning">For Debug Purpose</h4>
-            <?php foreach ($all_users as $user): ?>
-                <p class="text-white text-center">Login as <?= $user->email ?></p>
+            <?php foreach ($all_emails as $email): ?>
+                <p class="text-white text-center mb-1">Login as <a href="form/forms"><b><?= $email ?></b></a></p>
             <?php endforeach; ?>
             
             

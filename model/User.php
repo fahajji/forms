@@ -48,12 +48,12 @@ class User extends Model {
         }
     }
 
-    public static function get_all_users() : array {
+    public static function get_all_emails() : array {
         $query = self::execute("SELECT * FROM users WHERE role = :role", ["role" => "user"]);
         $data = $query->fetchAll();
         $users = [];
         foreach($data as $row) {
-            $users[] = new User($row["email"], $row["full_name"], $row["password"], $row["role"]);
+            $users[] = $row["email"];
         }
         return $users;
     }

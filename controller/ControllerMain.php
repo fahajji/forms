@@ -20,7 +20,8 @@ class ControllerMain extends Controller {
         $email = '';
         $password = '';
         $errors = [];
-        $all_users = User::get_all_users();
+        $all_emails = User::get_all_emails();
+        sort($all_emails);
         
 
         if (isset($_POST['email']) && isset($_POST['password'])) {
@@ -33,7 +34,7 @@ class ControllerMain extends Controller {
             }
         }
 
-        (new View("login"))->show(["email" => $email, "password" => $password, "errors" => $errors, "all_users" => $all_users]);
+        (new View("login"))->show(["email" => $email, "password" => $password, "errors" => $errors, "all_emails" => $all_emails]);
 
     }
     
