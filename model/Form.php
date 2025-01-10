@@ -26,7 +26,17 @@ class Form extends Model {
             $row = $query->fetch();
             return new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
-    } 
+    }
+    
+    public static function get_public_form() : array {
+        $query = self::execute("SELECT * FROM Forms WHERE is_public = :is_public", ["is_public" => 1]);
+        $data = $query->fetchAll();
+        $forms = [];
+        foreach($data as $row) {
+            $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+        }
+        return $forms;
+    }
 
     public function get_last_idx() : int {
         $questions = Question::get_questions_by_id_form($this->id);

@@ -19,7 +19,7 @@ class Instance extends Model {
         return $instances;
     }
     
-    public static function get_instances_by_id(int $instance) : Instance|false {
+    public static function get_instance_by_id(int $instance) : Instance|false {
         $query = self::execute("SELECT * FROM Instances WHERE id = :id", ["id" => $instance]);
         if ($query->rowCount() == 0) {
             return false;
@@ -39,6 +39,55 @@ class Instance extends Model {
 
         return $instances;
     }
+
+    public static function get_last_instance_by_form(int $id_form) : ?Instance {
+        $query = self::execute("SELECT * FROM Instances WHERE form = :form", ["form" => $id_form]);
+        $data = $query->fetchAll();
+        $instances = [];
+        foreach($data as $row) {
+            $instances[] = new Instance($row['form'], $row['user'], $row['started'], $row['completed'], $row['id']); 
+        }
+        return empty($instances) ? null : end($instances);
+    }
+
+    public function started_in_words() : string {
+        $date_started = new DateTime($this->started);
+        $currentDate = new DateTime();
+        $seconds = abs($currentDate->getTimestamp() - $date_started->getTimestamp());
+    
+        if ($seconds < 60) {
+            return "$seconds seconds ago";
+        } elseif ($seconds < 3600) { 
+            $minutes = floor($seconds / 60);
+            return "$minutes minutes ago";
+        } elseif ($seconds < 86400) {
+            $hours = floor($seconds / 3600);
+            return "$hours hours ago";
+        } else {
+            $days = floor($seconds / 86400);
+            return "$days days ago";
+        }
+    }
+
+    public function completed_in_words() : string {
+        $date_completed = (new DateTime($this->completed));
+        $currentDate = new DateTime();
+        $seconds = abs($currentDate->getTimestamp() - $date_completed->getTimestamp());
+    
+        if ($seconds < 60) {
+            return "$seconds seconds ago";
+        } elseif ($seconds < 3600) { 
+            $minutes = floor($seconds / 60);
+            return "$minutes minutes ago";
+        } elseif ($seconds < 86400) {
+            $hours = floor($seconds / 3600);
+            return "$hours hours ago";
+        } else {
+            $days = floor($seconds / 86400);
+            return "$days days ago";
+        }
+    }
+    
 
     public static function delete_instances_by_form(int $form) : bool {
         $data = self::get_instances_by_form($form);

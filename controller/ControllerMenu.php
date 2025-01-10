@@ -11,7 +11,7 @@ class ControllerMenu extends Controller {
     }
 
     public function settings() : void {
-        $user = $this-> $this->get_user_or_redirect();
+        $user = $this->get_user_or_redirect();
         (new View("settings"))->show([]);
     }
 

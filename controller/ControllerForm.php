@@ -9,11 +9,18 @@ require_once 'model/Question.php';
 
 
 
+
+
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->form();
+        $this->forms();
         
+    }
+
+    public function forms() : void {
+        $forms = Form::get_public_form();
+        (new View("forms"))->show(["forms" => $forms]);
     }
 
     //gestion de l'ajout d'un formulaire 
@@ -354,7 +361,7 @@ class ControllerForm extends Controller {
                 $order = ($_POST['order']);
             }
 
-            $instance = Instance::get_instances_by_id($id_instance);
+            $instance = Instance::get_instance_by_id($id_instance);
             $form = Form::get_form_by_id($instance->form);
 
             $date_starter = (new DateTime($instance->started));
