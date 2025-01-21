@@ -28,10 +28,20 @@ class Form extends Model {
         }
     }
     
-    public static function get_public_form() : array {
+    public static function get_forms() : array {
+        $query = self::execute("SELECT * FROM Forms", []);
+        $data = $query->fetchAll();
+        $forms = []; 
+        foreach($data as $row) {
+            $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+        }
+        return $forms;
+    }
+
+    public static function get_public_forms() : array {
         $query = self::execute("SELECT * FROM Forms WHERE is_public = :is_public", ["is_public" => 1]);
         $data = $query->fetchAll();
-        $forms = [];
+        $forms = []; 
         foreach($data as $row) {
             $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }

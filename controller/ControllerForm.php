@@ -14,20 +14,32 @@ require_once 'model/Question.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
-        $this->forms();
-        
+        if ($this->user_logged()) {
+            $this->redirect("member", "profile");
+        } else {
+            (new View("forms"))->show();
+        }
     }
 
     public function forms() : void {
-        $forms = Form::get_public_form();
-        (new View("forms"))->show(["forms" => $forms]);
+        $user = $this->get_user_or_redirect();
+        if($user->role == "guest") {
+            $forms = Form::get_public_forms();
+            sort($forms);
+        } else {
+            $forms = Form::get_forms();
+            sort($forms);
+        }
+        
+        (new View("forms"))->show(["forms" => $forms, "user" => $user]);
     }
 
     //gestion de l'ajout d'un formulaire 
     public function add_form() : void {
+        $user = $this->get_user_or_redirect();
         $title = '';
         $description = '';
-        $owner = User::get_id_by_user($this->get_user_or_redirect());
+        $owner = $user->id;
         $is_public = false;
         $errors = [];
 

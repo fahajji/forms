@@ -3,17 +3,17 @@
 require_once "framework/Model.php";
 
 class User extends Model {
-    public function __construct(public string $email, public string $full_name, public string $hashed_password, public string $role) {
+    public function __construct(public string $email, public string $full_name, public string $hashed_password, public string $role, public ?int $id = NULL) {
         
     }
 
     public static function get_user_by_email(string $email) : User|false {
-        $query = self::execute("SELECT * FROM users where email = :email", ["email" =>$email]);
+        $query = self::execute("SELECT * FROM users WHERE email = :email", ["email" =>$email]);
         $data = $query->fetch();
         if ($query->rowCount() == 0) {
             return false;
         } else {
-            return new User($data["email"], $data["full_name"], $data["password"], $data["role"]);
+            return new User($data["email"], $data["full_name"], $data["password"], $data["role"], $data["id"]);
         }
 
     }
@@ -28,15 +28,16 @@ class User extends Model {
         }
     }
 
-    public static function get_id_by_user(User $user) : int|false {
-        $query = self::execute("SELECT * FROM Users where user = :user", ["user" =>$user]);
-        $data = $query->fetch();
+    public static function get_user_by_id(int $id) : User|false {
+        $query = self::execute("SELECT * FROM Forms WHERE id = :id", ["id" => $id]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
-            return $data['id'];
+            $row = $query->fetch();
+            return new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
     }
+
 
     public static function get_fullname_by_id(int $id) : String|false {
         $query = self::execute("SELECT * FROM users WHERE id = :id", ["id" =>$id]);
@@ -64,9 +65,9 @@ class User extends Model {
         if($user) {
             if (!self::check_password($password, $user->hashed_password)) {
                 $errors[] = "Wrong password. Please try again.";
-            } else {
-                $errors[] = "Can't find a member with the pseudo '$user'. Please sign up.";
-            }
+            } 
+        } else {
+            $errors[] = "can't find a user with the address mail '$email'. Please sign up.";
         }
         return $errors;
     }
@@ -138,6 +139,8 @@ class User extends Model {
         self::execute("INSERT INTO Users(email,full_name,password,role) VALUES(:email,:full_name,:password,:role)", ["email"=>$this->email, 
         "full_name"=>$this->full_name, "password"=>$this->hashed_password, "role"=>$this->role]);
 
+        $form = self::get_user_by_id(self::lastInsertId());
+        $this->id = $form->id;
         return $this;
     }
 

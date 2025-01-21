@@ -9,7 +9,7 @@ class ControllerMain extends Controller {
 
     public function index() : void {
         if($this->user_logged()) {
-            $this->redirect("", "");
+            $this->redirect("Form", "forms");
         } else {
         $this->login();
         }
