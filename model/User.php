@@ -156,13 +156,11 @@ class User extends Model {
     public function update_password(string $new_password) : User {
         if(self::get_user_by_email($this->email)) {
 
-            self::execute("UPDATE Users SET email=:email, full_name=:full_name, hashed_password=:hashed_password ,role=:role", ["email"=>$this->email, 
-            "full_name"=>$this->full_name, "hashed_password"=>$new_password, "role"=>$this->role]);
+            self::execute("UPDATE Users SET password=:password WHERE id=:id", ["password"=>$new_password, "id"=> $this->id]);
         }
 
         return $this;
         
-
     } 
 
     

@@ -14,9 +14,11 @@
         <div class="py-4 position-relative" style="border-bottom: 1px solid grey;">
         
             <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
-                <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;">    
-                <span class="text-primary material-symbols-outlined">arrow_back</span>
-                </button>
+                <a href="form/forms">
+                    <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;">    
+                        <span class="text-primary material-symbols-outlined">arrow_back</span>
+                    </button>
+                </a>
             </div>
             
             <div class=" text-white position-absolute top-50 end-0 translate-middle">
@@ -35,7 +37,7 @@
                         <span class="material-symbols-outlined">manage_accounts</span> 
                             Edit profil
                     </button>
-                </div>
+            </div>
         </form>
             <form action="menu/change_password" method="post">
             <div class="input-group mb-3 mx-3"> 
@@ -45,7 +47,5 @@
                 </button>
             </div>
         </form>
-            
-        </div>
     </body>
 </html>

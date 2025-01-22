@@ -8,10 +8,19 @@
         <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
-        <link href="css/styles.css" rel="stylesheet" type="text/css"/>
+        <link href="css/settings.css" rel="stylesheet" type="text/css"/>
     </head> 
-    <body>
-        <div class="form-container">
+    <nav>
+        <div>
+            <a href="menu/settings">  
+                <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;">    
+                    <span class="text-primary material-symbols-outlined">arrow_back</span>
+                </button>
+            </a>  
+        </div>
+    </nav>
+    <body class="d-flex  bg-dark">
+        <div class="form-container align-items-center">
             <h2 class="text-center text-white mb-4">Change Password</h2> 
 
             <hr class="w-80 mx-auto my-4" style="border-color: white; border-width: 2px;">
@@ -21,7 +30,7 @@
                     <tr>
                         <td>
                             <div class="mb-3 input-group">
-                                <span class="input-group-text" id="inputGroup-sizing-default">Current Password</span>
+                                <span class="input-group-text text-white" style="background-color:#474645;" id="inputGroup-sizing-default">Current Password</span>
                                 <input id="password"  name="current_password" type="password" size="35" class="form-control 
                                 <?php if (!empty($error_current_password)): ?>is-invalid
                                 <?php endif; ?>"
@@ -41,7 +50,7 @@
                     <tr>
                         <td>
                             <div class="mb-3 input-group">
-                                <span class="input-group-text" id="inputGroup-sizing-default">New Password</span>
+                                <span class="input-group-text text-white" style="background-color:#474645;" id="inputGroup-sizing-default">New Password</span>
                                     <input id="password" name="new_password" type="password" size="35" class="form-control
                                     <?php if (!empty($errors)): ?>is-invalid
                                     <?php endif; ?>"
@@ -53,7 +62,7 @@
                     <tr>
                         <td>
                             <div class="mb-3 input-group">
-                                <span class="input-group-text" id="inputGroup-sizing-default">Confirm New Password</span>
+                                <span class="input-group-text text-white" style="background-color:#474645;" id="inputGroup-sizing-default">Confirm New Password</span>
                                     <input id="password" name="confirm_password" type="password" size="35" class="form-control 
                                     <?php if (!empty($errors)): ?>is-invalid
                                     <?php endif; ?>"
@@ -80,11 +89,6 @@
                     <button type="submit" name="confirm" class="btn btn-primary">Confirm</button> 
                 </div>    
             </form>
-
-            
-        
-            
-         
         </div>
     </body>
 </html>

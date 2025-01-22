@@ -30,6 +30,8 @@ class ControllerMenu extends Controller {
             if(empty($errors) && empty($error_current_password)) {
                 $new_password_hash = password_hash($new_password, PASSWORD_BCRYPT);
                 $user->update_password($new_password_hash);
+                (new View("confirm_password_changed"))->show([]);
+                die;
             }
         }
         (new View("change_password"))->show(["user"=> $user, "errors" => $errors, "error_current_password" => $error_current_password]);

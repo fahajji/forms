@@ -1,0 +1,54 @@
+.errors {
+    color: red;
+}
+
+#password {
+    background-color: #333;
+    color: #fff;
+}
+
+nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%; /* Prend toute la largeur */
+    background-color: rgb(45, 46, 46);
+    padding: 6px 12px;
+    border-bottom: 1px solid grey;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+}
+
+
+body {
+    background-color: #292126; 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+.form-container {
+    background-color: #343a40; 
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    width: 500px;
+    max-width: 90%;
+    margin: 0 auto; 
+}
+
+.input-group {
+    display: flex; 
+    width: 100%; 
+}
+
+.input-group-text {
+    flex: 0 0 200px; 
+    text-align: center; 
+}
+
+.form-control {
+    flex: 2; 
+    min-width: 0; 
+    width: auto;
+}
