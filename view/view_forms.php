@@ -41,7 +41,7 @@
                     </li>
                     <li class="nav-item d-flex align-items-center gap-2 mb-3">
                         <span class="material-symbols-outlined text-white">logout</span>
-                        <a class="nav-link text-white p-0" href="#">Logout</a>
+                        <a class="nav-link text-white p-0" href="main/logout">Logout</a>
                     </li>
                 </ul>
             </div>

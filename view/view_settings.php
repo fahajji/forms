@@ -26,10 +26,10 @@
     </header>
     <body class="bg-dark text-white">
 
-        <h4 class="mx-2 p-2">Hey <?= $user ?>!</h4>
+        <h4 class="mx-2 p-2">Hey <?= $user->full_name ?>!</h4>
        
-        <form action="form/edit_profil" method="post">
-            <div class="container-lg mt-4 bg-dark">
+        <form action="menu/edit_profil" method="post">
+            <div class="container-lg mt-4 bg-dark mx-0">
                 <div class="input-group mb-3 mx-3">  
                     <button type="submit" class="text-white" style="background: transparent; border: none;">  
                         <span class="material-symbols-outlined">manage_accounts</span> 
@@ -37,7 +37,7 @@
                     </button>
                 </div>
         </form>
-            <form action="form/change_password" method="post">
+            <form action="menu/change_password" method="post">
             <div class="input-group mb-3 mx-3"> 
                 <button type="submit" class="text-white" style="background: transparent; border: none;">
                     <span class="material-symbols-outlined">password</span> 

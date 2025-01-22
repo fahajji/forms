@@ -59,6 +59,15 @@ class User extends Model {
         return $users;
     }
 
+    public static function validate_current_password(User $user, string $password) : string {
+        $error = '';
+        if (!self::check_password($password, $user->hashed_password)) {
+            $error = "Wrong password. Please try again.";
+        } 
+
+        return $error;
+    }
+
     public static function validate_login(string $email, string $password) : array {
         $errors = [];
         $user = self::get_user_by_email($email);
@@ -143,6 +152,18 @@ class User extends Model {
         $this->id = $form->id;
         return $this;
     }
+
+    public function update_password(string $new_password) : User {
+        if(self::get_user_by_email($this->email)) {
+
+            self::execute("UPDATE Users SET email=:email, full_name=:full_name, hashed_password=:hashed_password ,role=:role", ["email"=>$this->email, 
+            "full_name"=>$this->full_name, "hashed_password"=>$new_password, "role"=>$this->role]);
+        }
+
+        return $this;
+        
+
+    } 
 
     
 }
