@@ -30,8 +30,8 @@
                     <tr>
                         <td>
                             <div class="mb-3 input-group">
-                                <span class="input-group-text text-white" style="background-color:#474645;" id="inputGroup-sizing-default">Email</span>
-                                <input id="password" name="email" size="35" class="form-control 
+                                <span class="input-group-text text-white" style="background-color:#474645;">Email</span>
+                                <input id="email" name="email" size="35" style="background-color: #333;" class="text-white form-control 
                                 <?php if (count($errors_email) != 0): ?>is-invalid
                                 <?php endif; ?>"
                                 value="<?= $email ?>">
@@ -53,8 +53,8 @@
                     <tr>
                         <td>
                             <div class="mb-3 input-group">
-                                <span class="input-group-text text-white" style="background-color:#474645;" id="inputGroup-sizing-default">Full Name</span>
-                                    <input id="password" name="fullname" size="35" class="form-control 
+                                <span class="input-group-text text-white" style="background-color:#474645;" >Full Name</span>
+                                    <input id="full_name" name="full_name" size="35" style="background-color: #333;" class="text-white form-control 
                                     <?php if (count($errors_full_name) != 0): ?>is-invalid
                                     <?php endif; ?>"
                                     value="<?= $full_name ?>">

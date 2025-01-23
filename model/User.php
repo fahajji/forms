@@ -84,6 +84,7 @@ class User extends Model {
     private static function check_password(string $clear_password, string $hash) : bool {
         return password_verify($clear_password, $hash);
     }
+    
 
 
     public static function validate_email(string $email) : array {
@@ -98,21 +99,24 @@ class User extends Model {
 
     public static function validate_full_name(string $full_name) : array {
         $errors = [];
-        if (!strlen($full_name) > 0) {
+        if (strlen($full_name) === 0) {
             $errors[] = "Full Name is required.";
-        } if (!strlen($full_name) >= 3) {
+        } if (strlen($full_name) < 3) {
             $errors[] = "The name must be at least 3 characters long.";
         } 
         return $errors;
     }
 
 
+
     public static function unicity_email(string $email) : array {
         $errors = [];
         $user = self::get_user_by_email($email);
         if ($user) {
-            $errors[] = "This email address already exists.";
-        } 
+            if($user->email != $email) {
+                $errors[] = "This email address already exists.";
+            }
+        }
         return $errors;
     }
 
@@ -147,11 +151,12 @@ class User extends Model {
     }
 
     public function update_profile(string $email, string $full_name) : User {
-        if(self::get_user_by_email($this->email)) {
-
-            self::execute("UPDATE Users SET email=:email, full_name=:full_name WHERE id=:id", ["email"=>$email,
-             "full_name" => $full_name, "id"=> $this->id]);
-        }
+        self::execute("UPDATE Users SET email=:email, full_name=:full_name WHERE id=:id", ["email"=>$email,
+            "full_name" => $full_name, "id"=> $this->id]);
+            
+            $this->email = $email;
+            $this->full_name = $full_name;
+        
         return $this;
     }
 

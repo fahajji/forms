@@ -25,7 +25,7 @@ class ControllerMenu extends Controller {
 
         if(isset($_POST['confirm'])) {
             $email = $_POST['email'];
-            $full_name = $_POST['fullname'];
+            $full_name = $_POST['full_name'];
             
             $errors_email = User::unicity_email($email);
             $errors_email = array_merge($errors_email, User::validate_email($email));
@@ -37,7 +37,7 @@ class ControllerMenu extends Controller {
                 (new View("confirm_edit_profile"))->show(["message_confirmation" => $message_confirmation]);
                 die;
             }
-        }
+    }
 
         (new View("edit_profile"))->show(["email" => $email, "full_name" => $full_name, "errors_email" => $errors_email, "errors_full_name" => $errors_full_name]);
     }
