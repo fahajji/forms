@@ -20,7 +20,7 @@
             </div> 
         
             <div class="text-success text-center text-nowrap">
-                The password has been successfully changed.
+                <?= $message_confirmation ?>
             </div>
 
             <br />
