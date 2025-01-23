@@ -9,8 +9,6 @@ require_once 'model/Question.php';
 
 
 
-
-
 class ControllerForm extends Controller {
 
     public function index() : void {
@@ -356,6 +354,17 @@ class ControllerForm extends Controller {
             }
         
         }
+
+        public function edit_instance() : void {
+            $user = User::get_user_by_fullname("Benoît Penelle");
+            $form = Form::get_form_by_id(16);
+            $last_instance = Instance::get_last_instance_by_form($form->id);
+            if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
+                (new View("confirm_open_instance"))->show([]);
+            }
+            
+        }
+
         public function instance() : void {
             if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
                 $id_instance = ($_GET["param1"]);
