@@ -6,6 +6,7 @@ require_once 'framework/Controller.php';
 require_once 'model/User.php';
 require_once 'model/User_form_accesses.php';
 require_once 'model/Question.php';
+require_once 'model/Role.php';
 
 
 
@@ -356,14 +357,33 @@ class ControllerForm extends Controller {
         }
 
         public function edit_instance() : void {
-            $user = User::get_user_by_fullname("Benoît Penelle");
-            $form = Form::get_form_by_id(16);
-            $last_instance = Instance::get_last_instance_by_form($form->id);
-            if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
-                (new View("confirm_open_instance"))->show([]);
+            $user = $this->get_user_or_redirect();
+            if(isset($_POST['open'])) {
+                $id_form = $_POST['id_form'];
+                $last_instance = Instance::get_last_instance_by_form($id_form);
+                if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
+                    (new View("confirm_open_instance"))->show(["id_form" => $id_form]);
+                }
+            }
+
+            if(isset($_POST['confirm'])) {
+                $id_form = $_POST['id_form'];
+                $form = Form::get_form_by_id($id_form);
+                if($_POST['confirm'] === 'submit') {
+                    $questions = Question::get_questions_by_id_form($id_form);
+                    $order = 0;
+                    $count = count($questions);
+                    $question = $questions[$order];
+                    $datetime = date("Y-m-d H:i:s");
+                    $instance = new Instance($id_form, $user->id, $datetime, NULL);
+                    $instance->
+                    (new View("new_instance"))->show(["form" => $form, "questions" => $questions, "question" => $question, "order" => $order,
+                        "count" => $count]);
+                }
             }
             
         }
+
 
         public function instance() : void {
             if (isset($_GET["param1"]) && $_GET["param1"] !== "") {

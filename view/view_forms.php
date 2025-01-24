@@ -92,12 +92,15 @@
                         <div class="mt-4">
                             <?php if(!empty($questions)): ?>
                                     <?php if($user->role == "gest" || $form->owner != $user->id ): ?>
-                                        <button class="btn btn-primary">Open</button>
+                                            <button type="submit" name="open" class="btn btn-primary">Open</button>
                                     <?php endif; ?> 
                                     <?php if($form->owner == $user->id ||
                                         User_form_accesses::get_user_access_by_form_and_user($form->id, $user->id) == "editor"): ?>
-                                        <button class="btn btn-primary">Open</button>
-                                        <button class="btn btn-outline-primary">Manage</button>
+                                        <form action="form/edit_instance" method="post">
+                                            <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                            <button type="submit" name="open" class="btn btn-primary">Open</button>
+                                            <button class="btn btn-outline-primary">Manage</button>
+                                        </form>
                                     <?php endif; ?> 
                             <?php elseif($form->owner == $user->id ||
                                         User_form_accesses::get_user_access_by_form_and_user($form->id, $user->id) == "editor"): ?>
