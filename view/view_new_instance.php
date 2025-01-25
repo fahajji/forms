@@ -12,33 +12,41 @@
     </head> 
     <header>
         <div class="position-relative" style="border-bottom: 1px solid grey;">
-                <a href="form/forms">
-                    <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                    <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">    
-                        <button type="submit" style="background: transparent; border: none;">
-                            <span class="fs-2 text-primary material-symbols-outlined">arrow_back</span>
-                        </button>
-                    </div>
-                </a>
+            <a href="form/forms">
+                <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">    
+                    <button type="submit" style="background: transparent; border: none;">
+                        <span class="fs-2 text-primary material-symbols-outlined">arrow_back</span>
+                    </button>
+                </div>
+            </a>
+
+            <form action="form/edit_instance" method="post">
+                <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>"> 
+                <input type="hidden" name="idx" value="<?= htmlspecialchars($idx, ENT_QUOTES) ?>">
+                <input type="hidden" name="question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
 
                 <div class="d-flex flex-row-reverse bd-highlight">
 
-                    <?php if($order != $count): ?>
-                        <form action="form/instance" method="post"> 
-                            <input type="hidden" name="order" value="<?= htmlspecialchars($order + 1, ENT_QUOTES) ?>">
-                            <button name="next" type="submit" style="background: transparent; border: none;">
-                                <div class="p-2 bd-highlight">  
-                                    <span class="fs-2 text-primary material-symbols-outlined">skip_next</span> 
-                                </div>
-                            </button>
-                        </form>
+                <?php if($idx == $count): ?>
+                    <button name="save" type="submit" style="background: transparent; border: none;">
+                        <div class="p-2 bd-highlight">  
+                            <span class="fs-2 text-primary material-symbols-outlined">save</span> 
+                        </div>
+                    </button>
+                <?php endif ?>
+
+                    <?php if($idx != $count): ?>
+                        <button name="next" type="submit" style="background: transparent; border: none;">
+                            <div class="p-2 bd-highlight">  
+                                <span class="fs-2 text-primary material-symbols-outlined">skip_next</span> 
+                            </div>
+                        </button>
                     <?php endif ?>
                     
-                    <?php if($order != 1): ?>
-                        <form action="form/instance" method="post"> 
-                            <input type="hidden" name="order" value="<?= htmlspecialchars($order - 1, ENT_QUOTES) ?>">
+                    <?php if($idx != 1): ?>
+                        <form action="form/edit_instance" method="post"> 
                             <div class="p-2 bd-highlight">
-                                <button name="previous" type="submit" name="delete_instances" style="background: transparent; border: none;"> 
+                                <button name="previous" type="submit" style="background: transparent; border: none;"> 
                                     <span class="fs-2 text-primary material-symbols-outlined ">skip_previous</span>
                                 </button>
                             </div>
@@ -46,7 +54,7 @@
                     <?php endif ?>
 
                     <div class="p-2 bd-highlight">
-                        <button name="previous" type="submit" name="delete_instances" style="background: transparent; border: none;"> 
+                        <button name="cancel" type="submit" style="background: transparent; border: none;"> 
                             <span class="fs-2 text-primary material-symbols-outlined ">cancel</span>
                         </button>
                     </div>
@@ -72,7 +80,7 @@
                 </tr>
                 <tr>
                     <td>Started :</td>
-                    <td><b> days ago</b></td>
+                    <td><b><?= $instance->started_in_words() ?></b></td>
                 </tr>
 
                 <tr>
@@ -81,11 +89,13 @@
             </tbody>
         </table>
 
-        <h3 class="mx-2 text-white my-3 mx-2">Question <?= $order?> / <?= $count ?> </h3>
+        <h3 class="mx-2 text-white my-3 mx-2">Question <?= $idx ?> / <?= $count ?> </h3>
 
         <h3 class="text-white  mx-4"><?= $question->title ?> <span class="text-danger"> <?= $question->required ? '(*)' : '' ?></span></h3>
         
-        <input class="text-white rounded" style=" background-color: #2d2e2e; border: 1px solid grey; width: 97%; height: 50px; padding-left: 10px;" type="text">
+        <input name="answer" class="text-white rounded" style=" background-color: #2d2e2e; border: 1px solid grey; width: 97%; height: 50px; padding-left: 10px;" 
+            type="text" value="<?= empty($answer) ? '' : $answer ?>">
+            </form>
         </div>
     </body>
 </html>

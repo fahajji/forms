@@ -40,5 +40,23 @@ class Answer extends Model {
         return $answers;
     }
 
+    public static function get_answer_by_instance_and_question(int $id_instance, int $id_question) : Answer|false {
+        $query = self::execute("SELECT * FROM Answers WHERE instance = :instance AND question = :question", ["instance" => $id_instance, 
+        "question" => $id_question]);
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            $row = $query->fetch();
+            return new Answer($row['instance'], $row['question'], $row['value']);
+        }
+    }
+
+    public function persist() : Answer {
+        self::execute("INSERT INTO Answers(instance,question,value) VALUES(:instance,:question,:value)", ["instance"=>$this->instance, 
+        "question"=>$this->question, "value"=>$this->value]);
+
+        return $this;
+    }
+
    
 }

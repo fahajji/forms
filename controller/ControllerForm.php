@@ -363,25 +363,66 @@ class ControllerForm extends Controller {
                 $last_instance = Instance::get_last_instance_by_form($id_form);
                 if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
                     (new View("confirm_open_instance"))->show(["id_form" => $id_form]);
+                } else {
+                    $datetime = date("Y-m-d H:i:s");
+                    $instance = new Instance($id_form, $user->id, $datetime, NULL);
+                    $instance->persist();
+                    $idx = 1;
+                    $this->redirect("form", "new_instance", $instance->id, $idx);
                 }
             }
 
             if(isset($_POST['confirm'])) {
                 $id_form = $_POST['id_form'];
-                $form = Form::get_form_by_id($id_form);
                 if($_POST['confirm'] === 'submit') {
-                    $questions = Question::get_questions_by_id_form($id_form);
-                    $order = 0;
-                    $count = count($questions);
-                    $question = $questions[$order];
                     $datetime = date("Y-m-d H:i:s");
                     $instance = new Instance($id_form, $user->id, $datetime, NULL);
-                    $instance->
-                    (new View("new_instance"))->show(["form" => $form, "questions" => $questions, "question" => $question, "order" => $order,
-                        "count" => $count]);
+                    $instance->persist();
+                    $idx = 1;
+                    var_dump($idx);
+                    $this->redirect("form", "new_instance", $instance->id, $idx);
                 }
             }
             
+            if(isset($_POST['next'])) {
+                $id_instance = $_POST['instance'];
+                $idx = $_POST['idx'];
+                if(isset($_POST['answer'])) {
+                    $answer = $_POST['answer'];
+                    $id_question = $_POST['question'];
+                    $save_answer = new Answer($id_instance, $id_question, $answer);
+                    $save_answer->persist();
+                }
+                $this->redirect("form", "new_instance", $id_instance, $idx + 1);
+            }
+
+            if(isset($_POST['previous'])) {
+                $id_instance = $_POST['instance'];
+                $idx = $_POST['idx'];
+                if(isset($_POST['answer'])) {
+                    $answer = $_POST['answer'];
+                    $id_question = $_POST['question'];
+                    $save_answer = new Answer($id_instance, $id_question, $answer);
+                    $save_answer->persist();
+                }
+                $this->redirect("form", "new_instance", $id_instance, $idx - 1);
+            }
+        }
+
+        public function new_instance() : void {
+            if(!empty($_GET["param1"]) && !empty($_GET["param2"])) {
+                $id_instance = $_GET["param1"];
+                $idx = $_GET["param2"];
+                $instance = Instance::get_instance_by_id($id_instance);
+                $form = Form::get_form_by_id($instance->form);
+                $questions = Question::get_questions_by_id_form($form->id);
+                $question = $questions[$idx - 1];
+                $count = count($questions);
+                $answer = Answer::get_answer_by_instance_and_question($id_instance, $question->id);
+                
+                (new View("new_instance"))->show(["form" => $form, "answer" => $answer, "question" => $question, "idx" => $idx, 
+                "count" => $count, "instance" =>$instance]);
+            }
         }
 
 

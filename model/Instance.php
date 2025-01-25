@@ -111,5 +111,15 @@ class Instance extends Model {
          return true;  
     }
 
+    public function persist() : Instance {
+
+        self::execute("INSERT INTO Instances(form,user,started,completed) VALUES(:form,:user,:started,:completed)", ["form"=>$this->form, 
+        "user"=>$this->user, "started"=>$this->started, "completed"=>$this->completed]);
+        $instance = self::get_instance_by_id(self::lastInsertId());
+        $this->id = $instance->id;
+
+        return $this;
+    }
+
     
 }
