@@ -7,6 +7,7 @@ require_once 'model/User.php';
 require_once 'model/User_form_accesses.php';
 require_once 'model/Question.php';
 require_once 'model/Role.php';
+require_once 'model/Type_question.php';
 
 
 
@@ -390,8 +391,14 @@ class ControllerForm extends Controller {
                 if(isset($_POST['answer'])) {
                     $answer = $_POST['answer'];
                     $id_question = $_POST['question'];
-                    $save_answer = new Answer($id_instance, $id_question, $answer);
-                    $save_answer->persist();
+                    $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question); 
+                    if($saved_answer) {
+                        $saved_answer->update_value($answer);
+                    } else {
+                        $new_answer = new Answer($id_instance, $id_question, $answer);
+                        $new_answer->persist();
+                    }
+                    
                 }
                 $this->redirect("form", "new_instance", $id_instance, $idx + 1);
             }
@@ -402,14 +409,40 @@ class ControllerForm extends Controller {
                 if(isset($_POST['answer'])) {
                     $answer = $_POST['answer'];
                     $id_question = $_POST['question'];
-                    $save_answer = new Answer($id_instance, $id_question, $answer);
-                    $save_answer->persist();
+                    $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question); 
+                    if($saved_answer) {
+                        $saved_answer->update_value($answer);
+                    } else {
+                        $new_answer = new Answer($id_instance, $id_question, $answer);
+                        $new_answer->persist();
+                    }
                 }
                 $this->redirect("form", "new_instance", $id_instance, $idx - 1);
+            }
+
+            if(isset($_POST['cancel'])) {
+                $id_instance = $_POST['instance'];
+                (new View("confirm_cancel_instance"))->show(["id_instance" => $id_instance]);
+            }
+
+            if(isset($_POST['confirm_cancel'])) {
+                if($_POST['confirm_cancel'] === 'cancel') {
+                    $id_instance = $_POST['instance'];
+                    $this->redirect("form", "new_instance", $id_instance, 1);
+
+                }
+
+                if($_POST['confirm_cancel'] === 'delete') {
+                    $id_instance = $_POST['instance'];
+                    $instance = Instance::get_instance_by_id($id_instance);
+                    $instance->delete();
+                    $this->redirect("form", "forms");
+                }
             }
         }
 
         public function new_instance() : void {
+            $error='';
             if(!empty($_GET["param1"]) && !empty($_GET["param2"])) {
                 $id_instance = $_GET["param1"];
                 $idx = $_GET["param2"];
@@ -419,9 +452,13 @@ class ControllerForm extends Controller {
                 $question = $questions[$idx - 1];
                 $count = count($questions);
                 $answer = Answer::get_answer_by_instance_and_question($id_instance, $question->id);
+                if($answer != NULL) {
+                    $error = Question::validate_answer($question->id, $answer->value);
+                }
+               
                 
                 (new View("new_instance"))->show(["form" => $form, "answer" => $answer, "question" => $question, "idx" => $idx, 
-                "count" => $count, "instance" =>$instance]);
+                "count" => $count, "instance" =>$instance, "error" => $error]);
             }
         }
 

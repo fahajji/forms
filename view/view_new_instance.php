@@ -44,13 +44,11 @@
                     <?php endif ?>
                     
                     <?php if($idx != 1): ?>
-                        <form action="form/edit_instance" method="post"> 
-                            <div class="p-2 bd-highlight">
-                                <button name="previous" type="submit" style="background: transparent; border: none;"> 
-                                    <span class="fs-2 text-primary material-symbols-outlined ">skip_previous</span>
-                                </button>
-                            </div>
-                        </form>
+                        <div class="p-2 bd-highlight">
+                            <button name="previous" type="submit" style="background: transparent; border: none;"> 
+                                <span class="fs-2 text-primary material-symbols-outlined ">skip_previous</span>
+                            </button>
+                        </div>
                     <?php endif ?>
 
                     <div class="p-2 bd-highlight">
@@ -65,36 +63,50 @@
 
     <body class="bg-dark">
 
-    <div class="w-100 p-3">
-        
-        <h3 class="mx-2 text-white my-3 mx-2">Answer the form</h3>
-        <table class="table table-borderless table-dark table-sm mx-4">
-            <tbody>
-                <tr>
-                    <td>Title :</td>
-                    <td><b><?= $form->title ?></b></td>
-                </tr>
-                <tr>
-                    <td>Description :</td>
-                    <td><b><?= $form->description ?> </b></td>
-                </tr>
-                <tr>
-                    <td>Started :</td>
-                    <td><b><?= $instance->started_in_words() ?></b></td>
-                </tr>
+        <div class="w-100 p-3">
+            
+            <h3 class="mx-2 text-white my-3 mx-2">Answer the form</h3>
+            <table class="table table-borderless table-dark table-sm mx-4">
+                <tbody>
+                    <tr>
+                        <td>Title :</td>
+                        <td><b><?= $form->title ?></b></td>
+                    </tr>
+                    <tr>
+                        <td>Description :</td>
+                        <td><b><?= $form->description ?> </b></td>
+                    </tr>
+                    <tr>
+                        <td>Started :</td>
+                        <td><b><?= $instance->started_in_words() ?></b></td>
+                    </tr>
 
-                <tr>
-                    <td><i class="text-secondary">In progress...</i></td>
-                </tr>
-            </tbody>
-        </table>
+                    <tr>
+                        <td><i class="text-secondary">In progress...</i></td>
+                    </tr>
+                </tbody>
+            </table>
 
-        <h3 class="mx-2 text-white my-3 mx-2">Question <?= $idx ?> / <?= $count ?> </h3>
+            <h3 class="mx-2 text-white my-3 mx-2">Question <?= $idx ?> / <?= $count ?> </h3>
 
-        <h3 class="text-white  mx-4"><?= $question->title ?> <span class="text-danger"> <?= $question->required ? '(*)' : '' ?></span></h3>
-        
-        <input name="answer" class="text-white rounded" style=" background-color: #2d2e2e; border: 1px solid grey; width: 97%; height: 50px; padding-left: 10px;" 
-            type="text" value="<?= empty($answer) ? '' : $answer ?>">
+            <h3 class="text-white  mx-4"><?= $question->title ?> <span class="text-danger"> <?= $question->required ? '(*)' : '' ?></span></h3>
+            
+            <?php if($question->type == Type_question::LONG->value): ?>
+                <textarea name="answer" class="text-white rounded" 
+                value="<?= empty($answer->value) ? '' : $answer->value ?>"></textarea>
+
+            <?php else: ?>
+                <input name="answer" class="text-white rounded <?php if(!empty($error)): ?> 'is-invalid' <?php else: 'is-valid' ?> <?php endif?>" style=" background-color: #2d2e2e; border: 1px solid grey; width: 97%; height: 50px; padding-left: 10px;" 
+                    type="text" placeholder="<?= $question->type == Type_question::DATE->value ? 'mm/dd/yyyy' : '' ?>" value="<?= empty($answer->value) ? '' : $answer->value ?>">
+                    
+            <?php endif ?>
+            <?php if (!empty($error)): ?>
+                <div class="my-2">
+                    <ul class="text-danger">
+                        <li><?= $error?></li>
+                    </ul>
+                </div>
+                    <?php endif; ?>
             </form>
         </div>
     </body>

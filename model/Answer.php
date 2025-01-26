@@ -51,6 +51,15 @@ class Answer extends Model {
         }
     }
 
+    public function update_value(string $value) : Answer {
+        self::execute("UPDATE Answers SET value=:value WHERE instance=:instance AND question=:question", 
+        ["value"=>$value,"instance" => $this->instance, "question"=> $this->question]);
+
+        $this->value = $value;
+
+        return $this;
+    }
+
     public function persist() : Answer {
         self::execute("INSERT INTO Answers(instance,question,value) VALUES(:instance,:question,:value)", ["instance"=>$this->instance, 
         "question"=>$this->question, "value"=>$this->value]);

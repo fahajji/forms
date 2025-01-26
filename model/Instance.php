@@ -87,6 +87,15 @@ class Instance extends Model {
             return "$days days ago";
         }
     }
+
+    public function delete() : bool {
+        $query = self::execute("DELETE FROM Instances WHERE id = :id", ["id" => $this->id]); 
+        if($query->rowCount() == 0) {
+            return false;
+        }
+
+        return true;
+    }
     
 
     public static function delete_instances_by_form(int $form) : bool {

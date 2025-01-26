@@ -2,6 +2,7 @@
 
 require_once "framework/Model.php";
 require_once 'model/Answer.php';
+require_once 'model/Type_question.php';
 
 class Question extends Model {
     public function __construct(public int $form, public int $idx, public string $title, public string $type, public bool $required, public ?string $description = NULL, public ?int $id = NULL) {
@@ -27,6 +28,32 @@ class Question extends Model {
         } else {
             return false;
         }
+    }
+
+    public static function is_valid_date(string $date) : bool {
+        $format = 'd/m/Y';
+        $d = DateTime::createFromFormat($format, $date);
+        return $d && $d->format($format) === $date;
+    }
+
+    public static function validate_answer(int $id_question, string $answer) : string {
+        $error = '';
+        $question = self::get_question_by_id($id_question);
+        trim($answer);
+        if($question->required && empty($answer)) {
+            $error = "Field is required.";
+        }
+
+        if($question->type == Type_question::DATE->value && !self::is_valid_date($answer)) {
+            $error = "Invalid date.";
+        }
+
+        
+        if($question->type == Type_question::EMAIL->value && !filter_var($answer, FILTER_VALIDATE_EMAIL)) {
+            $error = "Field must containt an email.";
+        }
+
+        return $error;
     }
 
     public static function get_question_by_id($id_question) : Question|false {
