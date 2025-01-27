@@ -24,6 +24,7 @@
                 <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>"> 
                 <input type="hidden" name="idx" value="<?= htmlspecialchars($idx, ENT_QUOTES) ?>">
                 <input type="hidden" name="question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
+                
 
                 <div class="d-flex flex-row-reverse bd-highlight">
 
@@ -91,23 +92,40 @@
 
             <h3 class="text-white  mx-4"><?= $question->title ?> <span class="text-danger"> <?= $question->required ? '(*)' : '' ?></span></h3>
             
-            <?php if($question->type == Type_question::LONG->value): ?>
-                <textarea name="answer" class="text-white rounded" 
-                value="<?= empty($answer->value) ? '' : $answer->value ?>"></textarea>
+            <div class="form-group mx-4">
+                <?php if($question->type == 'long'): ?>
+                    <textarea name="answer" rows="7" class="form-control text-white rounded"
+                    style="background-color: #2d2e2e;"><?= $answer == false ? '' : htmlspecialchars($answer->value, ENT_QUOTES) ?></textarea>
+                    <?= var_dump($answer->value) ?>   
+                <?php elseif($question->type == 'date'): ?>
+                    <input type="date" name="answer" class="form-control text-white rounded 
+                    <?php if(!empty($error)): ?> 
+                        is-invalid 
+                    <?php else:?>
+                        is-valid
+                    <?php endif;?>" 
+                    style="background-color: #2d2e2e; border: 1px solid grey; width: 97%; height: 50px; padding-left: 10px;" 
+                    value="<?= $answer == false ? '' : $answer->value ?>"> 
+                <?php else: ?>
+                    <input name="answer" class="form-control text-white rounded 
+                    <?php if(!empty($error)): ?> 
+                        is-invalid 
+                    <?php else:?>
+                        is-valid
+                    <?php endif;?>" 
+                    style="background-color: #2d2e2e; border: 1px solid grey; width: 97%; height: 50px; padding-left: 10px;" 
+                    value="<?= $answer == false ? '' : $answer->value ?>">   
+                <?php endif ?>
 
-            <?php else: ?>
-                <input name="answer" class="text-white rounded <?php if(!empty($error)): ?> 'is-invalid' <?php else: 'is-valid' ?> <?php endif?>" style=" background-color: #2d2e2e; border: 1px solid grey; width: 97%; height: 50px; padding-left: 10px;" 
-                    type="text" placeholder="<?= $question->type == Type_question::DATE->value ? 'mm/dd/yyyy' : '' ?>" value="<?= empty($answer->value) ? '' : $answer->value ?>">
-                    
-            <?php endif ?>
-            <?php if (!empty($error)): ?>
-                <div class="my-2">
-                    <ul class="text-danger">
-                        <li><?= $error?></li>
-                    </ul>
-                </div>
-                    <?php endif; ?>
-            </form>
+                <?php if (!empty($error)): ?>
+                    <div class="my-2">
+                        <ul class="text-danger">
+                            <li><?= $error?></li>
+                        </ul>
+                    </div>
+                <?php endif; ?> 
+                </form>
+            </div>
         </div>
     </body>
 </html>

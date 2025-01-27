@@ -391,14 +391,14 @@ class ControllerForm extends Controller {
                 if(isset($_POST['answer'])) {
                     $answer = $_POST['answer'];
                     $id_question = $_POST['question'];
+                    $question = Question::get_question_by_id($id_question);
                     $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question); 
                     if($saved_answer) {
-                        $saved_answer->update_value($answer);
+                        $saved_answer->update_value($answer, $question);
                     } else {
                         $new_answer = new Answer($id_instance, $id_question, $answer);
-                        $new_answer->persist();
+                        $new_answer->persist($question);
                     }
-                    
                 }
                 $this->redirect("form", "new_instance", $id_instance, $idx + 1);
             }
@@ -409,12 +409,13 @@ class ControllerForm extends Controller {
                 if(isset($_POST['answer'])) {
                     $answer = $_POST['answer'];
                     $id_question = $_POST['question'];
-                    $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question); 
+                    $question = Question::get_question_by_id($id_question);
+                    $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question);
                     if($saved_answer) {
-                        $saved_answer->update_value($answer);
+                        $saved_answer->update_value($answer, $question);
                     } else {
                         $new_answer = new Answer($id_instance, $id_question, $answer);
-                        $new_answer->persist();
+                        $new_answer->persist($question);
                     }
                 }
                 $this->redirect("form", "new_instance", $id_instance, $idx - 1);
@@ -439,10 +440,37 @@ class ControllerForm extends Controller {
                     $this->redirect("form", "forms");
                 }
             }
+
+            if(isset($_POST['save'])) {
+                $id_instance = $_POST['instance'];
+                $instance = Instance::get_instance_by_id($id_instance);
+                $first_idx_error = Answer::get_idx_error_in_instance($id_instance);
+                
+                if($first_idx_error != null) {
+                    (new View("confirm_errors_submitting"))->show(["first_idx_error" => $first_idx_error, "id_instance" => $id_instance]);    
+                } else {
+                    (new View("confirm_successfully_submitted"))->show(["id_instance" => $id_instance]);
+                }
+            }
+
+            if(isset($_POST['ok_successfully'])) {
+                $id_instance = $_POST['instance'];
+                $instance = Instance::get_instance_by_id($id_instance);
+                $instance->completed();
+                error_log("Redirection vers form/forms");
+                $this->redirect("form", "forms");
+            }
+
+            if(isset($_POST['ok_error'])) {
+                $id_instance = $_POST['instance'];
+                $first_idx_error = $_POST['idx_error'];
+                $this->redirect("form", "new_instance", $id_instance, $first_idx_error);
+            }
+
         }
 
         public function new_instance() : void {
-            $error='';
+            $error = '';
             if(!empty($_GET["param1"]) && !empty($_GET["param2"])) {
                 $id_instance = $_GET["param1"];
                 $idx = $_GET["param2"];
@@ -452,8 +480,8 @@ class ControllerForm extends Controller {
                 $question = $questions[$idx - 1];
                 $count = count($questions);
                 $answer = Answer::get_answer_by_instance_and_question($id_instance, $question->id);
-                if($answer != NULL) {
-                    $error = Question::validate_answer($question->id, $answer->value);
+                if($answer) {
+                    $error = Answer::errors_answers($question->id, $answer->value);
                 }
                
                 
@@ -489,7 +517,7 @@ class ControllerForm extends Controller {
             $days_started = $currentDate->diff($date_starter);
             $days_completed = $currentDate->diff($date_completed);
 
-            $answers = Answer::get_answers_by_instances($id_instance);
+            $answers = Answer::get_answers_by_instance($id_instance);
             $count = count($answers);
             $answer = $answers[$order - 1];
             $question = Question::get_question_by_id($answer->question);

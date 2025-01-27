@@ -30,32 +30,6 @@ class Question extends Model {
         }
     }
 
-    public static function is_valid_date(string $date) : bool {
-        $format = 'd/m/Y';
-        $d = DateTime::createFromFormat($format, $date);
-        return $d && $d->format($format) === $date;
-    }
-
-    public static function validate_answer(int $id_question, string $answer) : string {
-        $error = '';
-        $question = self::get_question_by_id($id_question);
-        trim($answer);
-        if($question->required && empty($answer)) {
-            $error = "Field is required.";
-        }
-
-        if($question->type == Type_question::DATE->value && !self::is_valid_date($answer)) {
-            $error = "Invalid date.";
-        }
-
-        
-        if($question->type == Type_question::EMAIL->value && !filter_var($answer, FILTER_VALIDATE_EMAIL)) {
-            $error = "Field must containt an email.";
-        }
-
-        return $error;
-    }
-
     public static function get_question_by_id($id_question) : Question|false {
         $query = self::execute("SELECT * FROM Questions where id = :id", ["id" => $id_question]);
         if ($query->rowCount() == 0) {

@@ -120,6 +120,15 @@ class Instance extends Model {
          return true;  
     }
 
+    public function completed() : Instance {
+        $datetime = date("Y-m-d H:i:s");
+        self::execute("UPDATE Instances SET completed=:completed WHERE id=:id", 
+        ["completed"=> $datetime, "id" => $this->id]);
+
+        $this->completed = $datetime;
+        return $this;
+    }
+
     public function persist() : Instance {
 
         self::execute("INSERT INTO Instances(form,user,started,completed) VALUES(:form,:user,:started,:completed)", ["form"=>$this->form, 

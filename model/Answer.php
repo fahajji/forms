@@ -29,7 +29,7 @@ class Answer extends Model {
         return $answers;
     }
 
-    public static function get_answers_by_instances(int $id_instance) : array {
+    public static function get_answers_by_instance(int $id_instance) : array {
         $query = self::execute("SELECT * FROM Answers WHERE instance = :instance", ["instance" => $id_instance]);
         $data = $query->fetchAll();
         $answers = [];
@@ -51,20 +51,74 @@ class Answer extends Model {
         }
     }
 
-    public function update_value(string $value) : Answer {
-        self::execute("UPDATE Answers SET value=:value WHERE instance=:instance AND question=:question", 
-        ["value"=>$value,"instance" => $this->instance, "question"=> $this->question]);
-
-        $this->value = $value;
-
-        return $this;
+    public static function is_valid_date(string $date) : bool {
+        $format = 'Y-m-d';
+        $d = DateTime::createFromFormat($format, $date);
+        return $d && $d->format($format) === $date;
     }
 
-    public function persist() : Answer {
-        self::execute("INSERT INTO Answers(instance,question,value) VALUES(:instance,:question,:value)", ["instance"=>$this->instance, 
-        "question"=>$this->question, "value"=>$this->value]);
+    public static function errors_answers(int $id_question, string $answer) : string {
+        $error = '';
+        $question = Question::get_question_by_id($id_question);
+        trim($answer);
+        if($question->required == 1 && empty($answer)) {
+            $error = "Field is required.";
+        }
 
+        if($question->type == 'date' && !self::is_valid_date($answer)) {
+            $error = "Invalid date.";
+        }
+
+        
+        if($question->type == 'email' && !filter_var($answer, FILTER_VALIDATE_EMAIL)) {
+            $error = "Field must containt an email.";
+        }
+
+        return $error;
+    }
+
+    public static function get_idx_error_in_instance(int $instance) : ?int {
+        $answers = self::get_answers_by_instance($instance);
+        $list_idx_error = [];
+
+        if(empty($answers)) {
+            return null;
+        }
+ 
+        foreach ($answers as $answer) {
+            $error = self::errors_answers($answer->question, $answer->value);
+            if (!empty($error)) {
+                $question = Question::get_question_by_id($answer->question);
+                $list_idx_error[] = $question->idx;
+            }
+        }
+
+        if (empty($list_idx_error)) {
+            return null;
+        }
+
+        sort($list_idx_error);
+        return $list_idx_error[0];
+
+    }
+
+    public function update_value(string $value, Question $question) : Answer|false {
+        
+        self::execute("UPDATE Answers SET value=:value WHERE instance=:instance AND question=:question", 
+        ["value"=>$value,"instance" => $this->instance, "question"=> $this->question]);
+        
+        $this->value = $value;
         return $this;
+
+    }
+
+    public function persist(Question $question) : Answer |false {
+    
+            self::execute("INSERT INTO Answers(instance,question,value) VALUES(:instance,:question,:value)", ["instance"=>$this->instance, 
+            "question"=>$this->question, "value"=>$this->value]);
+            
+            return $this;
+       
     }
 
    
