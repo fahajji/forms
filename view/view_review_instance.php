@@ -12,10 +12,10 @@
     </head> 
     <header>
         <div class="position-relative" style="border-bottom: 1px solid grey;">
-                <form action="form/instances" method="post">
+                <form action="form/instance" method="post">
                     <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                     <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">    
-                        <button type="submit" style="background: transparent; border: none;">
+                        <button name="back" type="submit" style="background: transparent; border: none;">
                             <span class="fs-2 text-primary material-symbols-outlined">arrow_back</span>
                         </button>
                     </div>
@@ -63,19 +63,30 @@
                     <td>Title :</td>
                     <td><b><?= $form->title ?></b></td>
                 </tr>
+                <?php if($form->description != null): ?>
+                    <tr>
+                        <td>Description :</td>
+                        <td><b><?= $form->description ?></b></td>
+                    </tr>
+                <?php endif;?>
+
                 <tr>
                     <td>Started :</td>
-                    <td><b><?= $days_started->days ?> days ago</b></td>
+                    <td><b><?= $instance->started_in_words() ?></b></td>
                 </tr>
                 <tr>
-                    <td>completed :</td>
-                    <td><b><?= $days_completed->days ?> days ago</b></td>
+                    <td>Completed :</td>
+                    <td><b><?= $instance->completed_in_words() ?></b></td>
                 </tr>
 
+                <?php if($user_logged->id != $instance->user): 
+                   var_dump($user_logged) ?>
+                    
                 <tr>
                     <td>Answered by :</td>
                     <td><b><?= User::get_fullname_by_id($instance->user) ?></b></td>
                 </tr>
+                <?php endif;?>
             </tbody>
         </table>
 

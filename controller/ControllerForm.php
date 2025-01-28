@@ -383,6 +383,15 @@ class ControllerForm extends Controller {
                     var_dump($idx);
                     $this->redirect("form", "new_instance", $instance->id, $idx);
                 }
+
+                if($_POST['confirm'] === 'view') {
+                    $instance = Instance::get_last_instance_by_form($id_form);
+                    $this->redirect("form", "instance", $instance->id);
+                }
+
+                if($_POST['confirm'] === 'no') {
+                    $this->redirect("form", "forms");
+                }
             }
             
             if(isset($_POST['next'])) {
@@ -508,24 +517,24 @@ class ControllerForm extends Controller {
                 $order = ($_POST['order']);
             }
 
+            if (isset($_POST['back'])) {
+                if (isset($_SERVER['HTTP_REFERER'])) {
+                    header("Location: " . $_SERVER['HTTP_REFERER']);
+                    exit;
+                }
+            }
+            
+            $user_logged = $this->get_user_or_redirect();
             $instance = Instance::get_instance_by_id($id_instance);
             $form = Form::get_form_by_id($instance->form);
-
-            $date_starter = (new DateTime($instance->started));
-            $date_completed = (new DateTime($instance->completed));
-            $currentDate = new DateTime();
-            $days_started = $currentDate->diff($date_starter);
-            $days_completed = $currentDate->diff($date_completed);
-
             $answers = Answer::get_answers_by_instance($id_instance);
             $count = count($answers);
             $answer = $answers[$order - 1];
             $question = Question::get_question_by_id($answer->question);
             $title_question = $question->title;
             
-
-            (new View("review"))->show(["instance" => $instance, "form" => $form, "answer" => $answer, "question" => $question, "count" => $count, "order" => $order, "title_question" => $title_question,
-             "days_started" => $days_started, "days_completed" => $days_completed]);
+            (new View("review_instance"))->show(["instance" => $instance, "form" => $form, "answer" => $answer, "question" => $question, 
+            "count" => $count, "order" => $order, "title_question" => $title_question, "user_logged" => $user_logged]);
 
         }
 
