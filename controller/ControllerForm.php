@@ -208,7 +208,10 @@ class ControllerForm extends Controller {
     }
 
     public function form() {
-        $form = Form::get_form_by_id(16);
+        if(isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
+            $form = Form::get_form_by_id($id_form);
+        }
 
         //gestion du changement d'ordre de l'affichage des questions
         if(isset($_POST['down'])) {
@@ -281,8 +284,9 @@ class ControllerForm extends Controller {
                     Instance::delete_instances_by_form($id_form);
                     $this->redirect("form", "form");
     
-                } elseif ($_POST['confirm'] == 'no') {
-                    $this->redirect("form", "form");
+                } if($_POST['confirm'] == 'no') {
+                    $id_form = $_POST['form'];
+                    $this->redirect("form", "form", $id_form);
                 }
             }
         }
@@ -303,10 +307,10 @@ class ControllerForm extends Controller {
                     $form_trash->delete();
                     $this->redirect("form", "form");
                     
-                } elseif($_POST['confirm'] === "cancel") {
-                    $this->redirect("form", "form");
+                } if($_POST['confirm'] === "cancel") {
+                    $id_form = $_POST['form_trash'];
+                    $this->redirect("form", "form", $id_form);
                 }
-
             }
         }
 
@@ -359,6 +363,12 @@ class ControllerForm extends Controller {
 
         public function edit_instance() : void {
             $user = $this->get_user_or_redirect();
+
+            if(isset($_POST['manage'])) {
+                $id_form = $_POST['id_form'];
+                $this->redirect("form", "form", $id_form);
+            }
+
             if(isset($_POST['open'])) {
                 $id_form = $_POST['id_form'];
                 $last_instance = Instance::get_last_instance_by_form($id_form);

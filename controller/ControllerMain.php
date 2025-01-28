@@ -22,6 +22,14 @@ class ControllerMain extends Controller {
         $errors = [];
         $all_emails = User::get_all_emails();
         sort($all_emails);
+
+        if(isset($_POST['guest'])) {
+            $this->log_user(User::get_user_by_email("guest@epfc.eu"));
+        }
+
+        if (isset($_GET['param1']) && !empty($_GET['param1'])) {
+            Configuration::is_dev();    
+        }
         
 
         if (isset($_POST['email']) && isset($_POST['password'])) {

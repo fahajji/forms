@@ -43,7 +43,7 @@
                 <br>
                 <div class="d-grid gap-2">
                     <button type="submit" class="btn btn-primary">Login</button> 
-                    <button type="submit" class="btn btn-secondary">Continue as guest</a>
+                    <button name ="guest" type="submit" class="btn btn-secondary">Continue as guest</a>
                 </div>    
             </form>
 
@@ -55,7 +55,7 @@
 
             <h4 class="text-center text-warning">For Debug Purpose</h4>
             <?php foreach ($all_emails as $email): ?>
-                <p class="text-white text-center mb-1">Login as <a href="form/forms"><b><?= $email ?></b></a></p>
+                <p class="text-white text-center mb-1">Login as <a href='main/login/<?=$email?>'><b><?= $email ?></b></a></p>
             <?php endforeach; ?>
             
             

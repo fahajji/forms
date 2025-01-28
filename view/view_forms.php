@@ -27,22 +27,30 @@
             </div>
             <div class="offcanvas-body">
                 <ul class="nav flex-column">
-                    <li class="nav-item d-flex align-items-center gap-2 mb-3">
-                        <span class="material-symbols-outlined text-white">home</span>
-                        <a class="nav-link text-white p-0" href="form/forms">Home</a>
-                    </li>
-                    <li class="nav-item d-flex align-items-center gap-2 mb-3">
-                        <span class="material-symbols-outlined text-white">forms_add_on</span>
-                        <a class="nav-link text-white p-0" href="form/add_form">Add a new form</a>
-                    </li>
-                    <li class="nav-item d-flex align-items-center gap-2 mb-3">
-                        <span class="material-symbols-outlined text-white">settings</span>
-                        <a class="nav-link text-white p-0" href="menu/settings">Settings</a>
-                    </li>
-                    <li class="nav-item d-flex align-items-center gap-2 mb-3">
-                        <span class="material-symbols-outlined text-white">logout</span>
-                        <a class="nav-link text-white p-0" href="main/logout">Logout</a>
-                    </li>
+                    <?php if($user->role == "guest"):?>
+
+                        <li class="nav-item d-flex align-items-center gap-2 mb-3">
+                            <span class="material-symbols-outlined text-white">celebration</span>
+                            <a class="nav-link text-white p-0" href="main/logout">Join us</a>
+                        </li>
+                    <?php else: ?>
+                        <li class="nav-item d-flex align-items-center gap-2 mb-3">
+                            <span class="material-symbols-outlined text-white">home</span>
+                            <a class="nav-link text-white p-0" href="form/forms">Home</a>
+                        </li>
+                        <li class="nav-item d-flex align-items-center gap-2 mb-3">
+                            <span class="material-symbols-outlined text-white">forms_add_on</span>
+                            <a class="nav-link text-white p-0" href="form/add_form">Add a new form</a>
+                        </li>
+                        <li class="nav-item d-flex align-items-center gap-2 mb-3">
+                            <span class="material-symbols-outlined text-white">settings</span>
+                            <a class="nav-link text-white p-0" href="menu/settings">Settings</a>
+                        </li>
+                        <li class="nav-item d-flex align-items-center gap-2 mb-3">
+                            <span class="material-symbols-outlined text-white">logout</span>
+                            <a class="nav-link text-white p-0" href="main/logout">Logout</a>
+                        </li>
+                    <?php endif;?>
                 </ul>
             </div>
         </div>
@@ -99,7 +107,7 @@
                                         <form action="form/edit_instance" method="post">
                                             <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                                             <button type="submit" name="open" class="btn btn-primary">Open</button>
-                                            <button class="btn btn-outline-primary">Manage</button>
+                                            <button name="manage" class="btn btn-outline-primary">Manage</button>
                                         </form>
                                     <?php endif; ?> 
                             <?php elseif($form->owner == $user->id ||
