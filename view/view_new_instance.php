@@ -12,20 +12,17 @@
     </head> 
     <header>
         <div class="position-relative" style="border-bottom: 1px solid grey;">
-            <a href="form/forms">
-                <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">    
-                    <button type="submit" style="background: transparent; border: none;">
-                        <span class="fs-2 text-primary material-symbols-outlined">arrow_back</span>
-                    </button>
-                </div>
-            </a>
-
             <form action="form/edit_instance" method="post">
                 <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>"> 
                 <input type="hidden" name="idx" value="<?= htmlspecialchars($idx, ENT_QUOTES) ?>">
                 <input type="hidden" name="question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
-                
 
+                <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">    
+                    <button name ="back" type="submit" style="background: transparent; border: none;">
+                        <span class="fs-2 text-primary material-symbols-outlined">arrow_back</span>
+                    </button>
+                </div>
+   
                 <div class="d-flex flex-row-reverse bd-highlight">
 
                 <?php if($idx == $count): ?>
@@ -52,11 +49,13 @@
                         </div>
                     <?php endif ?>
 
-                    <div class="p-2 bd-highlight">
-                        <button name="cancel" type="submit" style="background: transparent; border: none;"> 
-                            <span class="fs-2 text-primary material-symbols-outlined ">cancel</span>
-                        </button>
-                    </div>
+                    <?php if($user->role != "guest"):?>
+                        <div class="p-2 bd-highlight">
+                            <button name="cancel" type="submit" style="background: transparent; border: none;"> 
+                                <span class="fs-2 text-primary material-symbols-outlined ">cancel</span>
+                            </button>
+                        </div>
+                    <?php endif ?>
                 </div>
         </div>
     </header>

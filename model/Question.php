@@ -93,7 +93,7 @@ class Question extends Model {
                 self::execute("INSERT INTO Questions(form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)", 
                 ["form" => $this->form, "idx" => $this->idx, "title" => $this->title, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
                 $question = self::get_question_by_id(self::lastInsertId());
-                $this->id = $$question->id;
+                $this->id = $question->id;
                 return $this;
             } else {
                 return false;
@@ -103,7 +103,7 @@ class Question extends Model {
 
 
     //gestion de la montée ou la déscente d'une question dans l'ordre d'affichage des questions
-    public static function inversion_question(int $old_idx, $new_idx, int $form): void {
+    public static function inversion_question(int $old_idx, int $new_idx, int $form): void {
         
         $replaced = self::get_question_by_idx_and_form($old_idx, $form);
         $replacement = self::get_question_by_idx_and_form($new_idx, $form);

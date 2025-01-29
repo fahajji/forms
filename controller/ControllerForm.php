@@ -64,11 +64,11 @@ class ControllerForm extends Controller {
         $title = '';
         $description = '';
         $type ='';
-        $required = true;
+        $required = '';
         $error_title = '';
         $error_type = '';
 
-        if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type'])) {
+        if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type']) && isset($_POST['required'])) {
             $title = $_POST['title'];
             $description = $_POST['description'];
             $type = $_POST['type'];
@@ -83,7 +83,7 @@ class ControllerForm extends Controller {
 
             if(!$error_title && !$error_type) {
                 $question->persist();
-                $this->redirect("form", "form");
+                $this->redirect("form", "form", $id_form);
             }
         }
 
@@ -161,7 +161,7 @@ class ControllerForm extends Controller {
                 $errors = $form->validate_title();
                 if (count($errors) == 0) {
                     $form->edit_persist();
-                    $this->redirect("form", "form");
+                    $this->redirect("form", "form", $id_form);
 
                 }
             }
@@ -208,29 +208,41 @@ class ControllerForm extends Controller {
     }
 
     public function form() {
+
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
             $form = Form::get_form_by_id($id_form);
+
+             //Formulaire read-only pour les formulaires faisant l'objet d'au moins une instance
+            if(!empty(Instance::get_instances_by_form($form->id))) {
+                $questions = Question::get_questions_by_id_form($form->id);
+                (new view("form_read_only"))->show(["form" => $form, "questions" => $questions]);
+                return;
+            }
+
+            $questions = Question::get_questions_by_id_form($form->id);
+            (new view("form"))->show(["form" => $form, "questions" => $questions]);
         }
 
         //gestion du changement d'ordre de l'affichage des questions
         if(isset($_POST['down'])) {
             $idx = $_POST['idx'];
-            Question::inversion_question($idx, $idx + 1, $form->id);
-            $questions = Question::get_questions_by_id_form($form->id);
+            $id_form = $_POST['form'];
             
-            header("Location: form/form#question-$idx");
-            exit;
+            Question::inversion_question($idx, $idx + 1, $id_form);
+            $questions = Question::get_questions_by_id_form($id_form);
+            
+            $this->redirect("form", "form", $id_form);
             
         }
 
         if(isset($_POST['up'])) {
             $idx = $_POST['idx'];
-            Question::inversion_question($idx, $idx - 1, $form->id);
-            $questions = Question::get_questions_by_id_form($form->id);
+            $id_form = $_POST['form'];
+            Question::inversion_question($idx, $idx - 1, $id_form);
+            $questions = Question::get_questions_by_id_form($id_form);
             
-            header("Location: form/form#question-$idx");
-            exit;
+            $this->redirect("form", "form", $id_form);
             
         }
         //gestion de l'affichage de la fenête de confirmation de la suppression de la question
@@ -241,336 +253,336 @@ class ControllerForm extends Controller {
             (new View("confirm_delete_question"))->show(["question_trash" => $question_trash]);
             return;
         }
-        
-        //Formulaire read-only pour les formulaires faisant l'objet d'au moins une instance
-        if(!empty(Instance::get_instances_by_form($form->id))) {
-            $questions = Question::get_questions_by_id_form($form->id);
-            (new view("form_read_only"))->show(["form" => $form, "questions" => $questions]);
+
+    } 
+
+    //gestion de la suppression d'une question d'un formulaire
+    public function confirm_delete_question() : void {
+        if(isset($_POST['confirm'])) {
+            $id_question = $_POST['question_trash'];
+                $id_form = $_POST['form'];
+            if ($_POST['confirm'] === 'delete') {
+                Question::delete_question($id_question, $id_form);
+                $this->redirect("form", "form", $id_form);  
+            } 
+            
+            if($_POST['confirm'] === "cancel") {
+                $this->redirect("form", "form", $id_form);
+            }
+        }
+    }
+
+    //gestion de la suppresion des instances d'un formulaire 
+    public function confirm_delete_instances() : void {
+        if (isset($_POST['delete_instances'])) {
+            $id_form = $_POST['form'];
+            (new view("confirm_delete_instances"))->show(["id_form" => $id_form]);
             return;
         }
 
-        $questions = Question::get_questions_by_id_form($form->id);
-        (new view("form"))->show(["form" => $form, "questions" => $questions]);
-
-        } 
-
-        //gestion de la suppression d'une question d'un formulaire
-        public function confirm_delete_question() : void {
-            if(isset($_POST['confirm'])) {
-                if ($_POST['confirm'] === 'delete') {
-                    $id_question = $_POST['question_trash'];
-                    $id_form = $_POST['form'];
-                    Question::delete_question($id_question, $id_form);
-                    $this->redirect("form", "form");
-                    
-                } elseif($_POST['confirm'] === "cancel") {
-                    $this->redirect("form", "form");
-                }
-
-            }
-        }
-
-        //gestion de la suppresion des instances d'un formulaire 
-        public function confirm_delete_instances() : void {
-            if (isset($_POST['delete_instances'])) {
+        if (isset($_POST['confirm'])) {
+            if ($_POST['confirm'] == 'yes') {
                 $id_form = $_POST['form'];
-                (new view("confirm_delete_instances"))->show(["id_form" => $id_form]);
-                return;
-            }
+                Instance::delete_instances_by_form($id_form);
+                $this->redirect("form", "form");
 
-            if (isset($_POST['confirm'])) {
-                if ($_POST['confirm'] == 'yes') {
-                    $id_form = $_POST['form'];
-                    Instance::delete_instances_by_form($id_form);
-                    $this->redirect("form", "form");
-    
-                } if($_POST['confirm'] == 'no') {
-                    $id_form = $_POST['form'];
-                    $this->redirect("form", "form", $id_form);
-                }
-            }
-        }
-
-        //gestion de la suppresion d'un formulaire et des dépendances 
-        public function confirm_delete_form() : void {
-            if (isset($_POST['trash'])) {
+            } if($_POST['confirm'] == 'no') {
                 $id_form = $_POST['form'];
-                $form_trash = Form::get_form_by_id($id_form);
-                (new View("confirm_delete_form"))->show(["id_form" => $id_form, "form_trash" => $form_trash]);
-                return;
-            }
-
-            if(isset($_POST['confirm'])) {
-                if ($_POST['confirm'] === 'delete') {
-                    $id_form = $_POST['form_trash'];
-                    $form_trash = Form::get_form_by_id($id_form);
-                    $form_trash->delete();
-                    $this->redirect("form", "form");
-                    
-                } if($_POST['confirm'] === "cancel") {
-                    $id_form = $_POST['form_trash'];
-                    $this->redirect("form", "form", $id_form);
-                }
-            }
-        }
-
-        public function instances() : void {  
-            $error = '';
-            if(isset($_POST['confirm_delete'])) {
-                $id_form = ($_POST['form']);
-                $form = Form::get_form_by_id($id_form);
-                    if(!empty($_POST['options'])) {
-                        $selected_instances = $_POST['options'];
-
-                        (new View("confirm_delete_selected_instances"))->show(["form" => $form, "selected_instances" => $selected_instances]);
-                        die;
-                    }
-                    
-                    if(empty($_POST['options'])) {
-                        $instances = Instance::get_instances_submitted_by_form($id_form);
-                        $error = "No instance(s) have been selected";
-      
-                        (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
-                        die;
-                    } 
-
-            }
-
-            if(isset($_POST['form'])) {
-                $id_form = ($_POST['form']);
-                $form = Form::get_form_by_id($id_form);
-                $instances = Instance::get_instances_submitted_by_form($id_form);
-
-                if(isset($_POST['confirm'])) {
-                    if($_POST['confirm'] === 'delete') {
-                    $selected_instances = $_POST['selected_instances'];
-                    $selected_instances_int = array_map('intval', $selected_instances);
-                    $id_form = ($_POST['form']);
-                    Instance::delete_selected_instances($selected_instances_int);
-                    $instances = Instance::get_instances_submitted_by_form($id_form);
-                    }
-                }   
-                
-                if(isset($_POST['confirm']) === 'cancel') { 
-                    if($_POST['confirm'] === 'cancel');
-                    $this->redirect("form", "instances");    
-                }
-
-                (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
-            }
-        
-        }
-
-        public function edit_instance() : void {
-            $user = $this->get_user_or_redirect();
-
-            if(isset($_POST['manage'])) {
-                $id_form = $_POST['id_form'];
                 $this->redirect("form", "form", $id_form);
             }
+        }
+    }
 
-            if(isset($_POST['open'])) {
-                $id_form = $_POST['id_form'];
-                $last_instance = Instance::get_last_instance_by_form($id_form);
-                if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
-                    (new View("confirm_open_instance"))->show(["id_form" => $id_form]);
-                } else {
-                    $datetime = date("Y-m-d H:i:s");
-                    $instance = new Instance($id_form, $user->id, $datetime, NULL);
-                    $instance->persist();
-                    $idx = 1;
-                    $this->redirect("form", "new_instance", $instance->id, $idx);
-                }
+    //gestion de la suppresion d'un formulaire et des dépendances 
+    public function confirm_delete_form() : void {
+        if (isset($_POST['trash'])) {
+            $id_form = $_POST['form'];
+            $form_trash = Form::get_form_by_id($id_form);
+            (new View("confirm_delete_form"))->show(["id_form" => $id_form, "form_trash" => $form_trash]);
+            return;
+        }
+
+        if(isset($_POST['confirm'])) {
+            if ($_POST['confirm'] === 'delete') {
+                $id_form = $_POST['form_trash'];
+                $form_trash = Form::get_form_by_id($id_form);
+                $form_trash->delete();
+                $this->redirect("form", "form", $id_form);
+                
+            } if($_POST['confirm'] === "cancel") {
+                $id_form = $_POST['form_trash'];
+                $this->redirect("form", "form", $id_form);
             }
+        }
+    }
+
+    public function instances() : void {  
+        $error = '';
+        if(isset($_POST['confirm_delete'])) {
+            $id_form = ($_POST['form']);
+            $form = Form::get_form_by_id($id_form);
+                if(!empty($_POST['options'])) {
+                    $selected_instances = $_POST['options'];
+
+                    (new View("confirm_delete_selected_instances"))->show(["form" => $form, "selected_instances" => $selected_instances]);
+                    die;
+                }
+                
+                if(empty($_POST['options'])) {
+                    $instances = Instance::get_instances_submitted_by_form($id_form);
+                    $error = "No instance(s) have been selected";
+    
+                    (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
+                    die;
+                } 
+
+        }
+
+        if(isset($_POST['form'])) {
+            $id_form = ($_POST['form']);
+            $form = Form::get_form_by_id($id_form);
+            $instances = Instance::get_instances_submitted_by_form($id_form);
 
             if(isset($_POST['confirm'])) {
-                $id_form = $_POST['id_form'];
-                if($_POST['confirm'] === 'submit') {
-                    $datetime = date("Y-m-d H:i:s");
-                    $instance = new Instance($id_form, $user->id, $datetime, NULL);
-                    $instance->persist();
-                    $idx = 1;
-                    var_dump($idx);
-                    $this->redirect("form", "new_instance", $instance->id, $idx);
+                if($_POST['confirm'] === 'delete') {
+                $selected_instances = $_POST['selected_instances'];
+                $selected_instances_int = array_map('intval', $selected_instances);
+                $id_form = ($_POST['form']);
+                Instance::delete_selected_instances($selected_instances_int);
+                $instances = Instance::get_instances_submitted_by_form($id_form);
                 }
-
-                if($_POST['confirm'] === 'view') {
-                    $instance = Instance::get_last_instance_by_form($id_form);
-                    $this->redirect("form", "instance", $instance->id);
-                }
-
-                if($_POST['confirm'] === 'no') {
-                    $this->redirect("form", "forms");
-                }
-            }
+            }   
             
-            if(isset($_POST['next'])) {
-                $id_instance = $_POST['instance'];
-                $idx = $_POST['idx'];
-                if(isset($_POST['answer'])) {
-                    $answer = $_POST['answer'];
-                    $id_question = $_POST['question'];
-                    $question = Question::get_question_by_id($id_question);
-                    $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question); 
-                    if($saved_answer) {
-                        $saved_answer->update_value($answer, $question);
-                    } else {
-                        $new_answer = new Answer($id_instance, $id_question, $answer);
-                        $new_answer->persist($question);
-                    }
-                }
-                $this->redirect("form", "new_instance", $id_instance, $idx + 1);
+            if(isset($_POST['confirm']) === 'cancel') { 
+                if($_POST['confirm'] === 'cancel');
+                $this->redirect("form", "instances");    
             }
 
-            if(isset($_POST['previous'])) {
-                $id_instance = $_POST['instance'];
-                $idx = $_POST['idx'];
-                if(isset($_POST['answer'])) {
-                    $answer = $_POST['answer'];
-                    $id_question = $_POST['question'];
-                    $question = Question::get_question_by_id($id_question);
-                    $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question);
-                    if($saved_answer) {
-                        $saved_answer->update_value($answer, $question);
-                    } else {
-                        $new_answer = new Answer($id_instance, $id_question, $answer);
-                        $new_answer->persist($question);
-                    }
-                }
-                $this->redirect("form", "new_instance", $id_instance, $idx - 1);
-            }
+            (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
+        }
+    
+    }
 
-            if(isset($_POST['cancel'])) {
+    public function edit_instance() : void {
+        $user = $this->get_user_or_redirect();
+
+        if(isset($_POST['back'])) {
+            if($user->role == "guest" ) {
                 $id_instance = $_POST['instance'];
                 (new View("confirm_cancel_instance"))->show(["id_instance" => $id_instance]);
+            } else {
+                $this->redirect("form", "forms");
+            }  
+        }
+
+        if(isset($_POST['manage'])) {
+            $id_form = $_POST['id_form'];
+            $this->redirect("form", "form", $id_form);
+        }
+
+        if(isset($_POST['open'])) {
+            $id_form = $_POST['id_form'];
+            $last_instance = Instance::get_last_instance_by_form($id_form);
+            if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
+                (new View("confirm_open_instance"))->show(["id_form" => $id_form]);
+            } else {
+                $datetime = date("Y-m-d H:i:s");
+                $instance = new Instance($id_form, $user->id, $datetime, NULL);
+                $instance->persist();
+                $idx = 1;
+                $this->redirect("form", "new_instance", $instance->id, $idx);
+            }
+        }
+
+        if(isset($_POST['confirm'])) {
+            $id_form = $_POST['id_form'];
+            if($_POST['confirm'] === 'submit') {
+                $datetime = date("Y-m-d H:i:s");
+                $instance = new Instance($id_form, $user->id, $datetime, NULL);
+                $instance->persist();
+                $idx = 1;
+                var_dump($idx);
+                $this->redirect("form", "new_instance", $instance->id, $idx);
             }
 
-            if(isset($_POST['confirm_cancel'])) {
-                if($_POST['confirm_cancel'] === 'cancel') {
-                    $id_instance = $_POST['instance'];
-                    $this->redirect("form", "new_instance", $id_instance, 1);
-
-                }
-
-                if($_POST['confirm_cancel'] === 'delete') {
-                    $id_instance = $_POST['instance'];
-                    $instance = Instance::get_instance_by_id($id_instance);
-                    $instance->delete();
-                    $this->redirect("form", "forms");
-                }
+            if($_POST['confirm'] === 'view') {
+                $instance = Instance::get_last_instance_by_form($id_form);
+                $this->redirect("form", "instance", $instance->id);
             }
 
-            if(isset($_POST['save'])) {
-                $id_instance = $_POST['instance'];
-                $instance = Instance::get_instance_by_id($id_instance);
-                $first_idx_error = Answer::get_idx_error_in_instance($id_instance);
-                
-                if($first_idx_error != null) {
-                    (new View("confirm_errors_submitting"))->show(["first_idx_error" => $first_idx_error, "id_instance" => $id_instance]);    
-                } else {
-                    (new View("confirm_successfully_submitted"))->show(["id_instance" => $id_instance]);
-                }
-            }
-
-            if(isset($_POST['ok_successfully'])) {
-                $id_instance = $_POST['instance'];
-                $instance = Instance::get_instance_by_id($id_instance);
-                $instance->completed();
-                error_log("Redirection vers form/forms");
+            if($_POST['confirm'] === 'no') {
                 $this->redirect("form", "forms");
             }
+        }
+        
+        if(isset($_POST['next'])) {
+            $id_instance = $_POST['instance'];
+            $idx = $_POST['idx'];
+            if(isset($_POST['answer'])) {
+                $answer = $_POST['answer'];
+                $id_question = $_POST['question'];
+                $question = Question::get_question_by_id($id_question);
+                $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question); 
+                if($saved_answer) {
+                    $saved_answer->update_value($answer, $question);
+                } else {
+                    $new_answer = new Answer($id_instance, $id_question, $answer);
+                    $new_answer->persist($question);
+                }
+            }
+            $this->redirect("form", "new_instance", $id_instance, $idx + 1);
+        }
 
-            if(isset($_POST['ok_error'])) {
+        if(isset($_POST['previous'])) {
+            $id_instance = $_POST['instance'];
+            $idx = $_POST['idx'];
+            if(isset($_POST['answer'])) {
+                $answer = $_POST['answer'];
+                $id_question = $_POST['question'];
+                $question = Question::get_question_by_id($id_question);
+                $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question);
+                if($saved_answer) {
+                    $saved_answer->update_value($answer, $question);
+                } else {
+                    $new_answer = new Answer($id_instance, $id_question, $answer);
+                    $new_answer->persist($question);
+                }
+            }
+            $this->redirect("form", "new_instance", $id_instance, $idx - 1);
+        }
+
+        if(isset($_POST['cancel'])) {
+            $id_instance = $_POST['instance'];
+            (new View("confirm_cancel_instance"))->show(["id_instance" => $id_instance]);
+        }
+
+        if(isset($_POST['confirm_cancel'])) {
+            if($_POST['confirm_cancel'] === 'cancel') {
                 $id_instance = $_POST['instance'];
-                $first_idx_error = $_POST['idx_error'];
-                $this->redirect("form", "new_instance", $id_instance, $first_idx_error);
+                $this->redirect("form", "new_instance", $id_instance, 1);
+
             }
 
-        }
-
-        public function new_instance() : void {
-            $error = '';
-            if(!empty($_GET["param1"]) && !empty($_GET["param2"])) {
-                $id_instance = $_GET["param1"];
-                $idx = $_GET["param2"];
+            if($_POST['confirm_cancel'] === 'delete') {
+                $id_instance = $_POST['instance'];
                 $instance = Instance::get_instance_by_id($id_instance);
-                $form = Form::get_form_by_id($instance->form);
-                $questions = Question::get_questions_by_id_form($form->id);
-                $question = $questions[$idx - 1];
-                $count = count($questions);
-                $answer = Answer::get_answer_by_instance_and_question($id_instance, $question->id);
-                if($answer) {
-                    $error = Answer::errors_answers($question->id, $answer->value);
-                }
-               
-                
-                (new View("new_instance"))->show(["form" => $form, "answer" => $answer, "question" => $question, "idx" => $idx, 
-                "count" => $count, "instance" =>$instance, "error" => $error]);
+                $instance->delete();
+                $this->redirect("form", "forms");
             }
         }
 
-
-        public function instance() : void {
-            if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
-                $id_instance = ($_GET["param1"]);
-                $order = 1;
-
-            }
-
-            if(isset($_POST['next'])) {
-                $id_instance = ($_POST['instance']);
-                $order = ($_POST['order']);
-            }
-
-            if(isset($_POST['previous'])) {
-                $id_instance = ($_POST['instance']);
-                $order = ($_POST['order']);
-            }
-
-            if (isset($_POST['back'])) {
-                if (isset($_SERVER['HTTP_REFERER'])) {
-                    header("Location: " . $_SERVER['HTTP_REFERER']);
-                    exit;
-                }
-            }
+        if(isset($_POST['save'])) {
+            $id_instance = $_POST['instance'];
+            $instance = Instance::get_instance_by_id($id_instance);
+            $first_idx_error = Answer::get_idx_error_in_instance($id_instance);
             
-            $user_logged = $this->get_user_or_redirect();
+            if($first_idx_error != null) {
+                (new View("confirm_errors_submitting"))->show(["first_idx_error" => $first_idx_error, "id_instance" => $id_instance]);    
+            } else {
+                (new View("confirm_successfully_submitted"))->show(["id_instance" => $id_instance]);
+            }
+        }
+
+        if(isset($_POST['ok_successfully'])) {
+            $id_instance = $_POST['instance'];
+            $instance = Instance::get_instance_by_id($id_instance);
+            $instance->completed();
+            error_log("Redirection vers form/forms");
+            $this->redirect("form", "forms");
+        }
+
+        if(isset($_POST['ok_error'])) {
+            $id_instance = $_POST['instance'];
+            $first_idx_error = $_POST['idx_error'];
+            $this->redirect("form", "new_instance", $id_instance, $first_idx_error);
+        }
+
+    }
+
+    public function new_instance() : void {
+        $user = $this->get_user_or_redirect();           
+        $error = '';
+        if(!empty($_GET["param1"]) && !empty($_GET["param2"])) {
+            $id_instance = $_GET["param1"];
+            $idx = $_GET["param2"];
             $instance = Instance::get_instance_by_id($id_instance);
             $form = Form::get_form_by_id($instance->form);
-            $answers = Answer::get_answers_by_instance($id_instance);
-            $count = count($answers);
-            $answer = $answers[$order - 1];
-            $question = Question::get_question_by_id($answer->question);
-            $title_question = $question->title;
-            
-            (new View("review_instance"))->show(["instance" => $instance, "form" => $form, "answer" => $answer, "question" => $question, 
-            "count" => $count, "order" => $order, "title_question" => $title_question, "user_logged" => $user_logged]);
-
-        }
-
-
-        public function analyze() : void {
-            if(isset($_POST['question_stat'])) {
-                $id_question = $_POST['question_stat'];
-                $id_form = $_POST['id_form'];
-                $question_stat = Question::get_question_by_id($id_question);
-                $form = Form::get_form_by_id($id_form);
-                $questions = Question::get_questions_by_id_form($id_form);
-                $answers = Answer::get_answers_by_question($question_stat->id); 
-               
-                (new View("analyze"))->show(["question_stat" => $question_stat, "form" => $form, "answers" => $answers, "questions" => $questions]);
-                return;
+            $questions = Question::get_questions_by_id_form($form->id);
+            $question = $questions[$idx - 1];
+            $count = count($questions);
+            $answer = Answer::get_answer_by_instance_and_question($id_instance, $question->id);
+            if($answer) {
+                $error = Answer::errors_answers($question->id, $answer->value);
             }
             
-            if(isset($_POST['form'])) {
-                $id_form = $_POST['form'];
-                $form = Form::get_form_by_id($id_form);
-                $questions = Question::get_questions_by_id_form($id_form);
-
-                (new View("analyze"))->show(["form" => $form, "questions" => $questions]);
-            }  
             
+            (new View("new_instance"))->show(["form" => $form, "answer" => $answer, "question" => $question, "idx" => $idx, 
+            "count" => $count, "instance" =>$instance, "error" => $error, "user" => $user]);
         }
+    }
+
+
+    public function instance() : void {
+        if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
+            $id_instance = ($_GET["param1"]);
+            $order = 1;
+
+        }
+
+        if(isset($_POST['next'])) {
+            $id_instance = ($_POST['instance']);
+            $order = ($_POST['order']);
+        }
+
+        if(isset($_POST['previous'])) {
+            $id_instance = ($_POST['instance']);
+            $order = ($_POST['order']);
+        }
+
+        if (isset($_POST['back'])) {
+            if (isset($_SERVER['HTTP_REFERER'])) {
+                header("Location: " . $_SERVER['HTTP_REFERER']);
+                exit;
+            }
+        }
+        
+        $user_logged = $this->get_user_or_redirect();
+        $instance = Instance::get_instance_by_id($id_instance);
+        $form = Form::get_form_by_id($instance->form);
+        $answers = Answer::get_answers_by_instance($id_instance);
+        $count = count($answers);
+        $answer = $answers[$order - 1];
+        $question = Question::get_question_by_id($answer->question);
+        $title_question = $question->title;
+        
+        (new View("review_instance"))->show(["instance" => $instance, "form" => $form, "answer" => $answer, "question" => $question, 
+        "count" => $count, "order" => $order, "title_question" => $title_question, "user_logged" => $user_logged]);
+
+    }
+
+
+    public function analyze() : void {
+        if(isset($_POST['question_stat'])) {
+            $id_question = $_POST['question_stat'];
+            $id_form = $_POST['id_form'];
+            $question_stat = Question::get_question_by_id($id_question);
+            $form = Form::get_form_by_id($id_form);
+            $questions = Question::get_questions_by_id_form($id_form);
+            $answers = Answer::get_answers_by_question($question_stat->id); 
+            
+            (new View("analyze"))->show(["question_stat" => $question_stat, "form" => $form, "answers" => $answers, "questions" => $questions]);
+            return;
+        }
+        
+        if(isset($_POST['form'])) {
+            $id_form = $_POST['form'];
+            $form = Form::get_form_by_id($id_form);
+            $questions = Question::get_questions_by_id_form($id_form);
+
+            (new View("analyze"))->show(["form" => $form, "questions" => $questions]);
+        }  
+        
+    }
 
    
    

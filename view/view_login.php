@@ -55,10 +55,10 @@
 
             <h4 class="text-center text-warning">For Debug Purpose</h4>
             <?php foreach ($all_emails as $email): ?>
-                <p class="text-white text-center mb-1">Login as <a href='main/login/<?=$email?>'><b><?= $email ?></b></a></p>
+                <?php $user = User::get_user_by_email($email)?>
+                <p class="text-white text-center mb-1">Login as <a href="main/login/<?=$user->id?>"><b><?= $email ?></b></a></p>
             <?php endforeach; ?>
-            
-            
+                 
             <?php if (count($errors) != 0): ?>
                 <div class='errors'>
                     <br><br><p>Please correct the following error(s) :</p>

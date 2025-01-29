@@ -8,7 +8,7 @@ class User extends Model {
     }
 
     public static function get_user_by_email(string $email) : User|false {
-        $query = self::execute("SELECT * FROM users WHERE email = :email", ["email" =>$email]);
+        $query = self::execute("SELECT * FROM Users WHERE email = :email", ["email" =>$email]);
         $data = $query->fetch();
         if ($query->rowCount() == 0) {
             return false;
@@ -19,7 +19,7 @@ class User extends Model {
     }
 
     public static function get_user_by_fullname(string $full_name) : User|false {
-        $query = self::execute("SELECT * FROM users where full_name = :full_name", ["full_name" =>$full_name]);
+        $query = self::execute("SELECT * FROM Users where full_name = :full_name", ["full_name" =>$full_name]);
         $data = $query->fetch();
         if ($query->rowCount() == 0) {
             return false;
@@ -29,18 +29,18 @@ class User extends Model {
     }
 
     public static function get_user_by_id(int $id) : User|false {
-        $query = self::execute("SELECT * FROM Forms WHERE id = :id", ["id" => $id]);
+        $query = self::execute("SELECT * FROM Users WHERE id = :id", ["id" => $id]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
-            $row = $query->fetch();
-            return new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+            $data = $query->fetch();
+            return new User($data["email"], $data["full_name"], $data["password"], $data["role"]);
         }
     }
 
 
     public static function get_fullname_by_id(int $id) : String|false {
-        $query = self::execute("SELECT * FROM users WHERE id = :id", ["id" =>$id]);
+        $query = self::execute("SELECT * FROM Users WHERE id = :id", ["id" =>$id]);
         $data = $query->fetch();
         if ($query->rowCount() == 0) {
             return false;
@@ -50,7 +50,7 @@ class User extends Model {
     }
 
     public static function get_all_emails() : array {
-        $query = self::execute("SELECT * FROM users WHERE role = :role", ["role" => "user"]);
+        $query = self::execute("SELECT * FROM Users WHERE role = :role", ["role" => "user"]);
         $data = $query->fetchAll();
         $users = [];
         foreach($data as $row) {

@@ -4,6 +4,7 @@ require_once 'model/User.php';
 require_once 'framework/View.php';
 require_once 'framework/Controller.php';
 require_once 'model/Role.php';
+require_once 'model/User.php';
 
 class ControllerMain extends Controller {
 
@@ -25,6 +26,12 @@ class ControllerMain extends Controller {
 
         if(isset($_POST['guest'])) {
             $this->log_user(User::get_user_by_email("guest@epfc.eu"));
+        }
+
+        if (Configuration::is_dev() && isset($_GET['param1']) && !empty($_GET['param1'])) {
+            $id_user = $_GET['param1']; 
+            $user = User::get_user_by_id($id_user);
+            $this->log_user(User::get_user_by_email($user->email));
         }
 
         if (isset($_GET['param1']) && !empty($_GET['param1'])) {
