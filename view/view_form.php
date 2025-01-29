@@ -18,11 +18,14 @@
                 </div>
             </a>
                 <div class="d-flex flex-row-reverse bd-highlight">
+                    <form action="form/manage_shares" method="post">    
+                    <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
-                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">share</span>
                             </button>
                         </div>
+                    </form>
                     
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion du formulaire  -->
                     <form action="form/confirm_delete_form" method="post">

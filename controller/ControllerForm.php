@@ -560,6 +560,14 @@ class ControllerForm extends Controller {
 
     }
 
+    public function manage_shares() : void {
+        if(isset($_POST['share'])) {
+            $id_form = $_POST['id_form'];
+        
+        (new View("manage_shares"))->show(["id_form" => $id_form]);
+        }
+    }
+
 
     public function analyze() : void {
         if(isset($_POST['question_stat'])) {
