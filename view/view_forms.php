@@ -111,12 +111,12 @@
 
                                 <?php if(!empty($questions)): ?>
                                         <?php if($form->owner == $user->id ||
-                                            User_form_accesses::get_user_access_by_form_and_user($form->id, $user->id) == "editor"): ?>   
+                                            User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>   
                                                 <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>   
                                         <?php endif; ?> 
 
                                 <?php elseif($form->owner == $user->id ||
-                                            User_form_accesses::get_user_access_by_form_and_user($form->id, $user->id) == "editor"): ?>
+                                            User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>
                                     <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>
                                 <?php endif; ?> 
                             </form>          

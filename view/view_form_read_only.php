@@ -30,12 +30,14 @@
                         </div>
                     </form>
 
-                    
-                    <div class="p-2 bd-highlight">
-                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                            <span class="text-primary material-symbols-outlined">share</span>
-                        </button>
-                    </div>
+                    <a href = "form/share/<?=$form->id?>">   
+                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                        <div class="p-2 bd-highlight">
+                            <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                                <span class="text-primary material-symbols-outlined">share</span>
+                            </button>
+                        </div>
+                    </a> 
                     
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion du formulaire  -->
                     <form action="form/confirm_delete_form" method="post">

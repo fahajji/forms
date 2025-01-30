@@ -59,6 +59,16 @@ class User extends Model {
         return $users;
     }
 
+    public static function get_all_users() : array {
+        $query = self::execute("SELECT * FROM Users WHERE role != :role", ["role" => "guest"]);
+        $data = $query->fetchAll();
+        $users = [];
+        foreach($data as $row) {
+            $users[] =  $user[] = new User($row["email"], $row["full_name"], $row["password"], $row["role"], $row["id"]);
+        }
+        return $users;
+    }
+
     public static function validate_current_password(User $user, string $password) : string {
         $error = '';
         if (!self::check_password($password, $user->hashed_password)) {
@@ -154,8 +164,8 @@ class User extends Model {
         self::execute("UPDATE Users SET email=:email, full_name=:full_name WHERE id=:id", ["email"=>$email,
             "full_name" => $full_name, "id"=> $this->id]);
             
-            $this->email = $email;
-            $this->full_name = $full_name;
+        $this->email = $email;
+        $this->full_name = $full_name;
         
         return $this;
     }
