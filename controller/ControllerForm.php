@@ -14,11 +14,7 @@ require_once 'model/Type_question.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
-        if ($this->user_logged()) {
-            $this->redirect("member", "profile");
-        } else {
-            (new View("forms"))->show();
-        }
+        $this->forms();
     }
 
     public function forms() : void {

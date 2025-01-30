@@ -10,7 +10,7 @@ class ControllerMain extends Controller {
 
     public function index() : void {
         if($this->user_logged()) {
-            $this->redirect("Form", "forms");
+            $this->redirect("form", "forms");
         } else {
         $this->login();
         }
@@ -70,6 +70,7 @@ class ControllerMain extends Controller {
 
             $user = new User($email, $full_name, password_hash($password, PASSWORD_BCRYPT), Role::USER->value);
             $errors = User::unicity_email($email);
+            $errors = array_merge($errors, User::unicity_full_name($full_name));
             $errors = array_merge($errors, User::validate_email($user->email));
             $errors = array_merge($errors, User::validate_full_name($user->full_name));
             $errors = array_merge($errors, User::validate_passwords($password, $password_confirm));

@@ -24,7 +24,7 @@ class User extends Model {
         if ($query->rowCount() == 0) {
             return false;
         } else {
-            return new User($data["email"], $data["full_name"], $data["password"], $data["role"]);
+            return new User($data["email"], $data["full_name"], $data["password"], $data["role"], $data["id"]);
         }
     }
 
@@ -34,7 +34,7 @@ class User extends Model {
             return false;
         } else {
             $data = $query->fetch();
-            return new User($data["email"], $data["full_name"], $data["password"], $data["role"]);
+            return new User($data["email"], $data["full_name"], $data["password"], $data["role"], $data["id"]);
         }
     }
 
@@ -117,7 +117,14 @@ class User extends Model {
         return $errors;
     }
 
-
+    public static function unicity_full_name(string $full_name) : array {
+        $errors = [];
+        $user = self::get_user_by_fullname($full_name);
+        if ($user) {
+            $errors[] = "This full name already exists.";
+        } 
+        return $errors; 
+    }
 
     public static function unicity_email(string $email) : array {
         $errors = [];
@@ -155,8 +162,8 @@ class User extends Model {
         self::execute("INSERT INTO Users(email,full_name,password,role) VALUES(:email,:full_name,:password,:role)", ["email"=>$this->email, 
         "full_name"=>$this->full_name, "password"=>$this->hashed_password, "role"=>$this->role]);
 
-        $form = self::get_user_by_id(self::lastInsertId());
-        $this->id = $form->id;
+        $last_insert = self::get_user_by_id(self::lastInsertId());
+        $this->id = $last_insert->id;
         return $this;
     }
 
