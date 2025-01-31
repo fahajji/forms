@@ -33,15 +33,17 @@
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>
                     <input id="title" name="title" class="bg-dark form-control text-white 
-                        <?php if (!empty($error_title)): ?>is-invalid
+                        <?php if (count($errors_title) != 0): ?>is-invalid
                         <?php endif; ?>" 
                         value="<?= $title ?>">
 
-                    <?php if (!empty($error_title)): ?>
-                        <div class='errors'>
-                            <ul>
-                                <li><?= $error_title ?></li>
+                    <?php if (count($errors_title) != 0): ?>
+                        <div class='error_title'>
+                            <?php foreach($errors_title as $error):?>
+                            <ul class="text-danger">
+                                <li><?= $error ?></li>
                             </ul>
+                            <?php endforeach;?>
                         </div>
                     <?php endif; ?>
 
@@ -51,9 +53,9 @@
                         <label for="description" class="form-label">Description</label>  
                         <textarea id="description" name="description" class="bg-dark form-control text-white <?php if(!empty($error_description)): ?>is-invalid<?php endif; ?>" rows="7"><?= htmlspecialchars($description) ?></textarea>
 
-                        <?php if (!empty($error_description)): ?>
-                            <div class='errors'>
-                                <ul>
+                        <?php if(!empty($error_description)): ?>
+                            <div class="error_description">
+                                <ul class="text-danger">
                                     <li><?= $error_description ?></li>
                                 </ul>
                             </div>
@@ -62,7 +64,7 @@
             
                 <div class="mb-3">
                         
-                        <input id="is_public" name="is_public" type="checkbox" value="<?= $public_form ?>">
+                        <input id="is_public" name="is_public" type="checkbox" value="1" <?= $is_public ? 'checked' : '' ?>>
                         <label for="is_public" class="bg-dark form-label">Public form</label>
                     
                 </div>       

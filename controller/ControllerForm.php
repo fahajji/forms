@@ -37,7 +37,7 @@ class ControllerForm extends Controller {
         $description = '';
         $owner = $user->id;
         $is_public = '';
-        $error_title = '';
+        $errors_title = [];
         $error_description = '';
 
         if(isset($_POST['title']) && isset($_POST['description'])) {
@@ -45,18 +45,18 @@ class ControllerForm extends Controller {
             $description = $_POST['description'];
             $is_public = isset($_POST['is_public']) ? TRUE : FALSE;
 
-            $form = new Form($title, $owner, $description, $is_public);
-            $error_title = $form->validate_title();
+            $form = new Form($title, $owner, $is_public, $description);
+            $errors_title = $form->validate_title();
             $error_description = $form->validate_description();
 
-            if (empty($error_title) && empty($error_description)) {
+            if (count($errors_title) == 0 && empty($error_description)) {
                 $form->persist();
                 $this->redirect("form", "forms");
             }
         }
 
         (new View("add_form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, 
-            "error_title" => $error_title, "error_description" =>  $error_description]);
+            "errors_title" => $errors_title, "error_description" =>  $error_description]);
 
     }
 

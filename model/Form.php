@@ -8,12 +8,16 @@ class Form extends Model {
         
     }
 
-    public function validate_title() : string {
-        $error = '';
-        if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
-            $error = "Title length must be between 3 and 60.";
+    public function validate_title() : array {
+        $errors = [];
+        $form = self::get_form_by_title_and_owner($this->title, $this->owner);
+        if($form) {
+            $errors[] = "There is already a form with the same title and user.";
         }
-        return $error;
+        if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
+            $errors[] = "Title length must be between 3 and 60.";
+        }
+        return $errors;
     }
 
     public function validate_description() : string {
@@ -35,6 +39,18 @@ class Form extends Model {
             return new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
     }
+
+    public static function get_form_by_title_and_owner(string $title, int $id_user) : Form|false {
+        $query = self::execute("SELECT * FROM Forms WHERE title=:title AND owner=:owner", ["title" => $title, "owner" => $id_user]);
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            $row = $query->fetch();
+            return new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+        }
+    }
+
+
     
     public static function get_forms() : array {
         $query = self::execute("SELECT * FROM Forms", []);
@@ -62,23 +78,17 @@ class Form extends Model {
         
     }
     
-    public function persist() : Form|false {
+    public function persist() : Form {
         if($this->id == NULL) {
-            $error_title = $this->validate_title();
-            $error_description = $this->validate_description();
-            if(empty($error_title) && empty($error_description)) {
-                self::execute("INSERT INTO Forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)",
-                ["title"=>$this->title, "description"=>$this->description,"owner" =>$this->owner, "is_public"=>$this->is_public ? 1 : 0]);
-                $form = self::get_form_by_id(self::lastInsertId());
-                $this->id = $form->id;
-                return $this;
-            } else {
-                return false;
-            }
+            self::execute("INSERT INTO Forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)",
+            ["title"=>$this->title, "description"=>$this->description,"owner" =>$this->owner, "is_public"=>$this->is_public ? 1 : 0]);
+            $form = self::get_form_by_id(self::lastInsertId());
+            $this->id = $form->id;
+            return $this;       
         }
     }
 
-    public function edit_persist() {
+    public function edit_persist() : Form {
         if(self::get_form_by_id($this->id)) {
              self::execute("UPDATE Forms SET title=:title, description=:description, owner=:owner, is_public=:is_public WHERE id = :id",
                             ["title" => $this->title, "description" => $this->description, "owner" => $this->owner, "is_public" => $this->is_public ? 1 : 0, "id" => $this->id]);
