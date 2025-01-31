@@ -8,18 +8,26 @@ class Form extends Model {
         
     }
 
-    public function validate_title() : array {
-        $errors = [];
+    public function validate_title() : string {
+        $error = '';
         if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
-            $errors[] = "Title length must be between 3 and 60.";
+            $error = "Title length must be between 3 and 60.";
         }
-
-        return $errors;
+        return $error;
     }
+
+    public function validate_description() : string {
+        $error = '';
+        if (!empty($this->description) && strlen($this->description) < 3) {
+            $error = "Description must be at least 3 characters long.";
+        }
+        return $error;
+    }
+    
 
 
     public static function get_form_by_id(int $id) : Form|false {
-        $query = self::execute("select * from Forms where id = :id", ["id" => $id]);
+        $query = self::execute("SELECT * FROM Forms WHERE id=:id", ["id" => $id]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
@@ -54,20 +62,18 @@ class Form extends Model {
         
     }
     
-    public function persist() : Form {
+    public function persist() : Form|false {
         if($this->id == NULL) {
-            $errors = $this->validate_title();
-            if(empty($errors)) {
+            $error_title = $this->validate_title();
+            $error_description = $this->validate_description();
+            if(empty($error_title) && empty($error_description)) {
                 self::execute("INSERT INTO Forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)",
-                ["title"=>$this->title, 
-                "description"=>$this->description,
-                "owner" =>$this->owner, 
-                "is_public"=>$this->is_public ? 1 : 0]);
+                ["title"=>$this->title, "description"=>$this->description,"owner" =>$this->owner, "is_public"=>$this->is_public ? 1 : 0]);
                 $form = self::get_form_by_id(self::lastInsertId());
                 $this->id = $form->id;
                 return $this;
             } else {
-                return $errors;
+                return false;
             }
         }
     }

@@ -110,7 +110,7 @@
                             </div>
 
 
-                            <div class="description"><i><?= $question->description ?></i></div>
+                            <div class="my-2"><i><?= $question->description ?></i></div>
                             
 
                             <div class="d-flex justify-content-between align-items-center mt-3">
@@ -123,6 +123,7 @@
                                 <div class="d-flex">
                                     <form action="form/edit_question" method="post">
                                         <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
+                                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                                         <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                             <span class="text-primary material-symbols-outlined">edit</span>
                                         </button>
@@ -130,6 +131,7 @@
                                     <form action="form/form" method="post">
                                         <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
                                         <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                        
                                         <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
                                             <span class="text-primary material-symbols-outlined">delete</span>
                                         </button>

@@ -28,20 +28,19 @@
     <body class="bg-dark">
        
         <div class="container-lg mt-4 bg-dark text-white">
+        <?=var_dump($error_description)?>
             
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>
                     <input id="title" name="title" class="bg-dark form-control text-white 
-                        <?php if (!empty($errors)): ?>is-invalid
+                        <?php if (!empty($error_title)): ?>is-invalid
                         <?php endif; ?>" 
                         value="<?= $title ?>">
 
-                    <?php if (count($errors) != 0): ?>
+                    <?php if (!empty($error_title)): ?>
                         <div class='errors'>
                             <ul>
-                                <?php foreach ($errors as $error): ?>
-                                    <li><?= $error ?></li>
-                                <?php endforeach; ?>
+                                <li><?= $error_title ?></li>
                             </ul>
                         </div>
                     <?php endif; ?>
@@ -50,7 +49,15 @@
             
                 <div class="mb-3">
                         <label for="description" class="form-label">Description</label>  
-                        <textarea id="description" name="description" class="bg-dark form-control text-white" rows="7" value="<?= $description ?>"> </textarea>
+                        <textarea id="description" name="description" class="bg-dark form-control text-white <?php if(!empty($error_description)): ?>is-invalid<?php endif; ?>" rows="7"><?= htmlspecialchars($description) ?></textarea>
+
+                        <?php if (!empty($error_description)): ?>
+                            <div class='errors'>
+                                <ul>
+                                    <li><?= $error_description ?></li>
+                                </ul>
+                            </div>
+                        <?php endif; ?>
                 </div>
             
                 <div class="mb-3">

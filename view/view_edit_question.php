@@ -12,13 +12,14 @@
     </head> 
     <header>
         <div class="py-4 position-relative" style="border-bottom: 1px solid grey;">
-            <a href="Form/view_forms">
+            <a href="form/form/<?=$id_form?>">
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
                     <span class="text-primary material-symbols-outlined">arrow_back</span>
                 </div>
             </a>
             <form action="form/edit_question" method="post">
             <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
+            <input type="hidden" name="form" value="<?= htmlspecialchars($id_form, ENT_QUOTES) ?>">
 
             <div class="position-absolute top-50 end-0 translate-middle me-2">
                 <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;"> 

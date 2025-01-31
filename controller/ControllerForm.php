@@ -36,8 +36,9 @@ class ControllerForm extends Controller {
         $title = '';
         $description = '';
         $owner = $user->id;
-        $is_public = false;
-        $errors = [];
+        $is_public = '';
+        $error_title = '';
+        $error_description = '';
 
         if(isset($_POST['title']) && isset($_POST['description'])) {
             $title = $_POST['title'];
@@ -45,14 +46,17 @@ class ControllerForm extends Controller {
             $is_public = isset($_POST['is_public']) ? TRUE : FALSE;
 
             $form = new Form($title, $owner, $description, $is_public);
-            $errors = $form->validate_title();
+            $error_title = $form->validate_title();
+            $error_description = $form->validate_description();
 
-            if (count($errors) == 0) {
+            if (empty($error_title) && empty($error_description)) {
                 $form->persist();
+                $this->redirect("form", "forms");
             }
         }
 
-        (new View("add_form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, "errors" => $errors]);
+        (new View("add_form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, 
+            "error_title" => $error_title, "error_description" =>  $error_description]);
 
     }
 
@@ -64,11 +68,11 @@ class ControllerForm extends Controller {
         $error_title = '';
         $error_type = '';
 
-        if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type']) && isset($_POST['required'])) {
+        if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type'])) {
             $title = $_POST['title'];
             $description = $_POST['description'];
             $type = $_POST['type'];
-            $required = $_POST['required'] ? TRUE : FALSE;
+            $required = isset($_POST['required']) ? TRUE : FALSE;
             $id_form = $_POST['id_form'];
             $form = Form::get_form_by_id($id_form);
             $idx = $form->get_last_idx() + 1;
@@ -96,12 +100,13 @@ class ControllerForm extends Controller {
     public function edit_question() : void {
         $error_title = '';
         $error_type = '';
-            if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['type']) || isset($_POST['required'])) {
+            if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['type'])) {
                 $id_question = $_POST['id_question'];
+                $id_form = $_POST['form'];
                 $title = $_POST['title'];
                 $description = $_POST['description'];
                 $type = $_POST['type'];
-                $required = $_POST['required'] ? 1 : 0;
+                $required = isset($_POST['required']) ? TRUE : FALSE;
 
                 $question = Question::get_question_by_id($id_question);
                 $question->title = $title;
@@ -114,15 +119,16 @@ class ControllerForm extends Controller {
 
                 if(!$error_title && !$error_type) {
                     $question->persist();
-                    $this->redirect("form", "form");
+                    $this->redirect("form", "form", $id_form);
                 }
             }
 
             if(isset($_POST['id_question'])) {
                 $id_question = $_POST['id_question'];
+                $id_form = $_POST['form'];
                 $question = Question::get_question_by_id($id_question);
 
-            (new View("edit_question"))->show(["question" => $question, "error_title" => $error_title, "error_type" => $error_type]);
+            (new View("edit_question"))->show(["question" => $question, "form" =>$id_form, "error_title" => $error_title, "error_type" => $error_type]);
         }
 }
 
@@ -133,7 +139,8 @@ class ControllerForm extends Controller {
         if(isset($_POST['id_form'])) {
             $id_form = $_POST['id_form'];
             $form = Form::get_form_by_id($id_form);
-            $errors = [];
+            $error_title = '';
+            $error_description = '';
         
             //Récupère les modification apporter au formulaire 
             if (isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
@@ -154,15 +161,17 @@ class ControllerForm extends Controller {
                 }
             
                 $form->is_public = $is_public;
-                $errors = $form->validate_title();
-                if (count($errors) == 0) {
+                $error_title = $form->validate_title();
+                $error_description = $form->validate_description();
+                if (empty($error_title) && empty($error_description)) {
                     $form->edit_persist();
                     $this->redirect("form", "form", $id_form);
 
                 }
             }
 
-            (new View("edit_form"))->show(["form" => $form, "errors" => $errors]);
+            (new View("edit_form"))->show(["form" => $form, "errors" => $errors,  "error_title" => $error_title, 
+                "error_description" =>  $error_description]);
          
         }
     }
@@ -176,29 +185,30 @@ class ControllerForm extends Controller {
             $form = Form::get_form_by_id($id_form);
             if($is_public == 1) {
                 (new View("confirm_public_form"))->show(["form" => $form]);
-                return;
+                die;
             // Sinon la modification est enregistrée
             } else {
                 $form = Form::get_form_by_id($id_form);
                 $form->is_public = 0;
                 $form->edit_persist();
-                $this->redirect("form", "form");
+                $this->redirect("form", "form", $id_form);
                 
             }
         }
     
         //gestion de la page de confirmation 
         if (isset($_POST['confirm'])) {
+            $id_form = $_POST['id_form'];
             if ($_POST['confirm'] === 'yes') {
-                $id_form = $_POST['id_form'];
                 $form = Form::get_form_by_id($id_form);
                 User_form_accesses::delete($form->id);
                 $form->is_public = 1;
                 $form->edit_persist();
-                $this->redirect("form", "index");
-
-            } elseif ($_POST['confirm'] === 'no') {
-                $this->redirect("form", "form");
+                $this->redirect("form", "form", $id_form);
+            } 
+            
+            if ($_POST['confirm'] === 'no') {
+                $this->redirect("form", "form", $id_form);
             }
         }
     }
@@ -208,15 +218,13 @@ class ControllerForm extends Controller {
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
             $form = Form::get_form_by_id($id_form);
-
+            $questions = Question::get_questions_by_id_form($form->id);
+            
              //Formulaire read-only pour les formulaires faisant l'objet d'au moins une instance
             if(!empty(Instance::get_instances_by_form($form->id))) {
-                $questions = Question::get_questions_by_id_form($form->id);
                 (new view("form_read_only"))->show(["form" => $form, "questions" => $questions]);
                 return;
             }
-
-            $questions = Question::get_questions_by_id_form($form->id);
             (new view("form"))->show(["form" => $form, "questions" => $questions]);
         }
 
@@ -303,7 +311,7 @@ class ControllerForm extends Controller {
                 $id_form = $_POST['form_trash'];
                 $form_trash = Form::get_form_by_id($id_form);
                 $form_trash->delete();
-                $this->redirect("form", "form", $id_form);
+                $this->redirect("form", "forms");
                 
             } if($_POST['confirm'] === "cancel") {
                 $id_form = $_POST['form_trash'];
