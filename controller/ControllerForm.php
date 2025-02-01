@@ -21,12 +21,12 @@ class ControllerForm extends Controller {
         $user = $this->get_user_or_redirect();
         if($user->role == "guest") {
             $forms = Form::get_public_forms();
-            sort($forms);
         } else {
             $forms = Form::get_forms();
-            sort($forms);
+            
         }
-        
+
+        usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
         (new View("forms"))->show(["forms" => $forms, "user" => $user]);
     }
 
@@ -221,7 +221,7 @@ class ControllerForm extends Controller {
             $questions = Question::get_questions_by_id_form($form->id);
             
              //Formulaire read-only pour les formulaires faisant l'objet d'au moins une instance
-            if(!empty(Instance::get_instances_by_form($form->id))) {
+            if(count(Instance::get_instances_by_form($id_form)) > 0) {
                 (new view("form_read_only"))->show(["form" => $form, "questions" => $questions]);
                 return;
             }
@@ -288,7 +288,7 @@ class ControllerForm extends Controller {
             if ($_POST['confirm'] == 'yes') {
                 $id_form = $_POST['form'];
                 Instance::delete_instances_by_form($id_form);
-                $this->redirect("form", "form");
+                $this->redirect("form", "form", $id_form);
 
             } if($_POST['confirm'] == 'no') {
                 $id_form = $_POST['form'];
@@ -339,7 +339,6 @@ class ControllerForm extends Controller {
                     (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
                     die;
                 } 
-
         }
 
         if(isset($_POST['form'])) {
@@ -387,6 +386,14 @@ class ControllerForm extends Controller {
         if(isset($_POST['open'])) {
             $id_form = $_POST['id_form'];
             $last_instance = Instance::get_last_instance_by_form($id_form);
+            $last_instance_not_completed = Instance::get_last_instance_not_completed($id_form, $user->id);
+            $questions =Question::get_questions_by_id_form($id_form);
+            if($last_instance_not_completed != NULL) {
+                if(!empty($questions)) {
+                    $this->redirect("form", "new_instance", $last_instance_not_completed->id, 1);
+                }    
+            }
+            
             if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
                 (new View("confirm_open_instance"))->show(["id_form" => $id_form]);
             } else {

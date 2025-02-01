@@ -50,6 +50,16 @@ class Instance extends Model {
         return empty($instances) ? null : end($instances);
     }
 
+    public static function get_last_instance_not_completed(int $id_form, int $id_user) : ?Instance {
+        $query = self::execute("SELECT * FROM Instances WHERE form = :form AND user = :user AND completed IS NULL", ["form" => $id_form, "user" => $id_user]);
+        $data = $query->fetchAll();
+        $instances = [];
+        foreach($data as $row) {
+            $instances[] = new Instance($row['form'], $row['user'], $row['started'], $row['completed'], $row['id']); 
+        }
+        return empty($instances) ? null : end($instances);
+    }
+
     public function started_in_words() : string {
         $date_started = new DateTime($this->started);
         $currentDate = new DateTime();

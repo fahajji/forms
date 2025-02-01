@@ -62,7 +62,7 @@
        
         <div class="container-lg mt-4 bg-dark text-white">
             <h2 class="title">Form "<?= $form->title ?>" by <?= User::get_fullname_by_id($form->owner) ?></h1>
-            <p>This form is intended to collect your administrative information.</p>
+            <h5><i><?=$form->description?></i></h5>
 
             <form action="form/confirm_public_form" method="post" id="toggle-form">
                 <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">

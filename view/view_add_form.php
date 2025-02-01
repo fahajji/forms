@@ -28,7 +28,6 @@
     <body class="bg-dark">
        
         <div class="container-lg mt-4 bg-dark text-white">
-        <?=var_dump($error_description)?>
             
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>

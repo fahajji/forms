@@ -18,7 +18,7 @@
                             <span class="text-primary material-symbols-outlined">arrow_back</span>
                         </div>
                     </button>
-                </form>
+                </a>
         </div>
     </header>
     
@@ -27,6 +27,10 @@
         <form action="form/instances" method="post">
             <h3 class="mx-2 text-white my-3">Submitted instance(s) of form "<?= $form->title ?>"</h3> 
             <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+
+            <?php if(count($instances) == 0):?>
+                <h5 class="mx-2 text-white my-3"><i>There are no instances submitted.</h5></p>
+            <?php endif; ?>
             
             <?php if (!empty($error)): ?>
                 <p class="text-danger text-end me-4"> <?= $error ?> </p>  
@@ -50,9 +54,11 @@
                 </table>            
             <?php endforeach ?>
 
-            <div class="d-flex justify-content-end mx-auto mb-4" style="width:94%;">
-                    <button type="submit" name="confirm_delete" class="btn btn-danger btn-sm">Delete selected</button>   
-            </div>
+            <?php if(count($instances) != 0):?>
+                <div class="d-flex justify-content-end mx-auto mb-4" style="width:94%;">
+                        <button type="submit" name="confirm_delete" class="btn btn-danger btn-sm">Delete selected</button>   
+                </div>
+            <?php endif; ?>
         </form>
     </body>
 </html>

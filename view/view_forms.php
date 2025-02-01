@@ -107,9 +107,8 @@
                             <form action="form/edit_instance" method="post">
                                 <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                                 
-                                <button type="submit" name="open" class="btn btn-primary">Open</button>
-
                                 <?php if(!empty($questions)): ?>
+                                <button type="submit" name="open" class="btn btn-primary">Open</button>
                                         <?php if($form->owner == $user->id ||
                                             User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>   
                                                 <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>   
