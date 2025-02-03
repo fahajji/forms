@@ -20,8 +20,8 @@
 
 ### URLs deploiement
 
-* étudiant Nom Prenom :
-  * URL : 
+* étudiant Hajji Fayssal :
+  * URL : http://infolab.epfc.eu:58315/prwb_2425_g03/
   * Mot de passe :
 * étudiant Nom Prenom :
   * URL :
