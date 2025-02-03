@@ -61,7 +61,7 @@
                     <form action="form/instances" method="post">
                     <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
-                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <button type="submit" name="history" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">history</span>
                             </button>
                         </div>

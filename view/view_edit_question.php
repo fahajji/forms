@@ -35,15 +35,17 @@
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>
                     <input id="title" name="title" class="bg-dark form-control text-white 
-                        <?php if (!empty($error_title)): ?>is-invalid
+                        <?php if (!empty($errors_title)): ?>is-invalid
                         <?php endif; ?>" 
                         value="<?= $question->title ?>">
 
-                    <?php if (!empty($error_title)): ?>
-                        <div class="error_title">
-                            <ul class="text-danger">
-                                <li><?= $error_title ?></li>
-                            </ul>
+                    <?php if (!empty($errors_title)): ?>
+                        <div class="errors_title">
+                            <?php foreach($errors_title as $error): ?> 
+                                <ul class="text-danger">
+                                    <li><?= $error ?></li>
+                                </ul>
+                            <?php endforeach ?>
                         </div>
                     <?php endif; ?>
 

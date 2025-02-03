@@ -9,15 +9,16 @@ class Question extends Model {
 
     }
 
-    public function validate_title() : string|false {
-        $error_title = [];
-        if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
-            $error_title = "Title length must be between 3 and 60.";
-            return $error_title;
-        } else {
-            return false;
+    public function validate_title() : array {
+        $errors = [];
+        $question = self::get_questions_by_title_and_form($this->title, $this->form);
+        if($question != false) {
+            $errors[] = "A question with the same title already exists in the form.";
         }
-
+        if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
+            $errors[] = "Title length must be between 3 and 60.";
+        }
+        return $errors;
     }
 
     public function validate_type() : string|false {
@@ -59,6 +60,17 @@ class Question extends Model {
         } else {
             return new Question($row['form'], $row['idx'], $row['title'], $row['type'], $row['required'], $row['description'], $row['id']);
         }
+    }
+
+    public static function get_questions_by_title_and_form(string $title, int $id_form) : Question|false {
+        $query = self::execute("SELECT * FROM Questions WHERE title = :title AND form = :form", ["title" => $title, "form" => $id_form]);
+        $row = $query->fetch();
+        if($query->rowCount() == 0) {
+            return false;
+        } else {
+            return new Question($row['form'], $row['idx'], $row['title'], $row['type'], $row['required'], $row['description'], $row['id']);
+        }
+        
     }
 
     //suppression de la question par son id et de ses dépendances

@@ -12,7 +12,7 @@ class Form extends Model {
         $errors = [];
         $form = self::get_form_by_title_and_owner($this->title, $this->owner);
         if($form) {
-            $errors[] = "There is already a form with the same title and user.";
+            $errors[] = "A form already exists with the same title and user.";
         }
         if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
             $errors[] = "Title length must be between 3 and 60.";

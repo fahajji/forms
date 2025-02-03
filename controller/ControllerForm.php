@@ -65,7 +65,7 @@ class ControllerForm extends Controller {
         $description = '';
         $type ='';
         $required = '';
-        $error_title = '';
+        $errors_title = '';
         $error_type = '';
 
         if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type'])) {
@@ -78,10 +78,10 @@ class ControllerForm extends Controller {
             $idx = $form->get_last_idx() + 1;
             
             $question = new Question($id_form, $idx, $title, $type, $required, $description);
-            $error_title = $question->validate_title();
+            $errors_title = $question->validate_title();
             $error_type = $question->validate_type();
 
-            if(!$error_title && !$error_type) {
+            if(empty($errors_title) && !$error_type) {
                 $question->persist();
                 $this->redirect("form", "form", $id_form);
             }
@@ -92,13 +92,13 @@ class ControllerForm extends Controller {
             $form = Form::get_form_by_id($id_form);
             if(empty(Instance::get_instances_by_form($id_form))) {
                 (new View("add_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required, 
-            "error_title" => $error_title, "error_type" => $error_type, "form" => $form]);
+            "errors_title" => $errors_title, "error_type" => $error_type, "form" => $form]);
             }
         }   
     }
     
     public function edit_question() : void {
-        $error_title = '';
+        $errors_title ='';
         $error_type = '';
             if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['type'])) {
                 $id_question = $_POST['id_question'];
@@ -114,10 +114,10 @@ class ControllerForm extends Controller {
                 $question->type = $type;
                 $question->required = $required;
 
-                $error_title = $question->validate_title();
+                $errors_title = $question->validate_title();
                 $error_type = $question->validate_type();
 
-                if(!$error_title && !$error_type) {
+                if(empty($errors_title) && !$error_type) {
                     $question->persist();
                     $this->redirect("form", "form", $id_form);
                 }
@@ -128,7 +128,7 @@ class ControllerForm extends Controller {
                 $id_form = $_POST['form'];
                 $question = Question::get_question_by_id($id_question);
 
-            (new View("edit_question"))->show(["question" => $question, "form" =>$id_form, "error_title" => $error_title, "error_type" => $error_type]);
+            (new View("edit_question"))->show(["question" => $question, "form" =>$id_form, "errors_title" => $errors_title, "error_type" => $error_type]);
         }
 }
 
@@ -341,28 +341,40 @@ class ControllerForm extends Controller {
                 } 
         }
 
-        if(isset($_POST['form'])) {
+        if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
+            $id_instance = ($_GET["param1"]);
+            $instance = Instance::get_instance_by_id($id_instance);
+            $form = Form::get_form_by_id($instance->form);
+            $instances = Instance::get_instances_submitted_by_form($form->id);
+        }
+
+        if(isset($_POST['history'])) {
             $id_form = ($_POST['form']);
             $form = Form::get_form_by_id($id_form);
             $instances = Instance::get_instances_submitted_by_form($id_form);
+        }
 
-            if(isset($_POST['confirm'])) {
-                if($_POST['confirm'] === 'delete') {
-                $selected_instances = $_POST['selected_instances'];
-                $selected_instances_int = array_map('intval', $selected_instances);
-                $id_form = ($_POST['form']);
-                Instance::delete_selected_instances($selected_instances_int);
-                $instances = Instance::get_instances_submitted_by_form($id_form);
-                }
-            }   
+        if(isset($_POST['confirm'])) {
+            $id_form = ($_POST['form']);
+            $form = Form::get_form_by_id($id_form);
+            $instances = Instance::get_instances_submitted_by_form($id_form);
+            if($_POST['confirm'] === 'delete') {
+            $selected_instances = $_POST['selected_instances'];
+            $selected_instances_int = array_map('intval', $selected_instances);
+            Instance::delete_selected_instances($selected_instances_int);
             
+            }
+
             if(isset($_POST['confirm']) === 'cancel') { 
                 if($_POST['confirm'] === 'cancel');
                 $this->redirect("form", "instances");    
             }
-
-            (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
-        }
+    
+        }   
+        
+        
+        (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
+        
     
     }
 
@@ -534,29 +546,52 @@ class ControllerForm extends Controller {
 
 
     public function instance() : void {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+    
+        if (!isset($_SESSION['original_url']) && isset($_SERVER['HTTP_REFERER']) 
+            && !empty($_SERVER['HTTP_REFERER']) 
+            && ($_SERVER['HTTP_REFERER'] === "http://localhost/prwb_2425_g03/form/instances" 
+            || $_SERVER['HTTP_REFERER'] === "http://localhost/prwb_2425_g03/form/edit_instance")) {
+
+            $_SESSION['original_url'] = $_SERVER['HTTP_REFERER'];
+        }
+    
+        $previous_url = $_SESSION['original_url'] ?? "index.php";
+    
         if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
-            $id_instance = ($_GET["param1"]);
+            $id_instance = $_GET["param1"];
             $order = 1;
-
         }
-
-        if(isset($_POST['next'])) {
-            $id_instance = ($_POST['instance']);
-            $order = ($_POST['order']);
+    
+        if (isset($_POST['next'])) {
+            $id_instance = $_POST['instance'];
+            $order = $_POST['order'];
         }
-
-        if(isset($_POST['previous'])) {
-            $id_instance = ($_POST['instance']);
-            $order = ($_POST['order']);
+    
+        if (isset($_POST['previous'])) {
+            $id_instance = $_POST['instance'];
+            $order = $_POST['order'];
         }
-
+    
         if (isset($_POST['back'])) {
-            if (isset($_SERVER['HTTP_REFERER'])) {
-                header("Location: " . $_SERVER['HTTP_REFERER']);
+            $id_instance = $_POST['instance'];
+            $previous_url = $_SESSION['original_url'] ?? "index.php";
+    
+            unset($_SESSION['original_url']);
+    
+            if (strpos($previous_url, "form/edit_instance") !== false) {
+                $this->redirect("form", "forms");
+            } elseif (strpos($previous_url, "form/instances") !== false) {
+                $this->redirect("form", "instances", $id_instance);
+                exit;
+            } else {
+                header("Location: " . $previous_url);
                 exit;
             }
         }
-        
+    
         $user_logged = $this->get_user_or_redirect();
         $instance = Instance::get_instance_by_id($id_instance);
         $form = Form::get_form_by_id($instance->form);
@@ -565,12 +600,14 @@ class ControllerForm extends Controller {
         $answer = $answers[$order - 1];
         $question = Question::get_question_by_id($answer->question);
         $title_question = $question->title;
-        
-        (new View("review_instance"))->show(["instance" => $instance, "form" => $form, "answer" => $answer, "question" => $question, 
-        "count" => $count, "order" => $order, "title_question" => $title_question, "user_logged" => $user_logged]);
-
+    
+        (new View("review_instance"))->show(["instance" => $instance, "form" => $form, "answer" => $answer, "question" => $question,
+            "count" => $count, "order" => $order, "title_question" => $title_question, "user_logged" => $user_logged,
+            "previous_url" => $previous_url]);
     }
-
+    
+    
+    
     public function share() : void {
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];

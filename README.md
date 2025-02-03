@@ -12,14 +12,16 @@
 
 ### Liste des bugs connus
 
-* bug 1
-* bug 2
-* ...
+* Retour en arrière depuis la page affichant une instance. 
+* Après la suppression d'une instance depuis la liste des instances, l'instance s'affiche encore, il faut raffraichit la page pour qu'elle ne s'affiche plus. 
+* Les réponses aux questions de type long ne s'enregistre pas dans la bdd. 
+* Après le message d'erreur de sauveagrde de l'instance en cours, les questions avec textearea ne reprennent pas le texte qu'on a tapé auparavant.  
+* Caractère reponsive de l'application.
 
 ### URLs deploiement
 
 * étudiant Nom Prenom :
-  * URL :
+  * URL : 
   * Mot de passe :
 * étudiant Nom Prenom :
   * URL :
@@ -29,8 +31,9 @@
   * Mot de passe :
 
 ### Liste des fonctionnalités supplémentaires
-
+Pas de fonctionnalités supplémentaires
 ### Divers
+
 
 ## Notes de version itération 2
 

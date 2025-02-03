@@ -11,9 +11,12 @@
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
     </head> 
     <header>
-        <div class="py-4 position-relative" style="border-bottom: 1px solid grey;">
-            <form action="form/instances" method="post">
-                <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+
+       
+        <div class="position-relative" style="border-bottom: 1px solid grey;">
+            <form action="form/instance" method="post">
+                <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>">
+                <input type="hidden" name="previous_url" value="<?= htmlspecialchars($previous_url, ENT_QUOTES) ?>">
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -3px;">    
                     <button name="back" type="submit" style="background: transparent; border: none;">
                         <span class="fs-3 text-primary material-symbols-outlined">arrow_back</span>
