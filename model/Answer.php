@@ -10,7 +10,7 @@ class Answer extends Model {
     }
 
     public static function delete_answers(int $question) : bool {
-        $query = self::execute("DELETE FROM Answers WHERE question = :question", ["question" => $question]);
+        $query = self::execute("DELETE FROM answers WHERE question = :question", ["question" => $question]);
         if ($query->rowCount() > 0) {
             return true;
         } else {
@@ -19,7 +19,7 @@ class Answer extends Model {
     }
 
     public static function get_answers_by_question(int $id_question) : array {
-        $query = self::execute("SELECT * FROM Answers WHERE question = :question", ["question" => $id_question]);
+        $query = self::execute("SELECT * FROM answers WHERE question = :question", ["question" => $id_question]);
         $data = $query->fetchAll();
         $answers = [];
         foreach($data as $row) {
@@ -30,7 +30,7 @@ class Answer extends Model {
     }
 
     public static function get_answers_by_instance(int $id_instance) : array {
-        $query = self::execute("SELECT * FROM Answers WHERE instance = :instance", ["instance" => $id_instance]);
+        $query = self::execute("SELECT * FROM answers WHERE instance = :instance", ["instance" => $id_instance]);
         $data = $query->fetchAll();
         $answers = [];
         foreach($data as $row) {
@@ -41,7 +41,7 @@ class Answer extends Model {
     }
 
     public static function get_answer_by_instance_and_question(int $id_instance, int $id_question) : Answer|false {
-        $query = self::execute("SELECT * FROM Answers WHERE instance = :instance AND question = :question", ["instance" => $id_instance, 
+        $query = self::execute("SELECT * FROM answers WHERE instance = :instance AND question = :question", ["instance" => $id_instance, 
         "question" => $id_question]);
         if ($query->rowCount() == 0) {
             return false;
@@ -104,7 +104,7 @@ class Answer extends Model {
 
     public function update_value(string $value, Question $question) : Answer|false {
         
-        self::execute("UPDATE Answers SET value=:value WHERE instance=:instance AND question=:question", 
+        self::execute("UPDATE answers SET value=:value WHERE instance=:instance AND question=:question", 
         ["value"=>$value,"instance" => $this->instance, "question"=> $this->question]);
         
         $this->value = $value;
@@ -114,7 +114,7 @@ class Answer extends Model {
 
     public function persist(Question $question) : Answer |false {
     
-            self::execute("INSERT INTO Answers(instance,question,value) VALUES(:instance,:question,:value)", ["instance"=>$this->instance, 
+            self::execute("INSERT INTO answers(instance,question,value) VALUES(:instance,:question,:value)", ["instance"=>$this->instance, 
             "question"=>$this->question, "value"=>$this->value]);
             
             return $this;

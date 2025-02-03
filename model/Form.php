@@ -31,7 +31,7 @@ class Form extends Model {
 
 
     public static function get_form_by_id(int $id) : Form|false {
-        $query = self::execute("SELECT * FROM Forms WHERE id=:id", ["id" => $id]);
+        $query = self::execute("SELECT * FROM forms WHERE id=:id", ["id" => $id]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
@@ -41,7 +41,7 @@ class Form extends Model {
     }
 
     public static function get_form_by_title_and_owner(string $title, int $id_user) : Form|false {
-        $query = self::execute("SELECT * FROM Forms WHERE title=:title AND owner=:owner", ["title" => $title, "owner" => $id_user]);
+        $query = self::execute("SELECT * FROM forms WHERE title=:title AND owner=:owner", ["title" => $title, "owner" => $id_user]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
@@ -53,7 +53,7 @@ class Form extends Model {
 
     
     public static function get_forms() : array {
-        $query = self::execute("SELECT * FROM Forms", []);
+        $query = self::execute("SELECT * FROM forms", []);
         $data = $query->fetchAll();
         $forms = []; 
         foreach($data as $row) {
@@ -63,7 +63,7 @@ class Form extends Model {
     }
 
     public static function get_public_forms() : array {
-        $query = self::execute("SELECT * FROM Forms WHERE is_public = :is_public", ["is_public" => 1]);
+        $query = self::execute("SELECT * FROM forms WHERE is_public = :is_public", ["is_public" => 1]);
         $data = $query->fetchAll();
         $forms = []; 
         foreach($data as $row) {
@@ -80,7 +80,7 @@ class Form extends Model {
     
     public function persist() : Form {
         if($this->id == NULL) {
-            self::execute("INSERT INTO Forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)",
+            self::execute("INSERT INTO forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)",
             ["title"=>$this->title, "description"=>$this->description,"owner" =>$this->owner, "is_public"=>$this->is_public ? 1 : 0]);
             $form = self::get_form_by_id(self::lastInsertId());
             $this->id = $form->id;
@@ -90,11 +90,11 @@ class Form extends Model {
 
     public function edit_persist() : Form {
         if(self::get_form_by_id($this->id)) {
-             self::execute("UPDATE Forms SET title=:title, description=:description, owner=:owner, is_public=:is_public WHERE id = :id",
+             self::execute("UPDATE forms SET title=:title, description=:description, owner=:owner, is_public=:is_public WHERE id = :id",
                             ["title" => $this->title, "description" => $this->description, "owner" => $this->owner, "is_public" => $this->is_public ? 1 : 0, "id" => $this->id]);
 
         } else {
-            self::execute("INSERT INTO Forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)",
+            self::execute("INSERT INTO forms(title,description,owner,is_public) VALUES(:title,:description,:owner,:is_public)",
                 ["title"=>$this->title, "description"=>$this->description, "owner" =>$this->owner, "is_public"=>$this->is_public ? 1 : 0, "id"=>$this->id ]);
         }
 
@@ -103,7 +103,7 @@ class Form extends Model {
 
     public function delete() : void {
         if(self::get_form_by_id($this->id)) {
-            $query = self::execute("DELETE FROM Forms WHERE id = :id", ["id" => $this->id]);
+            $query = self::execute("DELETE FROM forms WHERE id = :id", ["id" => $this->id]);
             $questions = Question::get_questions_by_id_form($this->id);
             foreach($questions as $row) {
                 Question::delete_question($row->id, $this->id);
