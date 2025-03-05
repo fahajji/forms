@@ -18,6 +18,17 @@ class User extends Model {
 
     }
 
+    public static function get_email(string $email) : bool {
+        $query = self::execute("SELECT * FROM users WHERE email = :email", ["email" =>$email]);
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+
+
     public static function get_user_by_fullname(string $full_name) : User|false {
         $query = self::execute("SELECT * FROM users where full_name = :full_name", ["full_name" =>$full_name]);
         $data = $query->fetch();
@@ -126,13 +137,11 @@ class User extends Model {
         return $errors; 
     }
 
-    public static function unicity_email(string $email) : array {
+    public static function unicity_email(string $new_email) : array {
         $errors = [];
-        $user = self::get_user_by_email($email);
-        if ($user) {
-            if($user->email != $email) {
-                $errors[] = "This email address already exists.";
-            }
+        $email = self::get_email($new_email);
+        if ($email) {
+            $errors[] = "This email address already exists.";
         }
         return $errors;
     }

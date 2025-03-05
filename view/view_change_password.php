@@ -31,7 +31,7 @@
                         <td>
                             <div class="mb-3 input-group">
                                 <span class="input-group-text text-white" style="background-color:#474645;" id="inputGroup-sizing-default">Current Password</span>
-                                <input id="password"  name="current_password" type="password" size="35" class="form-control 
+                                <input id="password"  name="current_password" type="password"  size="35" class="form-control 
                                 <?php if (!empty($error_current_password)): ?>is-invalid
                                 <?php endif; ?>"
                                 value="<?= $current_password ?>">

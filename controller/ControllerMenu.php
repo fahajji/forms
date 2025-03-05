@@ -46,6 +46,10 @@ class ControllerMenu extends Controller {
         $user = $this->get_user_or_redirect();
         $errors = [];
         $error_current_password = '';
+        $current_password = '';
+        $new_password = '';
+        $confirm_password = '';
+
         if(isset($_POST['confirm'])) {
             $current_password = $_POST['current_password'];
             $new_password = $_POST['new_password'];
@@ -61,7 +65,8 @@ class ControllerMenu extends Controller {
                 die;
             }
         }
-        (new View("change_password"))->show(["user"=> $user, "errors" => $errors, "error_current_password" => $error_current_password]);
+        (new View("change_password"))->show(["user"=> $user, "errors" => $errors, "error_current_password" => $error_current_password, 
+            "current_password" => $current_password, "new_password" => $new_password, "confirm_password" => $confirm_password]);
     }
 
 }
