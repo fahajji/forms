@@ -9,7 +9,7 @@ class Instance extends Model {
     }
 
     public static function get_instances_by_form(int $form) : array {
-        $query = self::execute("SELECT * FROM Instances WHERE form = :form", ["form" => $form]);
+        $query = self::execute("SELECT * FROM instances WHERE form = :form", ["form" => $form]);
         $data = $query->fetchAll();
         $instances = [];
         foreach($data as $row) {
@@ -20,7 +20,7 @@ class Instance extends Model {
     }
     
     public static function get_instance_by_id(int $instance) : Instance|false {
-        $query = self::execute("SELECT * FROM Instances WHERE id = :id", ["id" => $instance]);
+        $query = self::execute("SELECT * FROM instances WHERE id = :id", ["id" => $instance]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
@@ -30,7 +30,7 @@ class Instance extends Model {
             
     }
     public static function get_instances_submitted_by_form(int $form) : array {
-        $query = self::execute("SELECT * FROM Instances WHERE form = :form AND completed IS NOT NULL ORDER BY completed DESC", ["form" => $form]);
+        $query = self::execute("SELECT * FROM instances WHERE form = :form AND completed IS NOT NULL ORDER BY completed DESC", ["form" => $form]);
         $data = $query->fetchAll();
         $instances = [];
         foreach($data as $row) {
@@ -41,7 +41,7 @@ class Instance extends Model {
     }
 
     public static function get_last_instance_by_form(int $id_form) : ?Instance {
-        $query = self::execute("SELECT * FROM Instances WHERE form = :form", ["form" => $id_form]);
+        $query = self::execute("SELECT * FROM instances WHERE form = :form", ["form" => $id_form]);
         $data = $query->fetchAll();
         $instances = [];
         foreach($data as $row) {
@@ -51,7 +51,7 @@ class Instance extends Model {
     }
 
     public static function get_last_instance_not_completed(int $id_form, int $id_user) : ?Instance {
-        $query = self::execute("SELECT * FROM Instances WHERE form = :form AND user = :user AND completed IS NULL", ["form" => $id_form, "user" => $id_user]);
+        $query = self::execute("SELECT * FROM instances WHERE form = :form AND user = :user AND completed IS NULL", ["form" => $id_form, "user" => $id_user]);
         $data = $query->fetchAll();
         $instances = [];
         foreach($data as $row) {
@@ -99,7 +99,7 @@ class Instance extends Model {
     }
 
     public function delete() : bool {
-        $query = self::execute("DELETE FROM Instances WHERE id = :id", ["id" => $this->id]); 
+        $query = self::execute("DELETE FROM instances WHERE id = :id", ["id" => $this->id]); 
         if($query->rowCount() == 0) {
             return false;
         }
@@ -111,7 +111,7 @@ class Instance extends Model {
     public static function delete_instances_by_form(int $form) : bool {
         $data = self::get_instances_by_form($form);
         foreach($data as $row) {
-            $query = self::execute("DELETE FROM Instances WHERE form = :form", ["form" => $form]);  
+            $query = self::execute("DELETE FROM instances WHERE form = :form", ["form" => $form]);  
             if($query->rowCount() == 0) {
                 return false;
             }
@@ -121,7 +121,7 @@ class Instance extends Model {
 
     public static function delete_selected_instances(array $instances) : bool {
         foreach($instances as $instance) {
-            $query = self::execute("DELETE FROM Instances WHERE id = :id", ["id" => $instance]);
+            $query = self::execute("DELETE FROM instances WHERE id = :id", ["id" => $instance]);
             
             if($query->rowCount() == 0) {
                 return false;
@@ -132,7 +132,7 @@ class Instance extends Model {
 
     public function completed() : Instance {
         $datetime = date("Y-m-d H:i:s");
-        self::execute("UPDATE Instances SET completed=:completed WHERE id=:id", 
+        self::execute("UPDATE instances SET completed=:completed WHERE id=:id", 
         ["completed"=> $datetime, "id" => $this->id]);
 
         $this->completed = $datetime;
@@ -141,7 +141,7 @@ class Instance extends Model {
 
     public function persist() : Instance {
 
-        self::execute("INSERT INTO Instances(form,user,started,completed) VALUES(:form,:user,:started,:completed)", ["form"=>$this->form, 
+        self::execute("INSERT INTO instances(form,user,started,completed) VALUES(:form,:user,:started,:completed)", ["form"=>$this->form, 
         "user"=>$this->user, "started"=>$this->started, "completed"=>$this->completed]);
         $instance = self::get_instance_by_id(self::lastInsertId());
         $this->id = $instance->id;

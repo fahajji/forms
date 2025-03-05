@@ -32,7 +32,7 @@ class Question extends Model {
     }
 
     public static function get_question_by_id($id_question) : Question|false {
-        $query = self::execute("SELECT * FROM Questions where id = :id", ["id" => $id_question]);
+        $query = self::execute("SELECT * FROM questions where id = :id", ["id" => $id_question]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
@@ -42,7 +42,7 @@ class Question extends Model {
     }
 
     public static function get_questions_by_id_form(int $id_form) : array {
-        $query = self::execute("SELECT * FROM Questions WHERE form = :form", ["form" => $id_form]);
+        $query = self::execute("SELECT * FROM questions WHERE form = :form", ["form" => $id_form]);
         $data = $query->fetchAll();
         $questions = [];
         foreach($data as $row) {
@@ -53,7 +53,7 @@ class Question extends Model {
     }
 
     public static function get_question_by_idx_and_form(int $idx, int $form) : Question|false {
-        $query = self::execute("SELECT * FROM Questions WHERE idx = :idx AND form = :form", ["idx" => $idx, "form" => $form]);
+        $query = self::execute("SELECT * FROM questions WHERE idx = :idx AND form = :form", ["idx" => $idx, "form" => $form]);
         $row = $query->fetch();
         if($query->rowCount() == 0) {
             return false;
@@ -63,7 +63,7 @@ class Question extends Model {
     }
 
     public static function get_questions_by_title_and_form(string $title, int $id_form) : Question|false {
-        $query = self::execute("SELECT * FROM Questions WHERE title = :title AND form = :form", ["title" => $title, "form" => $id_form]);
+        $query = self::execute("SELECT * FROM questions WHERE title = :title AND form = :form", ["title" => $title, "form" => $id_form]);
         $row = $query->fetch();
         if($query->rowCount() == 0) {
             return false;
@@ -75,7 +75,7 @@ class Question extends Model {
 
     //suppression de la question par son id et de ses dépendances
     public static function delete_question(int $id_question, $id_form) : bool {
-        $query = self::execute("DELETE FROM Questions WHERE id = :id", ["id" => $id_question]);
+        $query = self::execute("DELETE FROM questions WHERE id = :id", ["id" => $id_question]);
         if($query->rowCount() == 0) {
             return false;
         }
@@ -84,7 +84,7 @@ class Question extends Model {
         //Récupération des instances à supprimer
         $instances = Instance::get_instances_by_form($id_form);
         foreach($instances as $row) {
-            $query = self::execute("DELETE FROM Instances WHERE id = :id AND form = :form", ["id" => $row->id, "form" => $id_form]);  
+            $query = self::execute("DELETE FROM instances WHERE id = :id AND form = :form", ["id" => $row->id, "form" => $id_form]);  
         }
 
         if($query->rowCount() == 0) {
@@ -99,11 +99,11 @@ class Question extends Model {
 
      public function persist() : Question {
         if(self::get_question_by_id($this->id)) {
-            self::execute("UPDATE Questions SET title=:title, description=:description, type=:type, required=:required WHERE id=:id",
+            self::execute("UPDATE questions SET title=:title, description=:description, type=:type, required=:required WHERE id=:id",
             ["id" => $this->id, "title" => $this->title, "description" => $this->description, "type" => $this->type, "required" => $this->required]);
         
         } else {
-                self::execute("INSERT INTO Questions(form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)", 
+                self::execute("INSERT INTO questions(form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)", 
                 ["form" => $this->form, "idx" => $this->idx, "title" => $this->title, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
                 $question = self::get_question_by_id(self::lastInsertId());
                 $this->id = $question->id;
@@ -120,17 +120,17 @@ class Question extends Model {
 
         
         self::execute(
-            "UPDATE Questions SET idx = :tmp_idx WHERE idx = :current_idx AND form = :form",
+            "UPDATE questions SET idx = :tmp_idx WHERE idx = :current_idx AND form = :form",
             ["tmp_idx" => 99, "current_idx" => $replaced->idx, "form" => $form]
         );
     
         self::execute(
-            "UPDATE Questions SET idx = :new_idx WHERE idx = :current_idx AND form = :form",
+            "UPDATE questions SET idx = :new_idx WHERE idx = :current_idx AND form = :form",
             ["new_idx" => $replaced->idx, "current_idx" => $replacement->idx, "form" => $form]
         );
     
         self::execute(
-            "UPDATE Questions SET idx = :new_idx WHERE idx = :tmp_idx AND form = :form",
+            "UPDATE questions SET idx = :new_idx WHERE idx = :tmp_idx AND form = :form",
             ["new_idx" => $replacement->idx, "tmp_idx" => 99, "form" => $form]
         );
     }

@@ -15,14 +15,15 @@
 * Retour en arrière depuis la page affichant une instance. 
 * Après la suppression d'une instance depuis la liste des instances, l'instance s'affiche encore, il faut raffraichit la page pour qu'elle ne s'affiche plus. 
 * Les réponses aux questions de type long ne s'enregistre pas dans la bdd. 
-* Après le message d'erreur de sauveagrde de l'instance en cours, les questions avec textearea ne reprennent pas le texte qu'on a tapé auparavant.  
+* Après le message d'erreur de sauveagrde de l'instance en cours, les questions avec textearea ne reprennent pas le texte qu'on a tapé auparavant.
+* Dans le view_form, lorsqu'on clique sur les fleches haut et bas, les questions permuttent mais on se retrouve ne haut de la page.     
 * Caractère reponsive de l'application.
 
 ### URLs deploiement
 
 * étudiant Hajji Fayssal :
   * URL : http://infolab.epfc.eu:58315/prwb_2425_g03/
-  * Mot de passe :
+  * Mot de passe : Zelda-Totk159
 * étudiant Nom Prenom :
   * URL :
   * Mot de passe :

@@ -8,7 +8,7 @@ class User extends Model {
     }
 
     public static function get_user_by_email(string $email) : User|false {
-        $query = self::execute("SELECT * FROM Users WHERE email = :email", ["email" =>$email]);
+        $query = self::execute("SELECT * FROM users WHERE email = :email", ["email" =>$email]);
         $data = $query->fetch();
         if ($query->rowCount() == 0) {
             return false;
@@ -19,7 +19,7 @@ class User extends Model {
     }
 
     public static function get_user_by_fullname(string $full_name) : User|false {
-        $query = self::execute("SELECT * FROM Users where full_name = :full_name", ["full_name" =>$full_name]);
+        $query = self::execute("SELECT * FROM users where full_name = :full_name", ["full_name" =>$full_name]);
         $data = $query->fetch();
         if ($query->rowCount() == 0) {
             return false;
@@ -29,7 +29,7 @@ class User extends Model {
     }
 
     public static function get_user_by_id(int $id) : User|false {
-        $query = self::execute("SELECT * FROM Users WHERE id = :id", ["id" => $id]);
+        $query = self::execute("SELECT * FROM users WHERE id = :id", ["id" => $id]);
         if ($query->rowCount() == 0) {
             return false;
         } else {
@@ -40,7 +40,7 @@ class User extends Model {
 
 
     public static function get_fullname_by_id(int $id) : String|false {
-        $query = self::execute("SELECT * FROM Users WHERE id = :id", ["id" =>$id]);
+        $query = self::execute("SELECT * FROM users WHERE id = :id", ["id" =>$id]);
         $data = $query->fetch();
         if ($query->rowCount() == 0) {
             return false;
@@ -50,7 +50,7 @@ class User extends Model {
     }
 
     public static function get_all_emails() : array {
-        $query = self::execute("SELECT * FROM Users WHERE role = :role", ["role" => "user"]);
+        $query = self::execute("SELECT * FROM users WHERE role = :role", ["role" => "user"]);
         $data = $query->fetchAll();
         $users = [];
         foreach($data as $row) {
@@ -60,7 +60,7 @@ class User extends Model {
     }
 
     public static function get_all_users() : array {
-        $query = self::execute("SELECT * FROM Users WHERE role != :role", ["role" => "guest"]);
+        $query = self::execute("SELECT * FROM users WHERE role != :role", ["role" => "guest"]);
         $data = $query->fetchAll();
         $users = [];
         foreach($data as $row) {
@@ -159,7 +159,7 @@ class User extends Model {
 
     public function persist() : User {
 
-        self::execute("INSERT INTO Users(email,full_name,password,role) VALUES(:email,:full_name,:password,:role)", ["email"=>$this->email, 
+        self::execute("INSERT INTO users(email,full_name,password,role) VALUES(:email,:full_name,:password,:role)", ["email"=>$this->email, 
         "full_name"=>$this->full_name, "password"=>$this->hashed_password, "role"=>$this->role]);
 
         $last_insert = self::get_user_by_id(self::lastInsertId());
@@ -168,7 +168,7 @@ class User extends Model {
     }
 
     public function update_profile(string $email, string $full_name) : User {
-        self::execute("UPDATE Users SET email=:email, full_name=:full_name WHERE id=:id", ["email"=>$email,
+        self::execute("UPDATE users SET email=:email, full_name=:full_name WHERE id=:id", ["email"=>$email,
             "full_name" => $full_name, "id"=> $this->id]);
             
         $this->email = $email;
@@ -181,7 +181,7 @@ class User extends Model {
     public function update_password(string $new_password) : User {
         if(self::get_user_by_email($this->email)) {
 
-            self::execute("UPDATE Users SET password=:password WHERE id=:id", ["password"=>$new_password, "id"=> $this->id]);
+            self::execute("UPDATE users SET password=:password WHERE id=:id", ["password"=>$new_password, "id"=> $this->id]);
         }
         return $this;
         
