@@ -92,7 +92,7 @@
                         <div class="d-flex justify-content-start">
     
                             <div class="d-flex flex-column">
-                                <?php if($instance != null): ?>
+                                <?php if($instance != null && $user->role != 'guest'): ?>
                                     <div>Started <?= $instance->started_in_words() ?></div>
                                     <?php if($instance->completed != NULL): ?>
                                         <div>Completed <?= $instance->completed_in_words()?></div>

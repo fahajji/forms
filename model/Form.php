@@ -52,10 +52,20 @@ class Form extends Model {
 
 
     
-    public static function get_forms() : array {
-        $query = self::execute("SELECT * FROM forms", []);
+    public static function get_forms($id_user) : array {
+        $forms = [];
+        $id_forms_user_access = User_form_accesses::get_forms_by_user_access($id_user); 
+
+        if (!empty($id_forms_user_access)) {
+            foreach($id_forms_user_access as $id_form) {
+                $query = self::execute("SELECT * FROM forms WHERE id=:id", ["id" => $id_form]);
+                $row = $query->fetch();
+                $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+            }
+        }
+        
+        $query = self::execute("SELECT * FROM forms WHERE owner=:owner OR is_public=1", ["owner" => $id_user]);
         $data = $query->fetchAll();
-        $forms = []; 
         foreach($data as $row) {
             $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
@@ -86,6 +96,8 @@ class Form extends Model {
             $this->id = $form->id;
             return $this;       
         }
+
+        return $this;
     }
 
     public function edit_persist() : Form {

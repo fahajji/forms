@@ -51,6 +51,17 @@ class User_form_accesses extends Model {
         }
     }
 
+    public static function get_forms_by_user_access($id_user) : array {
+        $query = self::execute("SELECT * FROM user_form_accesses WHERE user = :user", ["user" => $id_user]);
+        $data = $query->fetchAll();
+        $forms = [];
+        foreach($data as $row) {
+            $forms[] = $row["form"];
+        }
+        return $forms;
+
+    }
+
 
     public static function delete(int $id_form) : bool {
             $query = self::execute('DELETE FROM user_form_accesses WHERE form = :id AND access_type = "user"', ["id" => $id_form]);

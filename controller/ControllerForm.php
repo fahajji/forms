@@ -22,7 +22,7 @@ class ControllerForm extends Controller {
         if($user->role == "guest") {
             $forms = Form::get_public_forms();
         } else {
-            $forms = Form::get_forms();
+            $forms = Form::get_forms($user->id);
             
         }
 
