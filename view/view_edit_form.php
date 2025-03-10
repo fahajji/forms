@@ -33,27 +33,36 @@
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>
                     <input id="title" name="title" class="bg-dark form-control text-white 
-                        <?php if (!empty($errors)): ?>is-invalid
+                        <?php if (!empty($error_title)): ?>is-invalid
                             <?php endif; ?>
                         <?php if (empty($errors)): ?>is-valid
                             <?php endif; ?>" 
                         value="<?= $form->title ?>">
 
-                    <?php if (count($errors) != 0): ?>
-                        <div class='errors'>
-                            <ul>
-                                <?php foreach ($errors as $error): ?>
-                                    <li><?= $error ?></li>
-                                <?php endforeach; ?>
+                        <?php if (!empty($error_title)): ?>
+                        <div class='error_title'>
+                            <?php foreach($error_title as $error):?>
+                            <ul class="text-danger">
+                                <li><?= $error ?></li>
                             </ul>
+                            <?php endforeach;?>
                         </div>
-                    <?php endif; ?>
+                        <?php endif; ?>
 
-                 </div>
+                </div>
             
                 <div class="mb-3">
                     <label for="description" class="form-label">Description</label>  
-                    <textarea id="description" name="description" class="bg-dark form-control text-white is-valid" rows="7"><?= $form->description ?></textarea>
+                    <textarea id="description" name="description" class="bg-dark form-control text-white <?= !empty($error_description) ? 'is-invalid' : 'is-valid' ?>" rows="7"><?= htmlspecialchars($form->description) ?></textarea>
+                    
+                    <?php if(!empty($error_description)): ?>
+                        <div class="error_description">
+                            <ul class="text-danger">
+                                <li><?= $error_description ?></li>
+                            </ul>
+                        </div>
+                    <?php endif; ?>
+                    
                 </div>
             
                 <div class="mb-3">

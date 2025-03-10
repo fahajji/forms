@@ -166,7 +166,6 @@ class ControllerForm extends Controller {
                 if (empty($error_title) && empty($error_description)) {
                     $form->edit_persist();
                     $this->redirect("form", "form", $id_form);
-
                 }
             }
 
@@ -424,7 +423,6 @@ class ControllerForm extends Controller {
                 $instance = new Instance($id_form, $user->id, $datetime, NULL);
                 $instance->persist();
                 $idx = 1;
-                var_dump($idx);
                 $this->redirect("form", "new_instance", $instance->id, $idx);
             }
 

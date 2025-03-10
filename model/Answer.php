@@ -65,7 +65,7 @@ class Answer extends Model {
             $error = "Field is required.";
         }
 
-        if($question->type == 'date' && !self::is_valid_date($answer)) {
+        if($question->type == 'date' && !self::is_valid_date($answer) && $question->required == 1) {
             $error = "Invalid date.";
         }
 
