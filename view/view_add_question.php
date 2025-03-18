@@ -17,7 +17,7 @@
                     <span class="text-primary material-symbols-outlined">arrow_back</span>
                 </div>
             </a>
-            <form action="form/add_question" method="post">
+            <form action="question/add_question" method="post">
             <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
 
             <div class="position-absolute top-50 end-0 translate-middle me-2">

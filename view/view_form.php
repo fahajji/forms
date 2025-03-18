@@ -18,7 +18,7 @@
                 </div>
             </a>
                 <div class="d-flex flex-row-reverse bd-highlight">
-                    <a href = "form/share/<?=$form->id?>">    
+                    <a href = "share/share/<?=$form->id?>">    
                         <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                             <div class="p-2 bd-highlight">
                                 <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
@@ -46,7 +46,7 @@
                         </div>
                     </form>
                 
-                    <form action="form/add_question" method="post">
+                    <form action="question/add_question" method="post">
                         <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
@@ -121,7 +121,7 @@
                                 </div>
 
                                 <div class="d-flex">
-                                    <form action="form/edit_question" method="post">
+                                    <form action="question/edit_question" method="post">
                                         <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
                                         <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                                         <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 

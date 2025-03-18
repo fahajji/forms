@@ -1,0 +1,104 @@
+<?php
+
+require_once 'framework/Controller.php';
+require_once 'model/Form.php';
+require_once 'model/Instance.php';
+
+class ControllerQuestion extends Controller {
+
+    public function index() : void {
+        
+    }
+
+    public function add_question() : void {
+        $user = $this->get_user_or_redirect();
+        $title = '';
+        $description = '';
+        $type ='';
+        $required = '';
+        $errors_title = '';
+        $error_type = '';
+
+        if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type'])) {
+            $title = $_POST['title'];
+            $description = $_POST['description'];
+            $type = $_POST['type'];
+            $required = isset($_POST['required']) ? TRUE : FALSE;
+            $id_form = $_POST['id_form'];
+            $form = Form::get_form_by_id($id_form);
+            $idx = $form->get_last_idx() + 1;
+            
+            $question = new Question($id_form, $idx, $title, $type, $required, $description);
+            $errors_title = $question->validate_title();
+            $error_type = $question->validate_type();
+
+            if(empty($errors_title) && !$error_type) {
+                $question->persist();
+                $this->redirect("form", "form", $id_form);
+            }
+        }
+
+        if(isset($_POST['id_form'])) {
+            $id_form = $_POST['id_form'];
+            $form = Form::get_form_by_id($id_form);
+            if(empty(Instance::get_instances_by_form($id_form))) {
+
+                (new View("add_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required, 
+                "errors_title" => $errors_title, "error_type" => $error_type, "form" => $form]);
+            }
+        }   
+    }
+    
+    public function edit_question() : void {
+        $user = $this->get_user_or_redirect();
+        $errors_title ='';
+        $error_type = '';
+        if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['type'])) {
+            $id_question = $_POST['id_question'];
+            $id_form = $_POST['form'];
+            $title = $_POST['title'];
+            $description = $_POST['description'];
+            $type = $_POST['type'];
+            $required = isset($_POST['required']) ? TRUE : FALSE;
+
+            $question = Question::get_question_by_id($id_question);
+            $question->title = $title;
+            $question->description = $description;
+            $question->type = $type;
+            $question->required = $required;
+
+            $errors_title = $question->validate_title();
+            $error_type = $question->validate_type();
+
+            if(empty($errors_title) && !$error_type) {
+                $question->persist();
+                $this->redirect("form", "form", $id_form);
+            }
+        }
+
+            if(isset($_POST['id_question'])) {
+                $id_question = $_POST['id_question'];
+                $id_form = $_POST['form'];
+                $question = Question::get_question_by_id($id_question);
+
+            (new View("edit_question"))->show(["question" => $question, "form" =>$id_form, "errors_title" => $errors_title, "error_type" => $error_type]);
+        }
+    }
+
+    //gestion de la suppression d'une question d'un formulaire
+    public function confirm_delete_question() : void {
+        if(isset($_POST['confirm'])) {
+            $id_question = $_POST['question_trash'];
+                $id_form = $_POST['form'];
+            if ($_POST['confirm'] === 'delete') {
+                Question::delete_question($id_question, $id_form);
+                $this->redirect("form", "form", $id_form);  
+            } 
+            
+            if($_POST['confirm'] === "cancel") {
+                $this->redirect("form", "form", $id_form);
+            }
+        }
+    }
+
+}

@@ -17,7 +17,7 @@
                     <span class="text-primary material-symbols-outlined">arrow_back</span>
                 </div>
             </a>
-            <form action="form/edit_question" method="post">
+            <form action="question/edit_question" method="post">
             <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
             <input type="hidden" name="form" value="<?= htmlspecialchars($id_form, ENT_QUOTES) ?>">
 

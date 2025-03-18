@@ -30,7 +30,7 @@
                         </div>
                     </form>
 
-                    <a href = "form/share/<?=$form->id?>">   
+                    <a href = "share/share/<?=$form->id?>">   
                         <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
                             <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
@@ -153,7 +153,7 @@
                                                     </button>
                                                 </a>
                                                 <!--  Formulaire renvoyant à la page de confirmation de suppresion de la question -->
-                                                <form action="form/confirm_delete_question" method="post">
+                                                <form action="question/confirm_delete_question" method="post">
                                                     <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
                                                     <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                                                     <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">

@@ -39,6 +39,7 @@ class ControllerForm extends Controller {
         $is_public = '';
         $errors_title = [];
         $error_description = '';
+        $action_form = 'add_form';
 
         if(isset($_POST['title']) && isset($_POST['description'])) {
             $title = $_POST['title'];
@@ -55,92 +56,25 @@ class ControllerForm extends Controller {
             }
         }
 
-        (new View("add_form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, 
-            "errors_title" => $errors_title, "error_description" =>  $error_description]);
+        (new View("add_edit_form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, 
+            "errors_title" => $errors_title, "error_description" =>  $error_description, "action_form" => $action_form]);
 
     }
 
-    public function add_question() : void {
-        $title = '';
-        $description = '';
-        $type ='';
-        $required = '';
-        $errors_title = '';
-        $error_type = '';
-
-        if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type'])) {
-            $title = $_POST['title'];
-            $description = $_POST['description'];
-            $type = $_POST['type'];
-            $required = isset($_POST['required']) ? TRUE : FALSE;
-            $id_form = $_POST['id_form'];
-            $form = Form::get_form_by_id($id_form);
-            $idx = $form->get_last_idx() + 1;
-            
-            $question = new Question($id_form, $idx, $title, $type, $required, $description);
-            $errors_title = $question->validate_title();
-            $error_type = $question->validate_type();
-
-            if(empty($errors_title) && !$error_type) {
-                $question->persist();
-                $this->redirect("form", "form", $id_form);
-            }
-        }
-
-        if(isset($_POST['id_form'])) {
-            $id_form = $_POST['id_form'];
-            $form = Form::get_form_by_id($id_form);
-            if(empty(Instance::get_instances_by_form($id_form))) {
-                (new View("add_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required, 
-            "errors_title" => $errors_title, "error_type" => $error_type, "form" => $form]);
-            }
-        }   
-    }
     
-    public function edit_question() : void {
-        $errors_title ='';
-        $error_type = '';
-            if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['type'])) {
-                $id_question = $_POST['id_question'];
-                $id_form = $_POST['form'];
-                $title = $_POST['title'];
-                $description = $_POST['description'];
-                $type = $_POST['type'];
-                $required = isset($_POST['required']) ? TRUE : FALSE;
-
-                $question = Question::get_question_by_id($id_question);
-                $question->title = $title;
-                $question->description = $description;
-                $question->type = $type;
-                $question->required = $required;
-
-                $errors_title = $question->validate_title();
-                $error_type = $question->validate_type();
-
-                if(empty($errors_title) && !$error_type) {
-                    $question->persist();
-                    $this->redirect("form", "form", $id_form);
-                }
-            }
-
-            if(isset($_POST['id_question'])) {
-                $id_question = $_POST['id_question'];
-                $id_form = $_POST['form'];
-                $question = Question::get_question_by_id($id_question);
-
-            (new View("edit_question"))->show(["question" => $question, "form" =>$id_form, "errors_title" => $errors_title, "error_type" => $error_type]);
-        }
-}
-
     //gestion de l'edit du formulaire
     public function edit_form() : void {
+        $user = $this->get_user_or_redirect();
         $errors = [];
         //Récupère les données du formulaire à éditer
         if(isset($_POST['id_form'])) {
             $id_form = $_POST['id_form'];
             $form = Form::get_form_by_id($id_form);
-            $error_title = '';
+            $title = $form->title;
+            $description = $form->description;
+            $errors_title = [];
             $error_description = '';
+            $action_form = 'edit_form';
         
             //Récupère les modification apporter au formulaire 
             if (isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
@@ -161,19 +95,20 @@ class ControllerForm extends Controller {
                 }
             
                 $form->is_public = $is_public;
-                $error_title = $form->validate_title();
+                $errors_title = $form->validate_title();
                 $error_description = $form->validate_description();
-                if (empty($error_title) && empty($error_description)) {
+                if (empty($errors_title) && empty($error_description)) {
                     $form->edit_persist();
                     $this->redirect("form", "form", $id_form);
                 }
             }
 
-            (new View("edit_form"))->show(["form" => $form, "errors" => $errors,  "error_title" => $error_title, 
-                "error_description" =>  $error_description]);
+            (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "description" => $description, "errors" => $errors,  "errors_title" => $errors_title, 
+                "error_description" =>  $error_description, "action_form" => $action_form]);
          
         }
     }
+
 
     //gestion de la modification du status public ou non d'un formulaire
     public function confirm_public_form() : void {
@@ -258,22 +193,6 @@ class ControllerForm extends Controller {
         }
 
     } 
-
-    //gestion de la suppression d'une question d'un formulaire
-    public function confirm_delete_question() : void {
-        if(isset($_POST['confirm'])) {
-            $id_question = $_POST['question_trash'];
-                $id_form = $_POST['form'];
-            if ($_POST['confirm'] === 'delete') {
-                Question::delete_question($id_question, $id_form);
-                $this->redirect("form", "form", $id_form);  
-            } 
-            
-            if($_POST['confirm'] === "cancel") {
-                $this->redirect("form", "form", $id_form);
-            }
-        }
-    }
 
     //gestion de la suppresion des instances d'un formulaire 
     public function confirm_delete_instances() : void {
@@ -604,46 +523,6 @@ class ControllerForm extends Controller {
             "previous_url" => $previous_url]);
     }
     
-    
-    
-    public function share() : void {
-        if(isset($_GET['param1'])) {
-            $id_form = $_GET['param1'];
-            $form = Form::get_form_by_id($id_form);
-            $users = User::get_all_users();
-            $all_accesses = User_form_accesses::get_all_shared_by_form($id_form);     
-            (new View("manage_shares"))->show(["form" => $form, "users" => $users, "all_accesses" => $all_accesses]);
-        }
-        
-    }
-
-    public function manage_shares() : void {
-        if(isset($_POST['switch'])) {
-            $id_user = $_POST['switch'];
-            $id_form = $_POST['id_form'];
-            User_form_accesses::update($id_user, $id_form);
-            $this->redirect("form", "share", $id_form);
-        }
-
-        if(isset($_POST['remove'])) {
-            $id_user = $_POST['remove'];
-            $id_form = $_POST['id_form'];
-            User_form_accesses::delete_by_user_and_form($id_user, $id_form);
-            $this->redirect("form", "share", $id_form);
-            
-        }  
-    }
-
-    public function add_share() : void {
-        if(isset($_POST['add'])) {
-            $id_user = $_POST['user'];
-            $access_type = $_POST['permission'];
-            $id_form = $_POST['id_form'];
-            User_form_accesses::persist($id_user, $id_form, $access_type);
-            $this->redirect("form", "share", $id_form);
-        }
-    }
-
     public function analyze() : void {
         if(isset($_POST['question_stat'])) {
             $id_question = $_POST['question_stat'];
