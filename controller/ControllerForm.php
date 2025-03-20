@@ -147,6 +147,14 @@ class ControllerForm extends Controller {
         }
     }
 
+    public function search_forms() {
+        if(isset($_GET['search'])) {
+            $query = $_GET['search'];
+            $forms = Form::search_forms_by_title($query);
+            echo json_encode(['forms' => $forms]);
+        }
+    }
+
     public function form() {
 
         if(isset($_GET['param1'])) {

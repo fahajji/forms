@@ -9,6 +9,70 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
+        <script src="lib/jquery-3.7.1.min.js" type="text/javascript"></script>
+
+        <script>
+            $(document).ready(function() {
+            $('#searchBar').on('keyup', function() {
+            var query = $(this).val();
+            $.ajax({
+                url: 'http://localhost/prwb_2425_g03/form/forms', 
+                data: { search: query },
+                success: function(response) {
+                    var forms = response.forms;
+                    var container = $('.container-lg');
+                    container.empty(); 
+
+                    if (forms.length > 0) {
+                        forms.forEach(function(form) {
+                            container.append(`
+                                <div class="form-container p-4 text-white rounded mt-3" style="background-color:#292126; border: 1px solid grey;">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h3 class="mb-0">
+                                            <div class="mb-3">${form.title}</div>
+                                        </h3>
+                                        <div class="d-flex" style="font-size: 2.5rem;">
+                                            ${form.is_public === 1 ? 
+                                                '<span class="material-symbols-outlined">public</span>' : 
+                                                '<span class="material-symbols-outlined">public_off</span>'}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <i>${form.description}</i><br />
+                                        <h5 class="mb-4"><i>by ${form.owner_fullname}</i></h5>
+                                    </div>
+                                    <div class="d-flex justify-content-start">
+                                        <div class="d-flex flex-column">
+                                            <div>Started ${form.started}</div>
+                                            <div>${form.completed ? `Completed ${form.completed}` : '<i>in progress...</i>'}</div>
+                                        </div>
+                                    </div>
+                                    <div class="mt-4">
+                                        <form action="form/edit_instance" method="post">
+                                            <input type="hidden" name="id_form" value="${form.id}">
+                                            ${form.questions.length > 0 ? `
+                                                <button type="submit" name="open" class="btn btn-primary">Open</button>
+                                                ${form.can_manage ? 
+                                                    `<button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>` : ''}
+                                            ` : ''}
+                                        </form>
+                                    </div>
+                                </div>
+                            `);
+                        });
+                    } else {
+                        container.append('<p>No forms found</p>'); 
+                    }
+                },
+                error: function() {
+                    alert('Error retrieving forms.');
+                }
+            });
+        });
+    });
+
+        </script>
+
     </head>     
       
     <body class="bg-dark">
@@ -62,6 +126,13 @@
         </div>
        
         <div class="container-lg mt-4 bg-dark text-white">
+            <div class="text-white mb-3 input-group">
+                <div class="input-group-prepend">
+                    <span class="input-group-text text-white material-symbols-outlined" style=" background-color: #333231; border-top-right-radius: 0; border-bottom-right-radius: 0;">search</span>
+                </div>
+                <input type="text" id="searchBar" class="bg-dark text-white form-control mb-3" placeholder="Search forms..." onkeyup="filterForms()">
+            </div>
+
             <?php if (count($forms) != 0): ?>
                 <?php foreach ($forms as $form): 
                     $instance = Instance::get_last_instance_by_form($form->id); 

@@ -124,4 +124,18 @@ class Form extends Model {
 
     }
 
+    public static function search_forms_by_title(string $query) : array {
+        $forms = [];
+        $query = '%' . $query . '%';
+        $sql = "SELECT * FROM forms WHERE title LIKE :query";
+        $stmt = self::execute($sql, ['query' => $query]);
+        $data = $stmt->fetchAll();
+    
+        foreach($data as $row) {
+            $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+        }
+    
+        return $forms;
+    }
+
 }
