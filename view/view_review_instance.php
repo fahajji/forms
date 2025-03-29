@@ -14,7 +14,7 @@
 
        
         <div class="position-relative" style="border-bottom: 1px solid grey;">
-            <form action="form/instance" method="post">
+            <!-- <form action="form/instance" method="post">
                 <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>">
                 <input type="hidden" name="previous_url" value="<?= htmlspecialchars($previous_url, ENT_QUOTES) ?>">
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -3px;">    
@@ -22,31 +22,35 @@
                         <span class="fs-3 text-primary material-symbols-outlined">arrow_back</span>
                     </button>
                 </div>
-            </form>
+            </form> -->
+
+            <a href='form/<?=$previous_page?>/<?=$form->id?>'>
+            <?=var_dump($previous_page)?>
+
+                <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -3px;">
+                    <button name="back" type="submit" style="background: transparent; border: none;">
+                        <span class="fs-3 text-primary material-symbols-outlined">arrow_back</span>
+                    </button>
+                </div> 
+            </a>
 
             <div class="d-flex flex-row-reverse bd-highlight">
                 <?php if($order != $count): ?>
-                    <form action="form/instance" method="post"> 
-                        <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>">
-                        <input type="hidden" name="order" value="<?= htmlspecialchars($order + 1, ENT_QUOTES) ?>">
+                    <a href='form/next/<?= $instance->id ?>/<?=$order?>/<?=$previous_page?>'>
                         <button name="next" type="submit" style="background: transparent; border: none;">
-                            <div class="p-2 bd-highlight">  
-                                <span class="fs-2 text-primary material-symbols-outlined">skip_next</span> 
-                            </div>
-                        </button>
-                    </form>
+                        <div class="p-2 bd-highlight">  
+                            <span class="fs-2 text-primary material-symbols-outlined">skip_next</span> 
+                        </div> 
+                    </a>
                 <?php endif ?>
                 
                 <?php if($order != 1): ?>
-                    <form action="form/instance" method="post"> 
-                        <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>">
-                        <input type="hidden" name="order" value="<?= htmlspecialchars($order - 1, ENT_QUOTES) ?>">
-                        <div class="p-2 bd-highlight">
-                            <button name="previous" type="submit" name="delete_instances" style="background: transparent; border: none;"> 
-                                <span class="fs-2 text-primary material-symbols-outlined ">skip_previous</span>
-                            </button>
-                        </div>
-                    </form>
+                    <a href='form/previous/<?= $instance->id ?>/<?=$order?>/<?=$previous_page?>'>
+                        <button name="previous" type="submit" name="delete_instances" style="background: transparent; border: none;">
+                        <div class="p-2 bd-highlight">  
+                            <span class="fs-2 text-primary material-symbols-outlined ">skip_previous</span>
+                        </div> 
+                    </a>
                 <?php endif ?>
             </div>
         </div>

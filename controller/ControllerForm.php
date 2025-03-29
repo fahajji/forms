@@ -248,6 +248,12 @@ class ControllerForm extends Controller {
 
     public function instances() : void {  
         $error = '';
+        if (isset($_GET["param1"])) {
+            $id_form = ($_GET['param1']);
+            $form = Form::get_form_by_id($id_form);
+            $instances = Instance::get_instances_by_form($id_form);
+        }
+
         if(isset($_POST['confirm_delete'])) {
             $id_form = ($_POST['form']);
             $form = Form::get_form_by_id($id_form);
@@ -266,13 +272,13 @@ class ControllerForm extends Controller {
                     die;
                 } 
         }
-
+/* 
         if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
             $id_instance = ($_GET["param1"]);
             $instance = Instance::get_instance_by_id($id_instance);
             $form = Form::get_form_by_id($instance->form);
             $instances = Instance::get_instances_submitted_by_form($form->id);
-        }
+        } */
 
         if(isset($_POST['history'])) {
             $id_form = ($_POST['form']);
@@ -355,7 +361,8 @@ class ControllerForm extends Controller {
 
             if($_POST['confirm'] === 'view') {
                 $instance = Instance::get_last_instance_by_form($id_form);
-                $this->redirect("form", "instance", $instance->id);
+                $previous_page = "forms";
+                $this->redirect("form", "instance", $instance->id, $previous_page);
             }
 
             if($_POST['confirm'] === 'no') {
@@ -471,51 +478,27 @@ class ControllerForm extends Controller {
 
 
     public function instance() : void {
-        if (session_status() === PHP_SESSION_NONE) {
-            session_start();
-        }
     
-        if (!isset($_SESSION['original_url']) && isset($_SERVER['HTTP_REFERER']) 
-            && !empty($_SERVER['HTTP_REFERER']) 
-            && ($_SERVER['HTTP_REFERER'] === "http://localhost/prwb_2425_g03/form/instances" 
-            || $_SERVER['HTTP_REFERER'] === "http://localhost/prwb_2425_g03/form/edit_instance")) {
+        $id_instance = null;
+        $previous_page = "instances";
+        $order = 1;
 
-            $_SESSION['original_url'] = $_SERVER['HTTP_REFERER'];
-        }
-    
-        $previous_url = $_SESSION['original_url'] ?? "index.php";
-    
-        if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
+        if (!empty($_GET["param1"])) {
             $id_instance = $_GET["param1"];
-            $order = 1;
         }
-    
-        if (isset($_POST['next'])) {
-            $id_instance = $_POST['instance'];
-            $order = $_POST['order'];
-        }
-    
-        if (isset($_POST['previous'])) {
-            $id_instance = $_POST['instance'];
-            $order = $_POST['order'];
-        }
-    
-        if (isset($_POST['back'])) {
-            $id_instance = $_POST['instance'];
-            $previous_url = $_SESSION['original_url'] ?? "index.php";
-    
-            unset($_SESSION['original_url']);
-    
-            if (strpos($previous_url, "form/edit_instance") !== false) {
-                $this->redirect("form", "forms");
-            } elseif (strpos($previous_url, "form/instances") !== false) {
-                $this->redirect("form", "instances", $id_instance);
-                exit;
+
+        if (!empty($_GET["param2"])) {
+            if (is_numeric($_GET["param2"])) {
+                $order = (int) $_GET["param2"];
             } else {
-                header("Location: " . $previous_url);
-                exit;
+                $previous_page = $_GET["param2"];
             }
         }
+
+        if (!empty($_GET["param3"])) {
+            $previous_page = $_GET["param3"];
+        }
+        
     
         $user_logged = $this->get_user_or_redirect();
         $instance = Instance::get_instance_by_id($id_instance);
@@ -527,8 +510,38 @@ class ControllerForm extends Controller {
         $title_question = $question->title;
     
         (new View("review_instance"))->show(["instance" => $instance, "form" => $form, "answer" => $answer, "question" => $question,
-            "count" => $count, "order" => $order, "title_question" => $title_question, "user_logged" => $user_logged,
-            "previous_url" => $previous_url]);
+            "count" => $count, "order" => $order, "title_question" => $title_question, "user_logged" => $user_logged, 
+            "previous_page" => $previous_page]);
+    }
+
+    public function next() : void {
+        if (isset($_GET["param1"]) && isset($_GET["param2"]) && isset($_GET["param3"])) {
+            $id_instance = $_GET["param1"];
+            $order = $_GET["param2"] + 1;
+            $previous_page = $_GET["param3"];
+            $this->redirect("form", "instance", $id_instance, $order, $previous_page);
+        }
+    }
+
+    public function previous() : void {
+        if (isset($_GET["param1"]) && isset($_GET["param2"]) && isset($_GET["param3"])) {
+            $id_instance = $_GET["param1"];
+            $order = $_GET["param2"] - 1;
+            $previous_page = $_GET["param3"];
+            $this->redirect("form", "instance", $id_instance, $order, $previous_page);
+        }
+    }
+
+    public function back() : void {
+        if (isset($_GET["param1"]) && isset($_GET["param2"])) {
+            $previous_page = $_GET["param1"];
+            $form_id =  $_GET["param2"];
+            if ($previous_page === "form/forms") {
+                $this->redirect("form", "forms"); 
+            } else {
+                $this->redirect("form", "instances", $form_id);
+            }
+        }
     }
     
     public function analyze() : void {
