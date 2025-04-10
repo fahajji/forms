@@ -30,14 +30,10 @@ class ControllerForm extends Controller {
         }
 
         if (!empty($query)) {
-            if ($is_ajax) {
-                header('Content-Type: application/json');
-                $json = Form::search_forms_by_title_as_json($query);
-                echo $json;
-                return;
-            } else {
-                $forms = Form::search_forms_by_title($query);
-            }
+            header('Content-Type: application/json');
+            $json = Form::search_forms_by_title_as_json($query);
+            echo $json;
+            return;
         }
 
         if (!$is_ajax) {
@@ -45,6 +41,7 @@ class ControllerForm extends Controller {
             (new View("forms"))->show(["forms" => $forms, "user" => $user]);
         } else {
             header('Content-Type: application/json');
+            usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
             echo json_encode($forms);
         }
     }

@@ -127,12 +127,25 @@ class Form extends Model {
     public static function search_forms_by_title_as_json(string $query) : String {
         $forms = [];
         $query = '%' . $query . '%';
-        $sql = "SELECT * FROM forms WHERE title LIKE :query";
+        $sql = "SELECT forms.*, users.full_name AS owner_fullname, instances.started, instances.completed
+                FROM forms
+                JOIN users ON forms.owner = users.id
+                LEFT JOIN instances ON instances.form = forms.id
+                WHERE (forms.title LIKE :query OR forms.description LIKE :query OR users.full_name LIKE :query)";
         $stmt = self::execute($sql, ['query' => $query]);
         $data = $stmt->fetchAll();
-    
-        foreach($data as $row) {
-            $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+
+        foreach ($data as $row) {
+            $forms[] = [
+                'title' => $row['title'],
+                'owner' => $row['owner'],
+                'owner_fullname' => $row['owner_fullname'],
+                'is_public' => $row['is_public'],
+                'description' => $row['description'],
+                'id' => $row['id'],
+                'started' => $row['instance_started'] ?? '',
+                'completed' => $row['instance_completed'] ?? null,
+            ];
         }
     
         return json_encode($forms);
