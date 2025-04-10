@@ -13,28 +13,37 @@
 
         <script>
             $(document).ready(function() {
-            $('#searchBar').on('keyup', function() {
-            var query = $(this).val();
-            $.ajax({
-                url: 'http://localhost/prwb_2425_g03/form/forms', 
-                data: { search: query },
-                success: function(response) {
-                    var forms = response.forms;
-                    var container = $('.container-lg');
-                    container.empty(); 
+                $('#searchBar').attr('placeholder', 'Search forms...');
+                $('#searchBar').on('keyup', function() {
+                    var query = $(this).val();
+                    var searchUrl = query === ''
+                        ? 'http://localhost/prwb_2425_g03/form/forms'
+                        : 'http://localhost/prwb_2425_g03/form/forms/' + query;
+                    $.ajax({
+                        url: searchUrl,
+                        data: { search: query },
+                        method: 'POST',
+                        dataType: 'json',
+                        success: function(response) {
+                            console.log("Réponse JSON reçue :", response);
+                            //response = JSON.parse(response);
 
-                    if (forms.length > 0) {
-                        forms.forEach(function(form) {
-                            container.append(`
+                            var forms = response;
+                            var container = $('#results-container');
+                            container.empty();
+
+                            if (forms.length > 0) {
+                                forms.forEach(function(form) {
+                                    container.append(`
                                 <div class="form-container p-4 text-white rounded mt-3" style="background-color:#292126; border: 1px solid grey;">
                                     <div class="d-flex justify-content-between align-items-center">
                                         <h3 class="mb-0">
                                             <div class="mb-3">${form.title}</div>
                                         </h3>
                                         <div class="d-flex" style="font-size: 2.5rem;">
-                                            ${form.is_public === 1 ? 
-                                                '<span class="material-symbols-outlined">public</span>' : 
-                                                '<span class="material-symbols-outlined">public_off</span>'}
+                                            ${form.is_public === 1
+                                        ? '<span class="material-symbols-outlined">public</span>'
+                                        : '<span class="material-symbols-outlined">public_off</span>'}
                                         </div>
                                     </div>
                                     <div>
@@ -44,34 +53,28 @@
                                     <div class="d-flex justify-content-start">
                                         <div class="d-flex flex-column">
                                             <div>Started ${form.started}</div>
-                                            <div>${form.completed ? `Completed ${form.completed}` : '<i>in progress...</i>'}</div>
+                                            <div>${form.completed
+                                        ? `Completed ${form.completed}`
+                                        : '<i>in progress...</i>'}</div>
                                         </div>
-                                    </div>
-                                    <div class="mt-4">
-                                        <form action="form/edit_instance" method="post">
-                                            <input type="hidden" name="id_form" value="${form.id}">
-                                            ${form.questions.length > 0 ? `
-                                                <button type="submit" name="open" class="btn btn-primary">Open</button>
-                                                ${form.can_manage ? 
-                                                    `<button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>` : ''}
-                                            ` : ''}
-                                        </form>
                                     </div>
                                 </div>
                             `);
-                        });
-                    } else {
-                        container.append('<p>No forms found</p>'); 
-                    }
-                },
-                error: function() {
-                    alert('Error retrieving forms.');
-                }
+                                });
+                            } else {
+                                container.append('<p>No forms found</p>');
+                                console.log(response);
+                            }
+                        },
+                        error: function(xhr, status, error) {
+                            console.error('Erreur AJAX:', status, error);
+                            alert('Error retrieving forms.');
+                        }
+                    });
+                });
             });
-        });
-    });
-
         </script>
+
 
     </head>     
       
@@ -124,15 +127,16 @@
                 </ul>
             </div>
         </div>
-       
         <div class="container-lg mt-4 bg-dark text-white">
-            <div class="text-white mb-3 input-group">
+            <div class="mb-3 input-group">
                 <div class="input-group-prepend">
                     <span class="input-group-text text-white material-symbols-outlined" style=" background-color: #333231; border-top-right-radius: 0; border-bottom-right-radius: 0;">search</span>
                 </div>
-                <input type="text" id="searchBar" class="bg-dark text-white form-control mb-3" placeholder="Search forms..." onkeyup="filterForms()">
+                <input type="text" id="searchBar" class="bg-dark text-white form-control mb-3" placeholder="Search forms...">
             </div>
+        </div>
 
+        <div id="results-container" class="container-lg mt-4 bg-dark text-white">
             <?php if (count($forms) != 0): ?>
                 <?php foreach ($forms as $form): 
                     $instance = Instance::get_last_instance_by_form($form->id); 

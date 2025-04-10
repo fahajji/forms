@@ -19,16 +19,36 @@ class ControllerForm extends Controller {
 
     public function forms() : void {
         $user = $this->get_user_or_redirect();
-        if($user->role == "guest") {
+        $query = $_POST['search'] ?? '';
+
+        $is_ajax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
+
+        if ($user->role == "guest") {
             $forms = Form::get_public_forms();
         } else {
             $forms = Form::get_forms($user->id);
-            
         }
 
-        usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
-        (new View("forms"))->show(["forms" => $forms, "user" => $user]);
+        if (!empty($query)) {
+            if ($is_ajax) {
+                header('Content-Type: application/json');
+                $json = Form::search_forms_by_title_as_json($query);
+                echo $json;
+                return;
+            } else {
+                $forms = Form::search_forms_by_title($query);
+            }
+        }
+
+        if (!$is_ajax) {
+            usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
+            (new View("forms"))->show(["forms" => $forms, "user" => $user]);
+        } else {
+            header('Content-Type: application/json');
+            echo json_encode($forms);
+        }
     }
+
 
     //gestion de l'ajout d'un formulaire 
     public function add_form() : void {
@@ -148,10 +168,12 @@ class ControllerForm extends Controller {
     }
 
     public function search_forms() {
+        header("Content-Type: application/json");
+
         if(isset($_GET['search'])) {
             $query = $_GET['search'];
-            $forms = Form::search_forms_by_title($query);
-            echo json_encode(['forms' => $forms]);
+            $forms = Form::search_forms_by_title_as_json($query);
+            echo '{"forms": ' . $forms . '}';
         }
     }
 

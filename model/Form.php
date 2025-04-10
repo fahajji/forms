@@ -124,7 +124,7 @@ class Form extends Model {
 
     }
 
-    public static function search_forms_by_title(string $query) : array {
+    public static function search_forms_by_title_as_json(string $query) : String {
         $forms = [];
         $query = '%' . $query . '%';
         $sql = "SELECT * FROM forms WHERE title LIKE :query";
@@ -135,7 +135,7 @@ class Form extends Model {
             $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
     
-        return $forms;
+        return json_encode($forms);
     }
 
 }
