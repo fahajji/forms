@@ -73,8 +73,16 @@ class Question extends Model {
         
     }
 
+    public function delete() : bool {
+        $query = self::execute("DELETE FROM questions WHERE id = :id", ["id" => $this->id]);
+        if($query->rowCount() == 0) {
+            return false;
+        }
+        return true;
+    }
+
     //suppression de la question par son id et de ses dépendances
-    public static function delete_question(int $id_question, $id_form) : bool {
+    public static function delete_question_by_idx_and_id_form(int $id_question, $id_form) : bool {
         $query = self::execute("DELETE FROM questions WHERE id = :id", ["id" => $id_question]);
         if($query->rowCount() == 0) {
             return false;

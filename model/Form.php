@@ -118,10 +118,9 @@ class Form extends Model {
             $query = self::execute("DELETE FROM forms WHERE id = :id", ["id" => $this->id]);
             $questions = Question::get_questions_by_id_form($this->id);
             foreach($questions as $row) {
-                Question::delete_question($row->id, $this->id);
+                Question::delete_question_by_idx_and_id_form($row->id, $this->id);
             }
         }
-
     }
 
     public static function search_forms_by_title_as_json(string $query) : String {

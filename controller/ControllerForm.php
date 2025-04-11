@@ -214,15 +214,17 @@ class ControllerForm extends Controller {
 
     //gestion de l'affichage de la fenête de confirmation de la suppression de la question
     public function delete_question() : void {
-        if (isset($_POST['idx'], $_POST['form'])) {
-            $idx = $_POST['idx'];
-            $form = $_POST['form'];
+        $idx = $_POST['idx'] ?? null;
+        $form = $_POST['form'] ?? null;
 
+        if ($idx && $form) {
             $question_trash = Question::get_question_by_idx_and_form($idx, $form);
-
-            header('Content-Type: application/json');
-            $json = json_encode($question_trash);
-            echo $json;
+            if ($question_trash) {
+                $question_trash->delete();
+                echo json_encode(['success' => true]);
+            } else {
+                echo json_encode(['success' => false, 'error' => 'Question introuvable']);
+            }
             return;
         }
 
@@ -336,8 +338,7 @@ class ControllerForm extends Controller {
             }
     
         }   
-        
-        
+
         (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
         
     

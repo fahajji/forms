@@ -91,7 +91,7 @@ class ControllerQuestion extends Controller {
             $id_question = $_POST['question_trash'];
                 $id_form = $_POST['form'];
             if ($_POST['confirm'] === 'delete') {
-                Question::delete_question($id_question, $id_form);
+                Question::delete_question_by_idx_and_id_form($id_question, $id_form);
                 $this->redirect("form", "form", $id_form);  
             } 
             
