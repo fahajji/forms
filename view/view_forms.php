@@ -13,10 +13,9 @@
 
         <script>
             $(document).ready(function() {
-                $('#searchBar').attr('placeholder', 'Search forms...');
                 $('#searchBar').on('keyup', function() {
                     var query = $(this).val();
-                    var searchUrl = query === ''
+                    var searchUrl = query == ''
                         ? 'http://localhost/prwb_2425_g03/form/forms'
                         : 'http://localhost/prwb_2425_g03/form/forms/' + query;
                     $.ajax({

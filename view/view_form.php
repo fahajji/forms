@@ -9,7 +9,45 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
-    </head> 
+        <script src="lib/jquery-3.7.1.min.js" type="text/javascript"></script>
+        <script>
+            $(document).ready(function () {
+                let idxToDelete = null;
+                let formIdToDelete = null;
+                let questionTitleToDelete = null;
+
+                $('.delete-question-btn').on('click', function () {
+                    questionTitleToDelete = $(this).data('question-title');
+                    idxToDelete = $(this).data('question-idx');
+                    formIdToDelete = $(this).data('form-id');
+
+                    $('#question-title').text(questionTitleToDelete);
+
+                    const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
+                    modal.show();
+                });
+
+                $('#confirmDeleteBtn').on('click', function () {
+                    if (!idxToDelete || !formIdToDelete) return;
+
+                    $.ajax({
+                        url: '/form/delete_question',
+                        type: 'POST',
+                        data: {
+                            idx: idxToDelete,
+                            form: formIdToDelete
+                        },
+                        success: function (response) {
+                            location.reload();
+                        },
+                        error: function () {
+                            alert("Erreur lors de la suppression");
+                        }
+                    });
+                });
+            });
+        </script>
+    </head>
     <header>
         <div class="py-1 position-relative" style="border-bottom: 1px solid grey;">
             <a href="form/forms">
@@ -31,7 +69,7 @@
                     <form action="form/confirm_delete_form" method="post">
                         <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
-                            <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
                                 <span class="text-primary material-symbols-outlined">delete</span>
                             </button>
                         </div>
@@ -132,9 +170,19 @@
                                         <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
                                         <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                                         
-                                        <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
+                                        <!--<button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
+                                            <span class="text-primary material-symbols-outlined">delete</span>
+                                        </button>-->
+
+                                        <button type="button"
+                                                class="delete-question-btn"
+                                                data-question-title="<?= htmlspecialchars($question->title, ENT_QUOTES) ?>"
+                                                data-question-idx="<?= $question->idx ?>"
+                                                data-form-id="<?= $form->id ?>"
+                                                style="background: transparent; border: none; font-size: 1.5rem;">
                                             <span class="text-primary material-symbols-outlined">delete</span>
                                         </button>
+
                                     </form>
                                 </div>
                             </div>
@@ -143,5 +191,25 @@
                 <?php endif; ?>
                 <br />    
         </div>
+
+        <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-dark text-white border border-secondary">
+                    <div class="modal-header border-bottom border-secondary">
+                        <h5 class="modal-title" id="deleteModalLabel">Confirm deletion</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="delete-question-text">Are you sure you want to delete the question "<span id="question-title"></span>"?</p>
+
+                    </div>
+                    <div class="modal-footer border-top border-secondary">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </body>
 </html>

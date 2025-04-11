@@ -193,12 +193,12 @@ class ControllerForm extends Controller {
         if(isset($_POST['down'])) {
             $idx = $_POST['idx'];
             $id_form = $_POST['form'];
-            
+
             Question::inversion_question($idx, $idx + 1, $id_form);
             $questions = Question::get_questions_by_id_form($id_form);
-            
+
             $this->redirect("form", "form", $id_form);
-            
+
         }
 
         if(isset($_POST['up'])) {
@@ -206,20 +206,34 @@ class ControllerForm extends Controller {
             $id_form = $_POST['form'];
             Question::inversion_question($idx, $idx - 1, $id_form);
             $questions = Question::get_questions_by_id_form($id_form);
-            
+
             $this->redirect("form", "form", $id_form);
-            
+
         }
-        //gestion de l'affichage de la fenête de confirmation de la suppression de la question
+    }
+
+    //gestion de l'affichage de la fenête de confirmation de la suppression de la question
+    public function delete_question() : void {
+        if (isset($_POST['idx'], $_POST['form'])) {
+            $idx = $_POST['idx'];
+            $form = $_POST['form'];
+
+            $question_trash = Question::get_question_by_idx_and_form($idx, $form);
+
+            header('Content-Type: application/json');
+            $json = json_encode($question_trash);
+            echo $json;
+            return;
+        }
+
         if (isset($_POST['trash'])) {
             $idx = $_POST['idx'];
             $form = $_POST['form'];
             $question_trash = Question::get_question_by_idx_and_form($idx, $form);
             (new View("confirm_delete_question"))->show(["question_trash" => $question_trash]);
-            return;
         }
+    }
 
-    } 
 
     //gestion de la suppresion des instances d'un formulaire 
     public function confirm_delete_instances() : void {
