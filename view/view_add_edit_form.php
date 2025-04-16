@@ -57,7 +57,7 @@
             
                 <div class="mb-3">
                     <label for="description" class="form-label">Description</label>  
-                    <textarea id="description" name="description" class="bg-dark form-control text-white <?= !empty($error_description) ? 'is-invalid' : 'is-valid' ?>" rows="7"><?= htmlspecialchars($description) ?></textarea>
+                    <textarea id="description" name="description" class="bg-dark form-control text-white <?= !empty($error_description) ? 'is-invalid' : 'is-valid' ?>" rows="7"><?= $description != null ? htmlspecialchars($description) : ''  ?></textarea>
                     
                     <?php if(!empty($error_description)): ?>
                         <div class="error_description">

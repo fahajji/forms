@@ -89,6 +89,7 @@ class ControllerForm extends Controller {
             $form = Form::get_form_by_id($id_form);
             $title = $form->title;
             $description = $form->description;
+            $is_public = $form->is_public;
             $errors_title = [];
             $error_description = '';
             $action_form = 'edit_form';
@@ -108,7 +109,6 @@ class ControllerForm extends Controller {
                 if($is_public == 1 && User_form_accesses::get_user_access_by_form($form->id)) {
                     (new View("confirm_public_form"))->show(["form" => $form]);
                     return;
-                    
                 }
             
                 $form->is_public = $is_public;
@@ -120,8 +120,9 @@ class ControllerForm extends Controller {
                 }
             }
 
-            (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "description" => $description, "errors" => $errors,  "errors_title" => $errors_title, 
-                "error_description" =>  $error_description, "action_form" => $action_form]);
+            (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "description" => $description,
+                "errors" => $errors, "errors_title" => $errors_title,
+                "is_public" => $is_public, "error_description" => $is_public, $error_description, "action_form" => $action_form]);
          
         }
     }

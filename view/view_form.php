@@ -10,6 +10,9 @@
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
         <script src="lib/jquery-3.7.1.min.js" type="text/javascript"></script>
+        <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui-touch-punch/0.2.3/jquery.ui.touch-punch.min.js"></script>
+
         <script>
             $(document).ready(function () {
                 let idxToDelete = null;
@@ -47,6 +50,83 @@
                     });
                 });
             });
+
+            $(function () {
+                $("#sortable-questions").sortable({
+                    items: ".form-container",
+                    update: function (event, ui) {
+                        const order = $("#sortable-questions .form-container").map(function () {
+                            return $(this).data("question-id");
+                        }).get();
+
+                        // Envoie la nouvelle position au serveur
+                        $.ajax({
+                            url: "form/form",
+                            type: "POST",
+                            data: { order: order },
+                            success: function () {
+                                console.log("Ordre mis à jour !");
+                            },
+                            error: function () {
+                                alert("Erreur lors du tri.");
+                            }
+                        });
+                    }
+                });
+
+                $("#sortable-questions").disableSelection();
+            });
+
+            let selectedContainer = null;
+
+            $(function () {
+                // Clique pour sélectionner un bloc
+                $(".form-container").on("click", function () {
+                    $(".form-container").removeClass("selected");
+                    $(this).addClass("selected");
+                    selectedContainer = this;
+                });
+
+                // Flèches haut/bas
+                $(document).on("keydown", function (e) {
+                    if (!selectedContainer) return;
+
+                    const $selected = $(selectedContainer);
+                    if (e.key === "ArrowUp") {
+                        const $prev = $selected.prev(".form-container");
+                        if ($prev.length) {
+                            $selected.insertBefore($prev);
+                            triggerUpdate();
+                        }
+                    } else if (e.key === "ArrowDown") {
+                        const $next = $selected.next(".form-container");
+                        if ($next.length) {
+                            $selected.insertAfter($next);
+                            triggerUpdate();
+                        }
+                    }
+                });
+
+                // Fonction qui envoie l'ordre au serveur (comme sortable)
+                function triggerUpdate() {
+                    const order = $("#sortable-questions .form-container").map(function () {
+                        return $(this).data("question-id");
+                    }).get();
+
+                    $.ajax({
+                        url: "form/reorder_questions",
+                        type: "POST",
+                        data: { order: order },
+                        success: function () {
+                            console.log("Ordre mis à jour !");
+                        },
+                        error: function () {
+                            alert("Erreur lors du tri.");
+                        }
+                    });
+                }
+            });
+
         </script>
     </head>
     <header>
@@ -120,77 +200,78 @@
                 <h3>Questions</h3>
 
                 <?php if (count($questions) != 0): ?>
-                    
-                    <?php foreach ($questions as $question): ?>
-                        
-                        <div class="form-container p-4 text-white rounded mt-3" id="question-<?= $question->idx ?>" style="background-color:#292126; border: 1px solid grey;">
-                            
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h3 class="mb-0">
-                                    <div class="title"><?= $question->title ?></div>
-                                </h3>
-                                
-                                <div class="d-flex" style="font-size: 2.5rem;">
-                                    <form action="form/form#anchor" method="post">
-                                        <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
-                                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                                        <?php if($question->idx != 1) { ?>
-                                            <button type="submit" name="up" style="background: transparent; border: none; font-size: 2.5rem;">
-                                                <span class="text-primary material-symbols-outlined">arrow_upward</span>
+                    <div id="sortable-questions">
+
+                        <?php foreach ($questions as $question): ?>
+
+                            <div class="form-container p-4 text-white rounded mt-3" id="question <?= $question->idx ?> data-question-id="<?= $question->id ?>" style="background-color:#292126; border: 1px solid grey;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h3 class="mb-0">
+                                        <div class="title"><?= $question->title ?></div>
+                                    </h3>
+
+                                    <div class="d-flex" style="font-size: 2.5rem;">
+                                        <form action="form/form#anchor" method="post">
+                                            <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                            <?php if($question->idx != 1) { ?>
+                                                <button type="submit" name="up" style="background: transparent; border: none; font-size: 2.5rem;">
+                                                    <span class="text-primary material-symbols-outlined">arrow_upward</span>
+                                                </button>
+                                            <?php } ?>
+                                            <?php if($question->idx != count($questions)) { ?>
+                                                <button type="submit" name="down" style="background: transparent; border: none; font-size: 2.5rem;">
+                                                <span class="text-primary material-symbols-outlined">arrow_downward</span>
+                                                </button>
+                                            <?php } ?>
+                                        </form>
+                                    </div>
+                                </div>
+
+
+                                <div class="my-2"><i><?= $question->description ?></i></div>
+
+
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+
+                                    <div class="d-flex flex-column">
+                                        <div class="type">Type : <?= $question->type ?></div>
+                                        <div class="required">Required : <?= $question->required ? 'true' : 'false' ?></div>
+                                    </div>
+
+                                    <div class="d-flex">
+                                        <form action="question/edit_question" method="post">
+                                            <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;">
+                                                <span class="text-primary material-symbols-outlined">edit</span>
                                             </button>
-                                        <?php } ?>
-                                        <?php if($question->idx != count($questions)) { ?>
-                                            <button type="submit" name="down" style="background: transparent; border: none; font-size: 2.5rem;">
-                                            <span class="text-primary material-symbols-outlined">arrow_downward</span>
+                                        </form>
+                                        <form action="form/form" method="post">
+                                            <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+
+                                            <!--<button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
+                                                <span class="text-primary material-symbols-outlined">delete</span>
+                                            </button>-->
+
+                                            <button type="button"
+                                                    class="delete-question-btn"
+                                                    data-question-title="<?= htmlspecialchars($question->title, ENT_QUOTES) ?>"
+                                                    data-question-idx="<?= $question->idx ?>"
+                                                    data-form-id="<?= $form->id ?>"
+                                                    style="background: transparent; border: none; font-size: 1.5rem;">
+                                                <span class="text-primary material-symbols-outlined">delete</span>
                                             </button>
-                                        <?php } ?>
-                                    </form>
+
+                                        </form>
+                                    </div>
                                 </div>
                             </div>
-
-
-                            <div class="my-2"><i><?= $question->description ?></i></div>
-                            
-
-                            <div class="d-flex justify-content-between align-items-center mt-3">
-        
-                                <div class="d-flex flex-column">
-                                    <div class="type">Type : <?= $question->type ?></div>
-                                    <div class="required">Required : <?= $question->required ? 'true' : 'false' ?></div>
-                                </div>
-
-                                <div class="d-flex">
-                                    <form action="question/edit_question" method="post">
-                                        <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
-                                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                            <span class="text-primary material-symbols-outlined">edit</span>
-                                        </button>
-                                    </form>
-                                    <form action="form/form" method="post">
-                                        <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
-                                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                                        
-                                        <!--<button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
-                                            <span class="text-primary material-symbols-outlined">delete</span>
-                                        </button>-->
-
-                                        <button type="button"
-                                                class="delete-question-btn"
-                                                data-question-title="<?= htmlspecialchars($question->title, ENT_QUOTES) ?>"
-                                                data-question-idx="<?= $question->idx ?>"
-                                                data-form-id="<?= $form->id ?>"
-                                                style="background: transparent; border: none; font-size: 1.5rem;">
-                                            <span class="text-primary material-symbols-outlined">delete</span>
-                                        </button>
-
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-                <br />    
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                    <br />
+                    </div>
         </div>
 
         <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">

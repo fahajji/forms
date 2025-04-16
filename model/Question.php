@@ -109,12 +109,12 @@ class Question extends Model {
         if(self::get_question_by_id($this->id)) {
             self::execute("UPDATE questions SET title=:title, description=:description, type=:type, required=:required WHERE id=:id",
             ["id" => $this->id, "title" => $this->title, "description" => $this->description, "type" => $this->type, "required" => $this->required]);
-        
+
         } else {
-                self::execute("INSERT INTO questions(form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)", 
-                ["form" => $this->form, "idx" => $this->idx, "title" => $this->title, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
-                $question = self::get_question_by_id(self::lastInsertId());
-                $this->id = $question->id;
+            self::execute("INSERT INTO questions(form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)",
+            ["form" => $this->form, "idx" => $this->idx, "title" => $this->title, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
+            $question = self::get_question_by_id(self::lastInsertId());
+            $this->id = $question->id;
         }
         return $this;
      }
