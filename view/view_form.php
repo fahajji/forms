@@ -137,18 +137,16 @@
                 </div>
             </a>
                 <div class="d-flex flex-row-reverse bd-highlight">
-                    <a href = "share/share/<?=$form->id?>">    
-                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                            <div class="p-2 bd-highlight">
-                                <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                    <span class="text-primary material-symbols-outlined">share</span>
-                                </button>
-                            </div>
-                    </a>
+                    <form action = "share/share/<?=$form->id?>" method="get">
+                        <div class="p-2 bd-highlight">
+                            <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;">
+                                <span class="text-primary material-symbols-outlined">share</span>
+                            </button>
+                        </div>
+                    </form>
                     
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion du formulaire  -->
-                    <form action="form/confirm_delete_form" method="post">
-                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action = "form/confirm_delete_form/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
                                 <span class="text-primary material-symbols-outlined">delete</span>
@@ -156,8 +154,7 @@
                         </div>
                     </form>
                     
-                    <form action="form/edit_form" method="post">
-                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action="form/edit_form/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">edit</span>
@@ -165,8 +162,7 @@
                         </div>
                     </form>
                 
-                    <form action="question/add_question" method="post">
-                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action="question/add_question/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">splitscreen_add</span>

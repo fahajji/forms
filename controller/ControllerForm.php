@@ -54,6 +54,7 @@ class ControllerForm extends Controller {
         $description = '';
         $owner = $user->id;
         $is_public = '';
+        $form = new Form($title, $owner, $is_public, $description);
         $errors_title = [];
         $error_description = '';
         $action_form = 'add_form';
@@ -62,7 +63,6 @@ class ControllerForm extends Controller {
             $title = $_POST['title'];
             $description = $_POST['description'];
             $is_public = isset($_POST['is_public']) ? TRUE : FALSE;
-
             $form = new Form($title, $owner, $is_public, $description);
             $errors_title = $form->validate_title();
             $error_description = $form->validate_description();
@@ -73,7 +73,7 @@ class ControllerForm extends Controller {
             }
         }
 
-        (new View("add_edit_form"))->show(["title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public, 
+        (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public,
             "errors_title" => $errors_title, "error_description" =>  $error_description, "action_form" => $action_form]);
 
     }
@@ -82,7 +82,6 @@ class ControllerForm extends Controller {
     //gestion de l'edit du formulaire
     public function edit_form() : void {
         $user = $this->get_user_or_redirect();
-        $errors = [];
         //Récupère les données du formulaire à éditer
         if(isset($_POST['id_form'])) {
             $id_form = $_POST['id_form'];
@@ -121,8 +120,8 @@ class ControllerForm extends Controller {
             }
 
             (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "description" => $description,
-                "errors" => $errors, "errors_title" => $errors_title,
-                "is_public" => $is_public, "error_description" => $is_public, $error_description, "action_form" => $action_form]);
+                "errors_title" => $errors_title, "is_public" => $is_public, "error_description" => $error_description,
+                $error_description, "action_form" => $action_form]);
          
         }
     }
@@ -165,7 +164,7 @@ class ControllerForm extends Controller {
         }
     }
 
-    public function search_forms() {
+    public function search_forms() : void {
         header("Content-Type: application/json");
 
         if(isset($_GET['search'])) {
@@ -175,8 +174,15 @@ class ControllerForm extends Controller {
         }
     }
 
-    public function form() {
+    public function drag_drop() : void {
+        header("Content-Type: application/json");
+        if(isset($_GET['search'])) {
+            $query = $_POST['search'];
+        }
+    }
 
+    public function form() {
+        $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
             $form = Form::get_form_by_id($id_form);
@@ -215,6 +221,7 @@ class ControllerForm extends Controller {
 
     //gestion de l'affichage de la fenête de confirmation de la suppression de la question
     public function delete_question() : void {
+        $user = $this->get_user_or_redirect();
         $idx = $_POST['idx'] ?? null;
         $form = $_POST['form'] ?? null;
 
@@ -240,6 +247,7 @@ class ControllerForm extends Controller {
 
     //gestion de la suppresion des instances d'un formulaire 
     public function confirm_delete_instances() : void {
+        $user = $this->get_user_or_redirect();
         if (isset($_POST['delete_instances'])) {
             $id_form = $_POST['form'];
             (new view("confirm_delete_instances"))->show(["id_form" => $id_form]);
@@ -261,8 +269,9 @@ class ControllerForm extends Controller {
 
     //gestion de la suppresion d'un formulaire et des dépendances 
     public function confirm_delete_form() : void {
-        if (isset($_POST['trash'])) {
-            $id_form = $_POST['form'];
+        $user = $this->get_user_or_redirect();
+        if (isset($_GET["param1"])) {
+            $id_form = $_GET["param1"];
             $form_trash = Form::get_form_by_id($id_form);
             (new View("confirm_delete_form"))->show(["id_form" => $id_form, "form_trash" => $form_trash]);
             return;
@@ -282,7 +291,8 @@ class ControllerForm extends Controller {
         }
     }
 
-    public function instances() : void {  
+    public function instances() : void {
+        $user = $this->get_user_or_redirect();
         $error = '';
         if (isset($_GET["param1"])) {
             $id_form = ($_GET['param1']);
@@ -580,9 +590,9 @@ class ControllerForm extends Controller {
     }
     
     public function analyze() : void {
-        if(isset($_POST['question_stat'])) {
-            $id_question = $_POST['question_stat'];
-            $id_form = $_POST['id_form'];
+        if(isset($_GET["param1"]) && isset($_GET["param2"])) {
+            $id_form = $_GET["param1"];
+            $id_question = $_GET["param2"];
             $question_stat = Question::get_question_by_id($id_question);
             $form = Form::get_form_by_id($id_form);
             $questions = Question::get_questions_by_id_form($id_form);

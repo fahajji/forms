@@ -40,7 +40,7 @@ class Form extends Model {
         }
     }
 
-    public static function get_form_by_title_and_owner(string $title, int $id_user) : Form|false {
+    private static function get_form_by_title_and_owner(string $title, int $id_user) : Form|false {
         $query = self::execute("SELECT * FROM forms WHERE title=:title AND owner=:owner", ["title" => $title, "owner" => $id_user]);
         if ($query->rowCount() == 0) {
             return false;

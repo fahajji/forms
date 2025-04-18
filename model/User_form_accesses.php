@@ -41,7 +41,7 @@ class User_form_accesses extends Model {
         return $all_accesses;
     }
 
-    public static function get_user_access_by_form_and_user(int $id_form, int $id_user) : User_form_accesses|false {
+    private static function get_user_access_by_form_and_user(int $id_form, int $id_user) : User_form_accesses|false {
         $query = self::execute("SELECT * FROM user_form_accesses WHERE form = :form AND user = :user", ["form" => $id_form, "user" => $id_user]);
         if ($query->rowCount() == 0) {
             return false;

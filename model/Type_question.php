@@ -7,4 +7,3 @@ enum Type_question : string {
     case SHORT = 'Short text';
 }
 
-?>

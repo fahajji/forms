@@ -15,7 +15,6 @@
        
         <div class="position-relative" style="border-bottom: 1px solid grey;">
             <a href='form/<?=$previous_page?>/<?=$form->id?>'>
-            <?=var_dump($previous_page)?>
 
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -3px;">
                     <button name="back" type="submit" style="background: transparent; border: none;">
