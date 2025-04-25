@@ -52,6 +52,8 @@
             });
 
             $(function () {
+                const form_id = document.querySelector('input[name="id_form"]').value;
+
                 $("#sortable-questions").sortable({
                     items: ".form-container",
                     update: async function (event, ui) {
@@ -59,13 +61,11 @@
                             return $(this).data("question-id");
                         }).get();
 
-                        const formId = $("#sortable-questions").data("form-id"); // Assure-toi que ton HTML a bien data-form-id
-
                         const params = new URLSearchParams();
                         order.forEach((id, index) => {
                             params.append(`order[${index}]`, id);
                         });
-                        params.append("form_id", formId);
+                        params.append("form_id", form_id);
 
                         try {
                             const response = await fetch("form/drag_drop", {
@@ -91,57 +91,6 @@
                 $("#sortable-questions").disableSelection();
             });
 
-
-
-            let selectedContainer = null;
-
-            $(function () {
-                // Clique pour sélectionner un bloc
-                $(".form-container").on("click", function () {
-                    $(".form-container").removeClass("selected");
-                    $(this).addClass("selected");
-                    selectedContainer = this;
-                });
-
-                // Flèches haut/bas
-                $(document).on("keydown", function (e) {
-                    if (!selectedContainer) return;
-
-                    const $selected = $(selectedContainer);
-                    if (e.key === "ArrowUp") {
-                        const $prev = $selected.prev(".form-container");
-                        if ($prev.length) {
-                            $selected.insertBefore($prev);
-                            triggerUpdate();
-                        }
-                    } else if (e.key === "ArrowDown") {
-                        const $next = $selected.next(".form-container");
-                        if ($next.length) {
-                            $selected.insertAfter($next);
-                            triggerUpdate();
-                        }
-                    }
-                });
-
-                // Fonction qui envoie l'ordre au serveur (comme sortable)
-                function triggerUpdate() {
-                    const order = $("#sortable-questions .form-container").map(function () {
-                        return $(this).data("question-id");
-                    }).get();
-
-                    $.ajax({
-                        url: "form/reorder_questions",
-                        type: "POST",
-                        data: { order: order },
-                        success: function () {
-                            console.log("Ordre mis à jour !");
-                        },
-                        error: function () {
-                            alert("Erreur lors du tri.");
-                        }
-                    });
-                }
-            });
 
         </script>
     </head>
@@ -216,7 +165,7 @@
 
                         <?php foreach ($questions as $question): ?>
 
-                            <div class="form-container p-4 text-white rounded mt-3" id="question <?= $question->idx ?> data-question-id="<?= $question->id ?>" style="background-color:#292126; border: 1px solid grey;">
+                            <div class="form-container p-4 text-white rounded mt-3" id="question <?= $question->idx ?>" data-question-id="<?= $question->id ?>" style="background-color:#292126; border: 1px solid grey;">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <h3 class="mb-0">
                                         <div class="title"><?= $question->title ?></div>

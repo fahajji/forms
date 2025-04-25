@@ -175,11 +175,6 @@ class ControllerForm extends Controller {
             $question_ids = $_POST['order'];
             $form_id = intval($_POST['form_id']);
 
-            $response = [
-                'question_ids' => $question_ids,
-                'form_id' => $form_id,
-            ];
-
             if (!is_array($question_ids)) {
                 $question_ids = [$question_ids];
             }
