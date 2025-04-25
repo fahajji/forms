@@ -11,15 +11,15 @@ class ControllerShare extends Controller {
     }
 
     public function share() : void {
-            if(isset($_GET['param1'])) {
-                $id_form = $_GET['param1'];
-                $form = Form::get_form_by_id($id_form);
-                $users = User::get_all_users();
-                $all_accesses = User_form_accesses::get_all_shared_by_form($id_form);     
-                (new View("manage_shares"))->show(["form" => $form, "users" => $users, "all_accesses" => $all_accesses]);
-            }
-            
+        if(isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
+            $form = Form::get_form_by_id($id_form);
+            $users = User::get_all_users();
+            $all_accesses = User_form_accesses::get_all_shared_by_form($id_form);
+            (new View("manage_shares"))->show(["form" => $form, "users" => $users, "all_accesses" => $all_accesses]);
         }
+
+    }
 
         public function manage_shares() : void {
             if(isset($_POST['switch'])) {

@@ -21,8 +21,7 @@
             </a>
                 <div class="d-flex flex-row-reverse bd-highlight">
 
-                    <form action="form/analyze" method="post">
-                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action="form/analyze/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined"> query_stats</span>
@@ -40,8 +39,7 @@
                     </a> 
                     
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion du formulaire  -->
-                    <form action="form/confirm_delete_form" method="post">
-                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action="form/confirm_delete_form/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">delete</span>
@@ -49,8 +47,7 @@
                         </div>
                     </form>
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion des instances du formulaire  -->
-                    <form action="form/confirm_delete_instances" method="post">
-                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action="form/confirm_delete_instances/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="delete_instances" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">delete_history</span>

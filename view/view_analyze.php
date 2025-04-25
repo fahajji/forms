@@ -26,7 +26,7 @@
         <div class="container-form bg-dark text-white">
             <h3 class="text-white p-3">Statistics of form "<?= $form->title ?>":</h3>
 
-            <form action="form/analyze" method="post">
+            <form action="form/analyze_question" method="post">
             <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                 <div class="input-group mb-3 p-3">
                     <select name="question_stat" class="bg-dark text-white form-control" style="border: 1px solid grey;" required>

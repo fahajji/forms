@@ -69,6 +69,8 @@ class Form extends Model {
         foreach($data as $row) {
             $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
+
+        usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
         return $forms;
     }
 
@@ -79,6 +81,8 @@ class Form extends Model {
         foreach($data as $row) {
             $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
+
+        usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
         return $forms;
     }
 
@@ -146,7 +150,8 @@ class Form extends Model {
                 'completed' => $row['instance_completed'] ?? null,
             ];
         }
-    
+
+        usort($forms, fn($a, $b) => strcmp(strtolower($a['title']), strtolower($b['title'])));
         return json_encode($forms);
     }
 

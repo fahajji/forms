@@ -15,11 +15,14 @@
             $(document).ready(function() {
                 $('#searchBar').on('keyup', function() {
                     var query = $(this).val();
-                    var searchUrl = query == ''
-                        ? 'http://localhost/prwb_2425_g03/form/forms'
-                        : 'http://localhost/prwb_2425_g03/form/forms/' + query;
+
+                    if (query.trim() === '') {
+                        location.reload();
+                        return;
+                    }
+
                     $.ajax({
-                        url: searchUrl,
+                        url: 'http://localhost/prwb_2425_g03/form/forms',
                         data: { search: query },
                         method: 'POST',
                         dataType: 'json',

@@ -119,6 +119,15 @@ class Question extends Model {
         return $this;
      }
 
+    public static function update_question_order(array $question_ids, int $form_id): void {
+        foreach ($question_ids as $idx => $question_id) {
+            self::execute("UPDATE questions SET idx = :idx WHERE id = :id AND form = :form",
+                ["idx" => $idx + 1, "id" => $question_id, "form" => $form_id]
+            );
+        }
+    }
+
+
 
     //gestion de la montée ou la déscente d'une question dans l'ordre d'affichage des questions
     public static function inversion_question(int $old_idx, int $new_idx, int $form): void {

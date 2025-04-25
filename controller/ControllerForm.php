@@ -14,14 +14,19 @@ require_once 'model/Type_question.php';
 class ControllerForm extends Controller {
 
     public function index() : void {
+        $user = $this->get_user_or_redirect();
         $this->forms();
     }
 
-    public function forms() : void {
+    public function forms(): void {
         $user = $this->get_user_or_redirect();
         $query = $_POST['search'] ?? '';
 
-        $is_ajax = isset($_SERVER['HTTP_X_REQUESTED_WITH']) && $_SERVER['HTTP_X_REQUESTED_WITH'] === 'XMLHttpRequest';
+        if (!empty($query)) {
+            header('Content-Type: application/json');
+            echo Form::search_forms_by_title_as_json($query);
+            return;
+        }
 
         if ($user->role == "guest") {
             $forms = Form::get_public_forms();
@@ -29,22 +34,13 @@ class ControllerForm extends Controller {
             $forms = Form::get_forms($user->id);
         }
 
-        if (!empty($query)) {
-            header('Content-Type: application/json');
-            $json = Form::search_forms_by_title_as_json($query);
-            echo $json;
-            return;
-        }
-
-        if (!$is_ajax) {
-            usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
-            (new View("forms"))->show(["forms" => $forms, "user" => $user]);
-        } else {
-            header('Content-Type: application/json');
-            usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
-            echo json_encode($forms);
-        }
+        (new View("forms"))->show([
+            "forms" => $forms,
+            "forms_json" => json_encode($forms),
+            "user" => $user
+        ]);
     }
+
 
 
     //gestion de l'ajout d'un formulaire 
@@ -175,13 +171,29 @@ class ControllerForm extends Controller {
     }
 
     public function drag_drop() : void {
-        header("Content-Type: application/json");
-        if(isset($_GET['search'])) {
-            $query = $_POST['search'];
+        if (isset($_POST['order']) && isset($_POST['form_id'])) {
+            $question_ids = $_POST['order'];
+            $form_id = intval($_POST['form_id']);
+
+            $response = [
+                'question_ids' => $question_ids,
+                'form_id' => $form_id,
+            ];
+
+            if (!is_array($question_ids)) {
+                $question_ids = [$question_ids];
+            }
+
+            Question::update_question_order($question_ids, $form_id);
+
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true]);
+            return;
         }
+        $this->redirect("form", "forms");
     }
 
-    public function form() {
+    public function form() : void {
         $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
@@ -248,8 +260,8 @@ class ControllerForm extends Controller {
     //gestion de la suppresion des instances d'un formulaire 
     public function confirm_delete_instances() : void {
         $user = $this->get_user_or_redirect();
-        if (isset($_POST['delete_instances'])) {
-            $id_form = $_POST['form'];
+        if (isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
             (new view("confirm_delete_instances"))->show(["id_form" => $id_form]);
             return;
         }
@@ -590,26 +602,27 @@ class ControllerForm extends Controller {
     }
     
     public function analyze() : void {
-        if(isset($_GET["param1"]) && isset($_GET["param2"])) {
-            $id_form = $_GET["param1"];
-            $id_question = $_GET["param2"];
-            $question_stat = Question::get_question_by_id($id_question);
-            $form = Form::get_form_by_id($id_form);
-            $questions = Question::get_questions_by_id_form($id_form);
-            $answers = Answer::get_answers_by_question($question_stat->id); 
-            
-            (new View("analyze"))->show(["question_stat" => $question_stat, "form" => $form, "answers" => $answers, "questions" => $questions]);
-            return;
-        }
-        
-        if(isset($_POST['form'])) {
-            $id_form = $_POST['form'];
+        if(isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
             $form = Form::get_form_by_id($id_form);
             $questions = Question::get_questions_by_id_form($id_form);
 
             (new View("analyze"))->show(["form" => $form, "questions" => $questions]);
-        }  
-        
+        }
+    }
+
+    public function analyze_question() {
+        if(isset($_POST["id_form"]) && isset($_POST["question_stat"])) {
+            $id_form = $_POST["id_form"];
+            $id_question = $_POST["question_stat"];
+            $question_stat = Question::get_question_by_id($id_question);
+            $form = Form::get_form_by_id($id_form);
+            $questions = Question::get_questions_by_id_form($id_form);
+            $answers = Answer::get_answers_by_question($question_stat->id);
+
+            (new View("analyze"))->show(["question_stat" => $question_stat, "form" => $form, "answers" => $answers, "questions" => $questions]);
+            return;
+        }
     }
 
    
