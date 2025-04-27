@@ -12,87 +12,10 @@
         <script src="lib/jquery-3.7.1.min.js" type="text/javascript"></script>
         <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui-touch-punch/0.2.3/jquery.ui.touch-punch.min.js"></script>
+        <script src="scripts/delete_question.js" type="text/javascript"></script>
+        <script src="scripts/drag_drop_questions.js" type="text/javascript"></script>
+        <script src="scripts/up_down_question.js" type="text/javascript"></script>
 
-        <script>
-            $(document).ready(function () {
-                let idxToDelete = null;
-                let formIdToDelete = null;
-                let questionTitleToDelete = null;
-
-                $('.delete-question-btn').on('click', function () {
-                    questionTitleToDelete = $(this).data('question-title');
-                    idxToDelete = $(this).data('question-idx');
-                    formIdToDelete = $(this).data('form-id');
-
-                    $('#question-title').text(questionTitleToDelete);
-
-                    const modal = new bootstrap.Modal(document.getElementById('confirmDeleteModal'));
-                    modal.show();
-                });
-
-                $('#confirmDeleteBtn').on('click', function () {
-                    if (!idxToDelete || !formIdToDelete) return;
-
-                    $.ajax({
-                        url: 'http://localhost/prwb_2425_g03/form/delete_question',
-                        method: 'POST',
-                        dataType: 'json',
-                        data: {
-                            idx: idxToDelete,
-                            form: formIdToDelete
-                        },
-                        success: function (response) {
-                            location.reload();
-                        },
-                        error: function () {
-                            alert("Erreur lors de la suppression");
-                        }
-                    });
-                });
-            });
-
-            $(function () {
-                const form_id = document.querySelector('input[name="id_form"]').value;
-
-                $("#sortable-questions").sortable({
-                    items: ".form-container",
-                    update: async function (event, ui) {
-                        const order = $("#sortable-questions .form-container").map(function () {
-                            return $(this).data("question-id");
-                        }).get();
-
-                        const params = new URLSearchParams();
-                        order.forEach((id, index) => {
-                            params.append(`order[${index}]`, id);
-                        });
-                        params.append("form_id", form_id);
-
-                        try {
-                            const response = await fetch("form/drag_drop", {
-                                method: "POST",
-                                headers: {
-                                    "Content-Type": "application/x-www-form-urlencoded"
-                                },
-                                body: params
-                            });
-
-                            if (response.ok) {
-                                console.log("Ordre mis à jour !");
-                            } else {
-                                alert("Erreur lors du tri.");
-                            }
-                        } catch (error) {
-                            console.error("Erreur AJAX :", error);
-                            alert("Erreur réseau.");
-                        }
-                    }
-                });
-
-                $("#sortable-questions").disableSelection();
-            });
-
-
-        </script>
     </head>
     <header>
         <div class="py-1 position-relative" style="border-bottom: 1px solid grey;">
