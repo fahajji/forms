@@ -1,39 +1,47 @@
 $(function () {
-    const form_id = document.querySelector('input[name="id_form"]').value;
+    const questionContainer = document.getElementById("sortable-questions");
 
-    $("#sortable-questions").sortable({
-        items: ".form-container",
-        update: async function (event, ui) {
-            const order = $("#sortable-questions .form-container").map(function () {
-                return $(this).data("question-id");
-            }).get();
+    if (questionContainer) {
+        questionContainer.addEventListener('click', async (e) => {
+            const button = e.target.closest('button[name="up"], button[name="down"]');
+            if (button) {
+                e.preventDefault();
 
-            const params = new URLSearchParams();
-            order.forEach((id, index) => {
-                params.append(`order[${index}]`, id);
-            });
-            params.append("form_id", form_id);
+                const form = button.closest('form');
+                const idx = parseInt(form.querySelector('input[name="idx"]').value, 10);
+                const formId = form.querySelector('input[name="form"]').value;
+                const direction = button.name; // "up" ou "down"
 
-            try {
-                const response = await fetch("form/drag_drop", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded"
-                    },
-                    body: params
-                });
+                console.log("Direction:", direction);
+                console.log("Index:", idx);
+                console.log("Form ID:", formId);
 
-                if (response.ok) {
-                    console.log("Ordre mis à jour !");
-                } else {
-                    alert("Erreur lors du tri.");
+                const params = new URLSearchParams();
+                params.append("idx", idx);
+                params.append("form_id", formId);
+                params.append("direction", direction);
+
+                try {
+                    const response = await fetch("/prwb_2425_g03/form/up_down_question", {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/x-www-form-urlencoded",
+                            "X-Requested-With": "XMLHttpRequest"
+                        },
+                        body: params
+                    });
+
+                    if (response.ok) {
+                        console.log("Changement réussi, rechargement...");
+                        location.reload(); // recharge la page pour afficher le nouvel ordre
+                    } else {
+                        alert("Erreur serveur.");
+                    }
+                } catch (error) {
+                    console.error("Erreur réseau:", error);
+                    alert("Erreur réseau.");
                 }
-            } catch (error) {
-                console.error("Erreur AJAX :", error);
-                alert("Erreur réseau.");
             }
-        }
-    });
-
-    $("#sortable-questions").disableSelection();
+        });
+    }
 });

@@ -185,28 +185,29 @@ class ControllerForm extends Controller {
             echo json_encode(['success' => true]);
             return;
         }
-        $this->redirect("form", "forms");
+        $this->redirect("form", "form");
     }
 
-    public function up_down_question() : void
-    {
-        $id = $_GET['id'] ?? null;
-        $direction = $_GET['direction'] ?? null;
+    public function up_down_question(): void {
+        if (isset($_POST['idx']) && isset($_POST['form_id']) && isset($_POST['direction'])) {
+            $idx = intval($_POST['idx']);
+            $form_id = intval($_POST['form_id']);
+            $direction = $_POST['direction'];
 
-        if (!$id || !$direction) {
-            http_response_code(400);
-            echo json_encode(['success' => false, 'error' => 'Paramètres manquants']);
+            if ($direction === 'up') {
+                Question::inversion_question($idx, $idx + 1, $form_id);
+            } elseif ($direction === 'down') {
+                Question::inversion_question($idx, $idx - 1, $form_id);
+            }
+
+            header('Content-Type: application/json');
+            echo json_encode(['success' => true]);
             return;
         }
 
-        if ($direction === 'up') {
-
-        } elseif ($direction === 'down') {
-
-        }
-
-        echo json_encode(['success' => true]);
+        echo json_encode(['success' => false, 'error' => 'Paramètres manquants']);
     }
+
 
 
 

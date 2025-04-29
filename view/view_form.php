@@ -13,7 +13,7 @@
         <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
         <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui-touch-punch/0.2.3/jquery.ui.touch-punch.min.js"></script>
         <script src="scripts/delete_question.js" type="text/javascript"></script>
-        <script src="scripts/drag_drop_questions.js" type="text/javascript"></script>
+        <script src="scripts/drag_drop_question.js" type="text/javascript"></script>
         <script src="scripts/up_down_question.js" type="text/javascript"></script>
 
     </head>
@@ -88,7 +88,7 @@
 
                         <?php foreach ($questions as $question): ?>
 
-                            <div class="form-container p-4 text-white rounded mt-3" id="question <?= $question->idx ?>" data-question-id="<?= $question->id ?>" style="background-color:#292126; border: 1px solid grey;">
+                            <div class="form-container p-4 text-white rounded mt-3" id="question<?= $question->idx ?>" data-question-id="<?= $question->id ?>" style="background-color:#292126; border: 1px solid grey;">
                                 <div class="d-flex justify-content-between align-items-center">
                                     <h3 class="mb-0">
                                         <div class="title"><?= $question->title ?></div>
