@@ -195,9 +195,9 @@ class ControllerForm extends Controller {
             $direction = $_POST['direction'];
 
             if ($direction === 'up') {
-                Question::inversion_question($idx, $idx + 1, $form_id);
-            } elseif ($direction === 'down') {
                 Question::inversion_question($idx, $idx - 1, $form_id);
+            } elseif ($direction === 'down') {
+                Question::inversion_question($idx, $idx + 1, $form_id);
             }
 
             echo "ok";
@@ -206,10 +206,6 @@ class ControllerForm extends Controller {
 
         echo "erreur";
     }
-
-
-
-
 
     public function form() : void {
         $user = $this->get_user_or_redirect();

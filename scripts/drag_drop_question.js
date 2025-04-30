@@ -69,7 +69,7 @@ $(function () {
         items.forEach((item, index) => {
             const idxInput = item.querySelector('input[name="idx"]');
             if (idxInput) {
-                idxInput.value = index + 1; // Commence à 1 pour cohérence PHP
+                idxInput.value = index + 1;
             }
         });
     }

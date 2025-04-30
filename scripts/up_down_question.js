@@ -77,10 +77,11 @@ $(document).ready(function () {
     function moveDown(item) {
         const next = item.nextElementSibling;
         if (next) {
-            item.parentNode.insertBefore(next, item.nextSibling);
+            item.parentNode.insertBefore(item, next.nextSibling);
             updateButtonStates();
         }
     }
+
 
     function updateButtonStates() {
         const items = document.querySelectorAll("#sortable-questions .form-container");
@@ -90,10 +91,10 @@ $(document).ready(function () {
             const downButton = item.querySelector('button[name="down"]');
 
             if (upButton) {
-                upButton.disabled = index === 0;
+                upButton.style.display = (index === 0) ? 'none' : '';
             }
             if (downButton) {
-                downButton.disabled = index === items.length - 1;
+                downButton.style.display = (index === items.length - 1) ? 'none' : '';
             }
         });
     }
