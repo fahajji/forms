@@ -95,19 +95,23 @@
                                     </h3>
 
                                     <div class="d-flex" style="font-size: 2.5rem;">
+                                        <?php
+                                        $isFirst = $question->idx == 1;
+                                        $isLast = $question->idx == count($questions);
+                                        ?>
                                         <form action="form/form#anchor" method="post">
                                             <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
                                             <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                                            <?php if($question->idx != 1) { ?>
-                                                <button type="submit" name="up" style="background: transparent; border: none; font-size: 2.5rem;">
-                                                    <span class="text-primary material-symbols-outlined">arrow_upward</span>
-                                                </button>
-                                            <?php } ?>
-                                            <?php if($question->idx != count($questions)) { ?>
-                                                <button type="submit" name="down" style="background: transparent; border: none; font-size: 2.5rem;">
+
+                                            <button type="submit" name="up"
+                                                    style="background: transparent; border: none; font-size: 2.5rem; <?= $isFirst ? 'display:none;' : '' ?>">
+                                                <span class="text-primary material-symbols-outlined">arrow_upward</span>
+                                            </button>
+
+                                            <button type="submit" name="down"
+                                                    style="background: transparent; border: none; font-size: 2.5rem; <?= $isLast ? 'display:none;' : '' ?>">
                                                 <span class="text-primary material-symbols-outlined">arrow_downward</span>
-                                                </button>
-                                            <?php } ?>
+                                            </button>
                                         </form>
                                     </div>
                                 </div>

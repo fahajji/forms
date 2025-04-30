@@ -7,6 +7,7 @@ $(document).ready(function () {
             if (button) {
                 e.preventDefault();
 
+
                 const form = button.closest('form');
                 if (!form) {
                     console.error('Formulaire introuvable.');
@@ -25,52 +26,41 @@ $(document).ready(function () {
                 const formId = formIdInput.value;
                 const direction = button.name;
 
-                console.log("Direction:", direction);
-                console.log("Index:", idx);
-                console.log("Form ID:", formId);
-
-
                 const questionElement = document.getElementById("question" + idx);
                 if (!questionElement) {
                     console.error('L\'élément de la question est introuvable.');
                     return;
                 }
 
-
+                // Déplacement visuel
                 if (direction === 'up') {
                     moveUp(questionElement);
                 } else if (direction === 'down') {
                     moveDown(questionElement);
                 }
 
-
-                const params = new URLSearchParams();
-                params.append('idx', idx);
-                params.append('form_id', formId);
-                params.append('direction', direction);
-
+                const body = "idx=" + encodeURIComponent(idx) +
+                    "&form_id=" + encodeURIComponent(formId) +
+                    "&direction=" + encodeURIComponent(direction);
 
                 try {
-                    const response = await fetch('form/up_down_question', {
+                    const response = await fetch('/prwb_2425_g03/form/up_down_question', {
                         method: 'POST',
                         headers: {
-                            'Content-Type': 'application/x-www-form-urlencoded',
-                            'X-Requested-With': 'XMLHttpRequest'
+                            'Content-Type': 'application/x-www-form-urlencoded'
                         },
-                        body: params
+                        body: body
                     });
 
-                    if (!response.ok) {
-                        throw new Error('Erreur serveur');
+                    const text = await response.text();
+                    console.log('Réponse brute du serveur :', text);
+
+                    if (text.trim() !== 'ok') {
+                        console.error('Erreur serveur :', text);
                     }
 
-                    const data = await response.json();
-
-                    if (!data.success) {
-                        console.error('Erreur serveur:', data.error);
-                    }
                 } catch (error) {
-                    console.error('Erreur réseau ou réponse invalide:', error);
+                    console.error('Erreur réseau :', error);
                 }
             }
         });
@@ -80,8 +70,7 @@ $(document).ready(function () {
         const prev = item.previousElementSibling;
         if (prev) {
             item.parentNode.insertBefore(item, prev);
-        } else {
-            console.log("L'élément est déjà en haut.");
+            updateButtonStates();
         }
     }
 
@@ -89,8 +78,25 @@ $(document).ready(function () {
         const next = item.nextElementSibling;
         if (next) {
             item.parentNode.insertBefore(next, item.nextSibling);
-        } else {
-            console.log("L'élément est déjà en bas.");
+            updateButtonStates();
         }
     }
+
+    function updateButtonStates() {
+        const items = document.querySelectorAll("#sortable-questions .form-container");
+
+        items.forEach((item, index) => {
+            const upButton = item.querySelector('button[name="up"]');
+            const downButton = item.querySelector('button[name="down"]');
+
+            if (upButton) {
+                upButton.disabled = index === 0;
+            }
+            if (downButton) {
+                downButton.disabled = index === items.length - 1;
+            }
+        });
+    }
+
+    updateButtonStates();
 });

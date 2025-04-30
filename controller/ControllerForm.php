@@ -189,7 +189,7 @@ class ControllerForm extends Controller {
     }
 
     public function up_down_question(): void {
-        if (isset($_POST['idx']) && isset($_POST['form_id']) && isset($_POST['direction'])) {
+        if (isset($_POST['idx'], $_POST['form_id'], $_POST['direction'])) {
             $idx = intval($_POST['idx']);
             $form_id = intval($_POST['form_id']);
             $direction = $_POST['direction'];
@@ -200,13 +200,13 @@ class ControllerForm extends Controller {
                 Question::inversion_question($idx, $idx - 1, $form_id);
             }
 
-            header('Content-Type: application/json');
-            echo json_encode(['success' => true]);
+            echo "ok";
             return;
         }
 
-        echo json_encode(['success' => false, 'error' => 'Paramètres manquants']);
+        echo "erreur";
     }
+
 
 
 
