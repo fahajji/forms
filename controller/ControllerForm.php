@@ -245,32 +245,6 @@ class ControllerForm extends Controller {
         }
     }
 
-    //gestion de l'affichage de la fenête de confirmation de la suppression de la question
-    public function delete_question() : void {
-        $user = $this->get_user_or_redirect();
-        $idx = $_POST['idx'] ?? null;
-        $form = $_POST['form'] ?? null;
-
-        if ($idx && $form) {
-            $question_trash = Question::get_question_by_idx_and_form($idx, $form);
-            if ($question_trash) {
-                $question_trash->delete();
-                echo json_encode(['success' => true]);
-            } else {
-                echo json_encode(['success' => false, 'error' => 'Question introuvable']);
-            }
-            return;
-        }
-
-        if (isset($_POST['trash'])) {
-            $idx = $_POST['idx'];
-            $form = $_POST['form'];
-            $question_trash = Question::get_question_by_idx_and_form($idx, $form);
-            (new View("confirm_delete_question"))->show(["question_trash" => $question_trash]);
-        }
-    }
-
-
     //gestion de la suppresion des instances d'un formulaire
     public function confirm_delete_instances() : void {
         $user = $this->get_user_or_redirect();
@@ -638,8 +612,5 @@ class ControllerForm extends Controller {
             return;
         }
     }
-
-
-
 
 }

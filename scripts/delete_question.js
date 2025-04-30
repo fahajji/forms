@@ -3,6 +3,10 @@ $(document).ready(function () {
     let formIdToDelete = null;
     let questionTitleToDelete = null;
 
+    $('.delete-question-form').on('submit', function (e) {
+        e.preventDefault();
+    });
+
     $('.delete-question-btn').on('click', function () {
         questionTitleToDelete = $(this).data('question-title');
         idxToDelete = $(this).data('question-idx');
@@ -18,7 +22,7 @@ $(document).ready(function () {
         if (!idxToDelete || !formIdToDelete) return;
 
         $.ajax({
-            url: 'http://localhost/prwb_2425_g03/form/delete_question',
+            url: 'http://localhost/prwb_2425_g03/question/delete_question',
             method: 'POST',
             dataType: 'json',
             data: {

@@ -101,6 +101,32 @@ class ControllerQuestion extends Controller {
         }
     }
 
+    //gestion de la suppression d'une question en JS et PHP
+    public function delete_question() : void {
+        $user = $this->get_user_or_redirect();
+
+        if (isset($_POST['trash'])) {
+            $idx = $_POST['idx'];
+            $form = $_POST['form'];
+            $question_trash = Question::get_question_by_idx_and_form($idx, $form);
+            (new View("confirm_delete_question"))->show(["question_trash" => $question_trash]);
+            return;
+        }
+
+        $idx = $_POST['idx'] ?? null;
+        $form = $_POST['form'] ?? null;
+
+        if ($idx && $form) {
+            $question_trash = Question::get_question_by_idx_and_form($idx, $form);
+            if ($question_trash) {
+                $question_trash->delete();
+                echo json_encode(['success' => true]);
+            } else {
+                echo json_encode(['success' => false, 'error' => 'Question introuvable']);
+            }
+        }
+    }
+
     //gestion de la suppression d'une question d'un formulaire
     public function confirm_delete_question() : void {
         $user = $this->get_user_or_redirect();

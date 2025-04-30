@@ -64,6 +64,8 @@ $(function () {
         });
     }
 
+    updateButtonStates();
+
     function updateInputIndices() {
         const items = document.querySelectorAll("#sortable-questions .form-container");
         items.forEach((item, index) => {

@@ -135,24 +135,19 @@
                                                 <span class="text-primary material-symbols-outlined">edit</span>
                                             </button>
                                         </form>
-                                        <form action="form/form" method="post">
+                                        <form action="question/delete_question" method="post" class="delete-question-form">
                                             <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
                                             <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
 
-                                            <!--<button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
-                                                <span class="text-primary material-symbols-outlined">delete</span>
-                                            </button>-->
-
-                                            <button type="button"
-                                                    class="delete-question-btn"
+                                            <button type="submit" name="trash" class="delete-question-btn"
                                                     data-question-title="<?= htmlspecialchars($question->title, ENT_QUOTES) ?>"
                                                     data-question-idx="<?= $question->idx ?>"
                                                     data-form-id="<?= $form->id ?>"
                                                     style="background: transparent; border: none; font-size: 1.5rem;">
                                                 <span class="text-primary material-symbols-outlined">delete</span>
                                             </button>
-
                                         </form>
+
                                     </div>
                                 </div>
                             </div>

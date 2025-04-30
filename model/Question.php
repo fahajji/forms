@@ -138,24 +138,25 @@ class Question extends Model {
 
     //gestion de la montée ou la déscente d'une question dans l'ordre d'affichage des questions
     public static function inversion_question(int $old_idx, int $new_idx, int $form): void {
-        
         $replaced = self::get_question_by_idx_and_form($old_idx, $form);
         $replacement = self::get_question_by_idx_and_form($new_idx, $form);
 
-        
+        $tmpIdx = -1; // Valeur temporaire sûre
+
         self::execute(
             "UPDATE questions SET idx = :tmp_idx WHERE idx = :current_idx AND form = :form",
-            ["tmp_idx" => 99, "current_idx" => $replaced->idx, "form" => $form]
+            ["tmp_idx" => $tmpIdx, "current_idx" => $replaced->idx, "form" => $form]
         );
-    
+
         self::execute(
             "UPDATE questions SET idx = :new_idx WHERE idx = :current_idx AND form = :form",
             ["new_idx" => $replaced->idx, "current_idx" => $replacement->idx, "form" => $form]
         );
-    
+
         self::execute(
             "UPDATE questions SET idx = :new_idx WHERE idx = :tmp_idx AND form = :form",
-            ["new_idx" => $replacement->idx, "tmp_idx" => 99, "form" => $form]
+            ["new_idx" => $replacement->idx, "tmp_idx" => $tmpIdx, "form" => $form]
         );
     }
+
 }
