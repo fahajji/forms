@@ -9,7 +9,6 @@ class ControllerQuestion extends Controller {
     public function index() : void {
         
     }
-
     public function add_question() : void {
         $user = $this->get_user_or_redirect();
         $title = '';
@@ -43,37 +42,32 @@ class ControllerQuestion extends Controller {
         if(isset($_GET["param1"])) {
             $id_form = $_GET["param1"];
             $form = Form::get_form_by_id($id_form);
-            if(empty(Instance::get_instances_by_form($id_form))) {
+        }
 
-                (new View("add_edit_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required,
-                "errors_title" => $errors_title, "error_type" => $error_type, "form" => $form, "action_form" => $action_form]);
-            }
-        }   
+        (new View("add_edit_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required,
+        "errors_title" => $errors_title, "error_type" => $error_type, "form" => $form, "action_form" => $action_form]);
+
+
     }
     
     public function edit_question() : void {
         $user = $this->get_user_or_redirect();
-        $title = '';
-        $description = '';
-        $type ='';
-        $required = '';
         $errors_title ='';
         $error_type = '';
         $action_form = 'edit_question';
-        if(isset($_POST['form'])) {
-            $id_form = $_POST['form'];
-            $form = Form::get_form_by_id($id_form);
-        }
+
+
 
         if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['type'])) {
-            $id_question = $_POST['id_question'];
-            $id_form = $_POST['form'];
+            $id_question = $_POST['question'];
+            $id_form = $_POST['id_form'];
             $title = $_POST['title'];
             $description = $_POST['description'];
             $type = $_POST['type'];
             $required = isset($_POST['required']) ? TRUE : FALSE;
 
             $question = Question::get_question_by_id($id_question);
+            $form = Form::get_form_by_id($id_form);
             $question->title = $title;
             $question->description = $description;
             $question->type = $type;
@@ -92,13 +86,17 @@ class ControllerQuestion extends Controller {
             $id_question = $_POST['id_question'];
             $id_form = $_POST['form'];
             $question = Question::get_question_by_id($id_question);
+            $form = Form::get_form_by_id($id_form);
             $title = $question->title;
             $description = $question->description;
-
-        (new View("add_edit_question"))->show(["form" => $form, "title" => $title, "description" => $description,
-            "type" => $type, "required" => $required, "id_form" =>$id_form, "errors_title" => $errors_title,
-            "error_type" => $error_type, "action_form" => $action_form]);
+            $type = $question->type;
+            $required = $question->required;
         }
+
+        (new View("add_edit_question"))->show(["form" => $form, "id_question" => $id_question, "title" => $title,
+            "description" => $description, "type" => $type, "required" => $required, "id_form" =>$id_form,
+            "errors_title" => $errors_title, "error_type" => $error_type, "action_form" => $action_form]);
+
     }
 
     //gestion de la suppression d'une question en JS et PHP
@@ -142,6 +140,30 @@ class ControllerQuestion extends Controller {
                 $this->redirect("form", "form", $id_form);
             }
         }
+    }
+
+    public function validate_question() {
+        header('Content-Type: application/json');
+
+        $data = json_decode(file_get_contents('php://input'), true);
+
+        if (!$data) {
+            http_response_code(400);
+            echo json_encode(["error" => "Invalid JSON input"]);
+            return;
+        }
+
+        $question = new Question($data);
+
+        $titleErrors = $question->validate_title();
+        $typeError = $question->validate_type();
+        $descriptionError = $question->validate_description();
+
+        echo json_encode([
+            'titleErrors' => $titleErrors,
+            'typeError' => $typeError ?: null,
+            'descriptionError' => $descriptionError ?: null
+        ]);
     }
 
 }

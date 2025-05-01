@@ -31,6 +31,14 @@ class Question extends Model {
         }
     }
 
+    public function validate_description() : string {
+        $error = '';
+        if (!empty($this->description) && strlen($this->description) < 3) {
+            $error = "Description must be at least 3 characters long.";
+        }
+        return $error;
+    }
+
     public static function get_question_by_id($id_question) : Question|false {
         $query = self::execute("SELECT * FROM questions where id = :id", ["id" => $id_question]);
         if ($query->rowCount() == 0) {

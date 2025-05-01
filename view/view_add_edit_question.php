@@ -9,6 +9,7 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <link href="css/form.css" rel="stylesheet" type="text/css"/>
+    <script src="scripts/validate_question.js" type="text/javascript"></script>
 </head>
 <header>
     <div class="py-4 position-relative" style="border-bottom: 1px solid grey;">
@@ -19,9 +20,10 @@
         </a>
         <form action="question/<?=$action_form?>" method="post">
             <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+            <input type="hidden" name="question" value="<?= htmlspecialchars($id_question, ENT_QUOTES) ?>">
 
             <div class="position-absolute top-50 end-0 translate-middle me-2">
-                <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;">
+                <button id="save-button" type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;">
                     <span class="text-primary material-symbols-outlined">save</span>
                 </button>
             </div>
@@ -52,7 +54,7 @@
 
     <div class="mb-3">
         <label for="description" class="form-label">Description</label>
-        <textarea id="description" name="description" class="bg-dark form-control text-white" rows="7" value="<?= $description ?>"> </textarea>
+        <textarea id="description" name="description" class="bg-dark form-control text-white" rows="7"><?= $description ?></textarea>
     </div>
 
     <div class="mb-3">
@@ -63,10 +65,11 @@
                 name="type" style="width: 100%;">
 
             <option value="">-- Select a type -- </option>
-            <option value="short">Short text</option>
-            <option value="long">Long text</option>
-            <option value="date">Date</option>
-            <option value="email">Email</option>
+            <option value="short" <?= $type === 'short' ? 'selected' : '' ?>>Short text</option>
+            <option value="long" <?= $type === 'long' ? 'selected' : '' ?>>Long text</option>
+            <option value="date" <?= $type === 'date' ? 'selected' : '' ?>>Date</option>
+            <option value="email" <?= $type === 'email' ? 'selected' : '' ?>>Email</option>
+
         </select>
 
         <?php if (!empty($error_type)): ?>
@@ -81,7 +84,7 @@
 
     <div class="mb-3">
 
-        <input name="required" type="checkbox" value="<?=$required?>">
+        <input name="required" type="checkbox" value="1" <?= $required ? 'checked' : '' ?>>
         <label class="bg-dark form-label">Required question</label>
 
     </div>
