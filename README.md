@@ -37,8 +37,27 @@ Pas de fonctionnalités supplémentaires
 
 
 ## Notes de version itération 2
+Il manque deux fonctionnalités : je n’ai pas encore implémenté toutes les fonctionnalités prévues pour l’itération 2 :
 
-...
+* Propagation du critère de recherche
+* Validations lors de l’ajout et de l’édition d’une question
+
+J’ai cependant implémenté les fonctionnalités suivantes :
+
+* Recherche fulltext dans la liste des formulaires
+* Drag & drop des questions
+* Gestion dynamique du déplacement d’une question via les boutons "up" et "down"
+* Fenêtre modale de confirmation de suppression d’une question
+* Dans l’analyse, graphique en forme de tarte et auto-soumission du formulaire
+
+J’ai également corrigé plusieurs bugs de l’itération 1. Cependant, certains problèmes subsistent :
+
+* Encore du code à factoriser, avec des méthodes trop longues
+* Certains formulaires doivent encore être passés de POST à GET
+* Manque de méthodes d’instance dans certaines classes
+* Problèmes avec les réponses longues et les dates dans les instances
+* Trop d’appels à des méthodes statiques du modèle
+* Manque de PRG (Post/Redirect/Get)
 
 ## Notes de version itération 3
 
