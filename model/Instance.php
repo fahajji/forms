@@ -60,43 +60,29 @@ class Instance extends Model {
         return empty($instances) ? null : end($instances);
     }
 
-    public function started_in_words() : string {
-        $date_started = new DateTime($this->started);
-        $currentDate = new DateTime();
-        $seconds = abs($currentDate->getTimestamp() - $date_started->getTimestamp());
-    
-        if ($seconds < 60) {
-            return "$seconds seconds ago";
-        } elseif ($seconds < 3600) { 
-            $minutes = floor($seconds / 60);
-            return "$minutes minutes ago";
-        } elseif ($seconds < 86400) {
-            $hours = floor($seconds / 3600);
-            return "$hours hours ago";
-        } else {
-            $days = floor($seconds / 86400);
-            return "$days days ago";
-        }
+    private function formatTimeDifference(?string $date): ?string {
+        if (empty($date)) return null;
+
+        $from = new DateTime($date);
+        $now = new DateTime();
+        $seconds = abs($now->getTimestamp() - $from->getTimestamp());
+
+        return match (true) {
+            $seconds < 60    => "$seconds seconds ago",
+            $seconds < 3600  => floor($seconds / 60) . " minutes ago",
+            $seconds < 86400 => floor($seconds / 3600) . " hours ago",
+            default          => floor($seconds / 86400) . " days ago",
+        };
     }
 
-    public function completed_in_words() : string {
-        $date_completed = (new DateTime($this->completed));
-        $currentDate = new DateTime();
-        $seconds = abs($currentDate->getTimestamp() - $date_completed->getTimestamp());
-    
-        if ($seconds < 60) {
-            return "$seconds seconds ago";
-        } elseif ($seconds < 3600) { 
-            $minutes = floor($seconds / 60);
-            return "$minutes minutes ago";
-        } elseif ($seconds < 86400) {
-            $hours = floor($seconds / 3600);
-            return "$hours hours ago";
-        } else {
-            $days = floor($seconds / 86400);
-            return "$days days ago";
-        }
+    public function started_in_words(): ?string {
+        return $this->formatTimeDifference($this->started);
     }
+
+    public function completed_in_words(): ?string {
+        return $this->formatTimeDifference($this->completed);
+    }
+
 
     public function delete() : bool {
         $query = self::execute("DELETE FROM instances WHERE id = :id", ["id" => $this->id]); 

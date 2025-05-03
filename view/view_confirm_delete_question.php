@@ -31,7 +31,7 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2">
-                <form action="form/confirm_delete_question" method="post">
+                <form action="question/confirm_delete_question" method="post">
                     <input type="hidden" name="question_trash" value="<?= htmlspecialchars($question_trash->id, ENT_QUOTES) ?>">
                     <input type="hidden" name="form" value="<?= htmlspecialchars($question_trash->form, ENT_QUOTES) ?>">
                     

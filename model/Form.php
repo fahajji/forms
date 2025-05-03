@@ -2,6 +2,8 @@
 
 require_once "framework/Model.php";
 require_once 'model/User.php';
+require_once 'model/Question.php';
+require_once 'model/Instance.php';
 
 class Form extends Model {
     public function __construct(public string $title, public int $owner, public bool $is_public, public ?string $description = NULL, public ?int $id = NULL) {
@@ -40,7 +42,7 @@ class Form extends Model {
         }
     }
 
-    public static function get_form_by_title_and_owner(string $title, int $id_user) : Form|false {
+    private static function get_form_by_title_and_owner(string $title, int $id_user) : Form|false {
         $query = self::execute("SELECT * FROM forms WHERE title=:title AND owner=:owner", ["title" => $title, "owner" => $id_user]);
         if ($query->rowCount() == 0) {
             return false;
@@ -51,16 +53,36 @@ class Form extends Model {
     }
 
 
-    
-    public static function get_forms() : array {
-        $query = self::execute("SELECT * FROM forms", []);
-        $data = $query->fetchAll();
-        $forms = []; 
-        foreach($data as $row) {
-            $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+
+    public static function get_forms($id_user): array {
+        $forms = [];
+        $added_ids = [];
+
+        $id_forms_user_access = User_form_accesses::get_forms_by_user_access($id_user);
+        if (!empty($id_forms_user_access)) {
+            foreach ($id_forms_user_access as $id_form) {
+                $query = self::execute("SELECT * FROM forms WHERE id=:id", ["id" => $id_form]);
+                $row = $query->fetch();
+                if ($row && !in_array($row['id'], $added_ids)) {
+                    $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+                    $added_ids[] = $row['id'];
+                }
+            }
         }
+
+        $query = self::execute("SELECT * FROM forms WHERE owner=:owner OR is_public=1", ["owner" => $id_user]);
+        $data = $query->fetchAll();
+        foreach ($data as $row) {
+            if (!in_array($row['id'], $added_ids)) {
+                $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
+                $added_ids[] = $row['id'];
+            }
+        }
+
+        usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
         return $forms;
     }
+
 
     public static function get_public_forms() : array {
         $query = self::execute("SELECT * FROM forms WHERE is_public = :is_public", ["is_public" => 1]);
@@ -69,6 +91,8 @@ class Form extends Model {
         foreach($data as $row) {
             $forms[] = new Form($row['title'], $row['owner'], $row['is_public'], $row['description'], $row['id']);
         }
+
+        usort($forms, fn($a, $b) => strcmp(strtolower($a->title), strtolower($b->title)));
         return $forms;
     }
 
@@ -86,6 +110,8 @@ class Form extends Model {
             $this->id = $form->id;
             return $this;       
         }
+
+        return $this;
     }
 
     public function edit_persist() : Form {
@@ -106,10 +132,54 @@ class Form extends Model {
             $query = self::execute("DELETE FROM forms WHERE id = :id", ["id" => $this->id]);
             $questions = Question::get_questions_by_id_form($this->id);
             foreach($questions as $row) {
-                Question::delete_question($row->id, $this->id);
+                Question::delete_question_by_idx_and_id_form($row->id, $this->id);
+            }
+        }
+    }
+
+    public static function filtered_forms(string $query, ?User $user = null): array {
+        $query = trim(strtolower($query));
+        $forms = [];
+
+        $all_forms = ($user === null || $user->role === "guest")
+            ? self::get_public_forms()
+            : self::get_forms($user->id);
+
+        foreach ($all_forms as $form) {
+            $owner = User::get_user_by_id($form->owner);
+            $questions = Question::get_questions_by_id_form($form->id);
+
+            $haystack = strtolower($form->title . ' ' . $form->description . ' ' . $owner->full_name);
+            foreach ($questions as $q) {
+                $haystack .= ' ' . strtolower($q->title ?? '') . ' ' . strtolower($q->description ?? '');
+            }
+
+            if ($query === '' || str_contains($haystack, $query)) {
+                $instance = Instance::get_last_instance_by_form($form->id);
+                $forms[] = [
+                    'id' => $form->id,
+                    'title' => $form->title,
+                    'owner' => $form->owner,
+                    'is_public' => $form->is_public,
+                    'description' => $form->description,
+                    'owner_fullname' => $owner->full_name ?? '',
+                    'started_in_words' => $instance ? $instance->started_in_words() : null,
+                    'completed_in_words' => $instance ? $instance->completed_in_words() : null,
+                    'can_manage' => $user ? $form->can_be_managed_by($user) : false,
+                    'can_open' => $form->can_open(),
+                ];
             }
         }
 
+        usort($forms, fn($a, $b) => strcmp(strtolower($a['title']), strtolower($b['title'])));
+        return $forms;
     }
 
+    public function can_be_managed_by(User $user): bool {
+        return $this->owner == $user->id ||
+            User_form_accesses::get_access_type_by_user_and_form($user->id, $this->id) === 'editor';
+    }
+    public function can_open(): bool {
+        return count(Question::get_questions_by_id_form($this->id)) > 0;
+    }
 }

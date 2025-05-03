@@ -26,7 +26,7 @@
 
         <?php $disable_required = isset($_POST['switch']) || isset($_POST['remove']);?>
 
-        <form action="form/manage_shares" method="post">
+        <form action="share/manage_shares" method="post">
             <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
             <h4 class="mx-2 p-2">Shares : </h4>
             <?php if(empty($all_accesses)):?>
@@ -50,7 +50,7 @@
             <?php endif; ?>
         </form>
 
-        <form action="form/add_share" method="post">
+        <form action="share/add_share" method="post">
             <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
             <div class="input-group py-2" style="width:98%; margin: auto;">
                 <select name="user" class="bg-dark text-white form-control " style="border: 1px solid grey;" required> <option value=""> -User- </option> 

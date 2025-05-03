@@ -28,7 +28,7 @@
 
             <div class="d-flex justify-content-center gap-2">
                 <form action="form/edit_instance" method="post">
-                    <input type="hidden" name="id_form" value="<?= htmlspecialchars($id_form, ENT_QUOTES) ?>">
+                    <input type="hidden" name="id_form" value="<?= $id_form ?>">
                     <button type="submit" name="confirm" value="view" class="btn btn-success btn-sm">View submission</button>
                     <button type="submit" name="confirm" value="submit" class="btn btn-danger btn-sm">Submit again</button>
                     <button type="submit" name="confirm" value="no" class="btn btn-secondary btn-sm">Cancel</button>

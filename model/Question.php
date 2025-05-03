@@ -31,6 +31,14 @@ class Question extends Model {
         }
     }
 
+    public function validate_description() : string {
+        $error = '';
+        if (!empty($this->description) && strlen($this->description) < 3) {
+            $error = "Description must be at least 3 characters long.";
+        }
+        return $error;
+    }
+
     public static function get_question_by_id($id_question) : Question|false {
         $query = self::execute("SELECT * FROM questions where id = :id", ["id" => $id_question]);
         if ($query->rowCount() == 0) {
@@ -73,8 +81,16 @@ class Question extends Model {
         
     }
 
+    public function delete() : bool {
+        $query = self::execute("DELETE FROM questions WHERE id = :id", ["id" => $this->id]);
+        if($query->rowCount() == 0) {
+            return false;
+        }
+        return true;
+    }
+
     //suppression de la question par son id et de ses dépendances
-    public static function delete_question(int $id_question, $id_form) : bool {
+    public static function delete_question_by_idx_and_id_form(int $id_question, $id_form) : bool {
         $query = self::execute("DELETE FROM questions WHERE id = :id", ["id" => $id_question]);
         if($query->rowCount() == 0) {
             return false;
@@ -101,37 +117,54 @@ class Question extends Model {
         if(self::get_question_by_id($this->id)) {
             self::execute("UPDATE questions SET title=:title, description=:description, type=:type, required=:required WHERE id=:id",
             ["id" => $this->id, "title" => $this->title, "description" => $this->description, "type" => $this->type, "required" => $this->required]);
-        
+
         } else {
-                self::execute("INSERT INTO questions(form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)", 
-                ["form" => $this->form, "idx" => $this->idx, "title" => $this->title, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
-                $question = self::get_question_by_id(self::lastInsertId());
-                $this->id = $question->id;
+            self::execute("INSERT INTO questions(form,idx,title,type,required,description) VALUES(:form,:idx,:title,:type,:required,:description)",
+            ["form" => $this->form, "idx" => $this->idx, "title" => $this->title, "type" => $this->type, "required" => $this->required, "description" => $this->description]);
+            $question = self::get_question_by_id(self::lastInsertId());
+            $this->id = $question->id;
         }
         return $this;
      }
 
+    public static function update_question_order(array $question_ids, int $form_id): void {
+        foreach ($question_ids as $idx => $question_id) {
+            self::execute(
+                "UPDATE questions SET idx = :idx WHERE id = :id AND form = :form",
+                ["idx" => $idx + 1000, "id" => intval($question_id), "form" => $form_id]
+            );
+        }
+
+        foreach ($question_ids as $idx => $question_id) {
+            self::execute(
+                "UPDATE questions SET idx = :idx WHERE id = :id AND form = :form",
+                ["idx" => $idx + 1, "id" => intval($question_id), "form" => $form_id]
+            );
+        }
+
+    }
 
     //gestion de la montée ou la déscente d'une question dans l'ordre d'affichage des questions
     public static function inversion_question(int $old_idx, int $new_idx, int $form): void {
-        
         $replaced = self::get_question_by_idx_and_form($old_idx, $form);
         $replacement = self::get_question_by_idx_and_form($new_idx, $form);
 
-        
+        $tmpIdx = -1; // Valeur temporaire sûre
+
         self::execute(
             "UPDATE questions SET idx = :tmp_idx WHERE idx = :current_idx AND form = :form",
-            ["tmp_idx" => 99, "current_idx" => $replaced->idx, "form" => $form]
+            ["tmp_idx" => $tmpIdx, "current_idx" => $replaced->idx, "form" => $form]
         );
-    
+
         self::execute(
             "UPDATE questions SET idx = :new_idx WHERE idx = :current_idx AND form = :form",
             ["new_idx" => $replaced->idx, "current_idx" => $replacement->idx, "form" => $form]
         );
-    
+
         self::execute(
             "UPDATE questions SET idx = :new_idx WHERE idx = :tmp_idx AND form = :form",
-            ["new_idx" => $replacement->idx, "tmp_idx" => 99, "form" => $form]
+            ["new_idx" => $replacement->idx, "tmp_idx" => $tmpIdx, "form" => $form]
         );
     }
+
 }

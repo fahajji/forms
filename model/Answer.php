@@ -51,7 +51,7 @@ class Answer extends Model {
         }
     }
 
-    public static function is_valid_date(string $date) : bool {
+    private static function is_valid_date(string $date) : bool {
         $format = 'Y-m-d';
         $d = DateTime::createFromFormat($format, $date);
         return $d && $d->format($format) === $date;
@@ -65,7 +65,7 @@ class Answer extends Model {
             $error = "Field is required.";
         }
 
-        if($question->type == 'date' && !self::is_valid_date($answer)) {
+        if($question->type == 'date' && !self::is_valid_date($answer) && $question->required == 1) {
             $error = "Invalid date.";
         }
 
@@ -114,12 +114,9 @@ class Answer extends Model {
 
     public function persist(Question $question) : Answer |false {
     
-            self::execute("INSERT INTO answers(instance,question,value) VALUES(:instance,:question,:value)", ["instance"=>$this->instance, 
-            "question"=>$this->question, "value"=>$this->value]);
-            
-            return $this;
-       
+        self::execute("INSERT INTO answers(instance,question,value) VALUES(:instance,:question,:value)", ["instance"=>$this->instance,
+        "question"=>$this->question, "value"=>$this->value]);
+        return $this;
     }
 
-   
 }

@@ -18,7 +18,18 @@ class User extends Model {
 
     }
 
-    public static function get_user_by_fullname(string $full_name) : User|false {
+    private static function get_email(string $email) : bool {
+        $query = self::execute("SELECT * FROM users WHERE email = :email", ["email" =>$email]);
+        if ($query->rowCount() == 0) {
+            return false;
+        } else {
+            return true;
+        }
+    }
+
+
+
+    private static function get_user_by_fullname(string $full_name) : User|false {
         $query = self::execute("SELECT * FROM users where full_name = :full_name", ["full_name" =>$full_name]);
         $data = $query->fetch();
         if ($query->rowCount() == 0) {
@@ -94,8 +105,6 @@ class User extends Model {
     private static function check_password(string $clear_password, string $hash) : bool {
         return password_verify($clear_password, $hash);
     }
-    
-
 
     public static function validate_email(string $email) : array {
         $errors = [];
@@ -126,13 +135,11 @@ class User extends Model {
         return $errors; 
     }
 
-    public static function unicity_email(string $email) : array {
+    public static function unicity_email(string $new_email) : array {
         $errors = [];
-        $user = self::get_user_by_email($email);
-        if ($user) {
-            if($user->email != $email) {
-                $errors[] = "This email address already exists.";
-            }
+        $email = self::get_email($new_email);
+        if ($email) {
+            $errors[] = "This email address already exists.";
         }
         return $errors;
     }
@@ -170,22 +177,19 @@ class User extends Model {
     public function update_profile(string $email, string $full_name) : User {
         self::execute("UPDATE users SET email=:email, full_name=:full_name WHERE id=:id", ["email"=>$email,
             "full_name" => $full_name, "id"=> $this->id]);
-            
+
         $this->email = $email;
         $this->full_name = $full_name;
-        
+
         return $this;
     }
 
-
     public function update_password(string $new_password) : User {
         if(self::get_user_by_email($this->email)) {
-
-            self::execute("UPDATE users SET password=:password WHERE id=:id", ["password"=>$new_password, "id"=> $this->id]);
+            $new_password_hash = password_hash($new_password, PASSWORD_BCRYPT);
+            self::execute("UPDATE users SET password=:password WHERE id=:id", ["password"=>$new_password_hash, "id"=> $this->id]);
         }
         return $this;
-        
-    } 
 
-    
+    }
 }

@@ -60,6 +60,29 @@ class Router {
         }
     }
 
+    /*
+     * Désactive JS si le flag 'disable_js' est à true dans dev.ini,
+     * à l'exception des paths repris dans 'enabled_paths'.
+     */
+    private function check_disable_js(): void {
+        if (Configuration::get("disable_js", false)) {
+            $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http';
+            $host = $_SERVER['HTTP_HOST'];
+            $web_root = Configuration::get("web_root");
+            $baseUrl = $protocol . '://' . $host . $web_root;
+            $enabled_paths = trim(Configuration::get("enabled_paths", false));
+            if ($enabled_paths) {
+                $enabled_paths = preg_split("/[\s;:]+/", $enabled_paths);
+                $enabled_paths = implode(" ", array_map(function ($p) use ($baseUrl) {
+                    return "{$baseUrl}{$p}";
+                }, $enabled_paths));
+            } else {
+                $enabled_paths = "'none'";
+            }
+            header("Content-Security-Policy: script-src $enabled_paths;");
+        }
+    }
+
     //analyse la requête et appelle la bonne méthode sur le bon controlleur.
     public function route(): void {
         try {
@@ -71,6 +94,9 @@ class Router {
                 }
             }
             $controller = $this->get_controller();
+            if (Configuration::is_dev()) {
+                $this->check_disable_js();
+            }
             $this->call_action($controller);
         } catch (Exception $ex) {
             if (Configuration::is_dev())

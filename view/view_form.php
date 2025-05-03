@@ -9,7 +9,14 @@
         <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
-    </head> 
+        <script src="lib/jquery-3.7.1.min.js" type="text/javascript"></script>
+        <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/jqueryui-touch-punch/0.2.3/jquery.ui.touch-punch.min.js"></script>
+        <script src="scripts/delete_question.js" type="text/javascript"></script>
+        <script src="scripts/drag_drop_question.js" type="text/javascript"></script>
+        <script src="scripts/up_down_question.js" type="text/javascript"></script>
+
+    </head>
     <header>
         <div class="py-1 position-relative" style="border-bottom: 1px solid grey;">
             <a href="form/forms">
@@ -18,27 +25,24 @@
                 </div>
             </a>
                 <div class="d-flex flex-row-reverse bd-highlight">
-                    <a href = "form/share/<?=$form->id?>">    
-                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                            <div class="p-2 bd-highlight">
-                                <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                    <span class="text-primary material-symbols-outlined">share</span>
-                                </button>
-                            </div>
-                    </a>
+                    <form action = "share/share/<?=$form->id?>" method="get">
+                        <div class="p-2 bd-highlight">
+                            <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;">
+                                <span class="text-primary material-symbols-outlined">share</span>
+                            </button>
+                        </div>
+                    </form>
                     
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion du formulaire  -->
-                    <form action="form/confirm_delete_form" method="post">
-                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action = "form/confirm_delete_form/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
-                            <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
                                 <span class="text-primary material-symbols-outlined">delete</span>
                             </button>
                         </div>
                     </form>
                     
-                    <form action="form/edit_form" method="post">
-                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action="form/edit_form/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">edit</span>
@@ -46,8 +50,7 @@
                         </div>
                     </form>
                 
-                    <form action="form/add_question" method="post">
-                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action="question/add_question/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">splitscreen_add</span>
@@ -81,67 +84,115 @@
                 <h3>Questions</h3>
 
                 <?php if (count($questions) != 0): ?>
-                    
-                    <?php foreach ($questions as $question): ?>
-                        
-                        <div class="form-container p-4 text-white rounded mt-3" id="question-<?= $question->idx ?>" style="background-color:#292126; border: 1px solid grey;">
-                            
-                            <div class="d-flex justify-content-between align-items-center">
-                                <h3 class="mb-0">
-                                    <div class="title"><?= $question->title ?></div>
-                                </h3>
-                                
-                                <div class="d-flex" style="font-size: 2.5rem;">
-                                    <form action="form/form#anchor" method="post">
-                                        <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
-                                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                                        <?php if($question->idx != 1) { ?>
-                                            <button type="submit" name="up" style="background: transparent; border: none; font-size: 2.5rem;">
+                    <div id="sortable-questions">
+
+                        <?php foreach ($questions as $question): ?>
+
+                            <div class="form-container p-4 text-white rounded mt-3" id="question<?= $question->idx ?>" data-question-id="<?= $question->id ?>" style="background-color:#292126; border: 1px solid grey;">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <h3 class="mb-0">
+                                        <div class="title"><?= $question->title ?></div>
+                                    </h3>
+
+                                    <div class="d-flex" style="font-size: 2.5rem;">
+                                        <?php
+                                        $isFirst = $question->idx == 1;
+                                        $isLast = $question->idx == count($questions);
+                                        ?>
+                                        <form action="form/form#anchor" method="post">
+                                            <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+
+                                            <button type="submit" name="up"
+                                                    style="background: transparent; border: none; font-size: 2.5rem; <?= $isFirst ? 'display:none;' : '' ?>">
                                                 <span class="text-primary material-symbols-outlined">arrow_upward</span>
                                             </button>
-                                        <?php } ?>
-                                        <?php if($question->idx != count($questions)) { ?>
-                                            <button type="submit" name="down" style="background: transparent; border: none; font-size: 2.5rem;">
-                                            <span class="text-primary material-symbols-outlined">arrow_downward</span>
+
+                                            <button type="submit" name="down"
+                                                    style="background: transparent; border: none; font-size: 2.5rem; <?= $isLast ? 'display:none;' : '' ?>">
+                                                <span class="text-primary material-symbols-outlined">arrow_downward</span>
                                             </button>
-                                        <?php } ?>
-                                    </form>
+                                        </form>
+                                    </div>
+                                </div>
+
+
+                                <div class="my-2"><i><?= $question->description ?></i></div>
+
+
+                                <div class="d-flex justify-content-between align-items-center mt-3">
+
+                                    <div class="d-flex flex-column">
+                                        <div class="type">Type : <?= $question->type ?></div>
+                                        <div class="required">Required : <?= $question->required ? 'true' : 'false' ?></div>
+                                    </div>
+
+                                    <div class="d-flex">
+                                        <form action="question/edit_question" method="post">
+                                            <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                            <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;">
+                                                <span class="text-primary material-symbols-outlined">edit</span>
+                                            </button>
+                                        </form>
+                                        <form action="question/delete_question" method="post" class="delete-question-form">
+                                            <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+
+                                            <button type="submit" name="trash" class="delete-question-btn"
+                                                    data-question-title="<?= htmlspecialchars($question->title, ENT_QUOTES) ?>"
+                                                    data-question-idx="<?= $question->idx ?>"
+                                                    data-form-id="<?= $form->id ?>"
+                                                    style="background: transparent; border: none; font-size: 1.5rem;">
+                                                <span class="text-primary material-symbols-outlined">delete</span>
+                                            </button>
+                                        </form>
+
+                                    </div>
                                 </div>
                             </div>
-
-
-                            <div class="my-2"><i><?= $question->description ?></i></div>
-                            
-
-                            <div class="d-flex justify-content-between align-items-center mt-3">
-        
-                                <div class="d-flex flex-column">
-                                    <div class="type">Type : <?= $question->type ?></div>
-                                    <div class="required">Required : <?= $question->required ? 'true' : 'false' ?></div>
-                                </div>
-
-                                <div class="d-flex">
-                                    <form action="form/edit_question" method="post">
-                                        <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
-                                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                                        <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
-                                            <span class="text-primary material-symbols-outlined">edit</span>
-                                        </button>
-                                    </form>
-                                    <form action="form/form" method="post">
-                                        <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
-                                        <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                                        
-                                        <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
-                                            <span class="text-primary material-symbols-outlined">delete</span>
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-                <br />    
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                    <br />
+                    </div>
         </div>
+
+        <div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content bg-dark text-white border border-secondary">
+                    <div class="modal-header border-bottom border-secondary">
+                        <h5 class="modal-title" id="deleteModalLabel">Confirm deletion</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fermer"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="delete-question-text">Are you sure you want to delete the question "<span id="question-title"></span>"?</p>
+
+                    </div>
+                    <div class="modal-footer border-top border-secondary">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-danger" id="confirmDeleteBtn">Delete</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Modal title</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>Modal body text goes here.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="button" class="btn btn-primary">Save changes</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </body>
 </html>

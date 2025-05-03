@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
     <head>
-        <title>Edit Form</title>
+        <title><?=$action_form?></title>
         <meta charset="UTF-8">
         <base href="<?= $web_root ?>"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -12,13 +12,18 @@
     </head> 
     <header>
         <div class="py-4 position-relative" style="border-bottom: 1px solid grey;">
-            <a href="form/form/<?=$form->id?>">
+            <?php if($action_form == 'edit_form'): ?>
+                <a href="form/form/<?=$form->id?>">
+            <?php else: ?>
+                <a href="form/forms">
+            <?php endif ?>
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
                     <span class="text-rimary material-symbols-outlined">arrow_back</span>
                 </div>
             </a>
-            <form id="form" action="form/edit_form" method="post">
-            <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+            <form id="form" action="form/<?=$action_form?>" method="post">
+                <input type="hidden" name="id_form" value="<?= $form->id ?>">
+                <input type="hidden" name="action_form" value="<?= $action_form ?>">
             <div class="position-absolute top-50 end-0 translate-middle me-2">
                 <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;"> 
                     <span class="text-primary material-symbols-outlined">save</span>
@@ -33,34 +38,41 @@
                 <div class="mb-3">
                     <label for="title" class="form-label">Title</label>
                     <input id="title" name="title" class="bg-dark form-control text-white 
-                        <?php if (!empty($errors)): ?>is-invalid
+                        <?php if (!empty($errors_title)): ?>is-invalid
                             <?php endif; ?>
                         <?php if (empty($errors)): ?>is-valid
                             <?php endif; ?>" 
-                        value="<?= $form->title ?>">
+                        value="<?= $title ?>">
 
-                    <?php if (count($errors) != 0): ?>
-                        <div class='errors'>
-                            <ul>
-                                <?php foreach ($errors as $error): ?>
-                                    <li><?= $error ?></li>
-                                <?php endforeach; ?>
+                        <?php if (!empty($errors_title)): ?>
+                        <div class='errors_title'>
+                            <?php foreach($errors_title as $error):?>
+                            <ul class="text-danger">
+                                <li><?= $error ?></li>
                             </ul>
+                            <?php endforeach;?>
                         </div>
-                    <?php endif; ?>
+                        <?php endif; ?>
 
-                 </div>
-            
-                <div class="mb-3">
-                    <label for="description" class="form-label">Description</label>  
-                    <textarea id="description" name="description" class="bg-dark form-control text-white is-valid" rows="7"><?= $form->description ?></textarea>
                 </div>
             
                 <div class="mb-3">
-                        
-                    <input id="is_public" name="is_public" type="checkbox" value="1" <?= $form->is_public ? 'checked' : '' ?>>
-                    <label for="is_public" class="bg-dark form-label">Public form</label>
+                    <label for="description" class="form-label">Description</label>  
+                    <textarea id="description" name="description" class="bg-dark form-control text-white <?= !empty($error_description) ? 'is-invalid' : 'is-valid' ?>" rows="7"><?= $description != null ? htmlspecialchars($description) : ''  ?></textarea>
                     
+                    <?php if(!empty($error_description)): ?>
+                        <div class="error_description">
+                            <ul class="text-danger">
+                                <li><?= $error_description ?></li>
+                            </ul>
+                        </div>
+                    <?php endif; ?>
+                    
+                </div>
+            
+                <div class="mb-3">
+                    <input id="is_public" name="is_public" type="checkbox" value="1" <?= $is_public ? 'checked' : '' ?>>
+                    <label for="is_public" class="bg-dark form-label">Public form</label>      
                 </div>       
             </form>   
         </div>

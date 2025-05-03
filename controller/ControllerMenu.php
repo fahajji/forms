@@ -46,6 +46,10 @@ class ControllerMenu extends Controller {
         $user = $this->get_user_or_redirect();
         $errors = [];
         $error_current_password = '';
+        $current_password = '';
+        $new_password = '';
+        $confirm_password = '';
+
         if(isset($_POST['confirm'])) {
             $current_password = $_POST['current_password'];
             $new_password = $_POST['new_password'];
@@ -54,14 +58,14 @@ class ControllerMenu extends Controller {
             $error_current_password = User::validate_current_password($user,$current_password);
             $errors = array_merge($errors, User::validate_passwords($new_password, $confirm_password));
             if(empty($errors) && empty($error_current_password)) {
-                $new_password_hash = password_hash($new_password, PASSWORD_BCRYPT);
-                $user->update_password($new_password_hash);
+                $user->update_password($new_password);
                 $message_confirmation = 'The password has been successfully changed.';
                 (new View("confirm_edit_profile"))->show(["message_confirmation" => $message_confirmation]);
                 die;
             }
         }
-        (new View("change_password"))->show(["user"=> $user, "errors" => $errors, "error_current_password" => $error_current_password]);
+        (new View("change_password"))->show(["user"=> $user, "errors" => $errors, "error_current_password" => $error_current_password, 
+            "current_password" => $current_password, "new_password" => $new_password, "confirm_password" => $confirm_password]);
     }
 
 }

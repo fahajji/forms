@@ -6,4 +6,3 @@ enum Role : string {
     case GUEST = 'guest';
 }
 
-?>
