@@ -10,74 +10,7 @@
         <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
         <script src="lib/jquery-3.7.1.min.js" type="text/javascript"></script>
-
-        <script>
-            $(document).ready(function() {
-                $('#searchBar').on('keyup', function() {
-                    var query = $(this).val();
-
-                    if (query.trim() === '') {
-                        location.reload();
-                        return;
-                    }
-
-                    $.ajax({
-                        url: 'http://localhost/prwb_2425_g03/form/forms',
-                        data: { search: query },
-                        method: 'POST',
-                        dataType: 'json',
-                        success: function(response) {
-                            console.log("Réponse JSON reçue :", response);
-                            //response = JSON.parse(response);
-
-                            var forms = response;
-                            var container = $('#results-container');
-                            container.empty();
-
-                            if (forms.length > 0) {
-                                forms.forEach(function(form) {
-                                    container.append(`
-                                <div class="form-container p-4 text-white rounded mt-3" style="background-color:#292126; border: 1px solid grey;">
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <h3 class="mb-0">
-                                            <div class="mb-3">${form.title}</div>
-                                        </h3>
-                                        <div class="d-flex" style="font-size: 2.5rem;">
-                                            ${form.is_public === 1
-                                        ? '<span class="material-symbols-outlined">public</span>'
-                                        : '<span class="material-symbols-outlined">public_off</span>'}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <i>${form.description}</i><br />
-                                        <h5 class="mb-4"><i>by ${form.owner_fullname}</i></h5>
-                                    </div>
-                                    <div class="d-flex justify-content-start">
-                                        <div class="d-flex flex-column">
-                                            <div>Started ${form.started}</div>
-                                            <div>${form.completed
-                                        ? `Completed ${form.completed}`
-                                        : '<i>in progress...</i>'}</div>
-                                        </div>
-                                    </div>
-                                </div>
-                            `);
-                                });
-                            } else {
-                                container.append('<p>No forms found</p>');
-                                console.log(response);
-                            }
-                        },
-                        error: function(xhr, status, error) {
-                            console.error('Erreur AJAX:', status, error);
-                            alert('Error retrieving forms.');
-                        }
-                    });
-                });
-            });
-        </script>
-
-
+        <script src="scripts/fulltext_search.js" type="text/javascript"></script>
     </head>     
       
     <body class="bg-dark">
@@ -143,14 +76,14 @@
                 <?php foreach ($forms as $form): 
                     $instance = Instance::get_last_instance_by_form($form->id); 
                     $questions = Question::get_questions_by_id_form($form->id); ?>
-                    
+
                     <div class="form-container p-4 text-white rounded mt-3" style="background-color:#292126; border: 1px solid grey;">
-                        
+
                         <div class="d-flex justify-content-between align-items-center">
                             <h3 class="mb-0">
                                 <div class="mb-3"><?= $form->title ?></div>
                             </h3>
-                            
+
                             <div class="d-flex" style="font-size: 2.5rem;">
                                 <?php if($form->is_public == 1): ?>
                                     <span class="material-symbols-outlined">public</span>
@@ -164,38 +97,38 @@
                             <i><?= $form->description ?></i> <br />
                             <h5 class="mb-4"><i>by <?= User::get_fullname_by_id($form->owner) ?></i></h5>
                         </div>
-                        
+
 
                         <div class="d-flex justify-content-start">
-    
+
                             <div class="d-flex flex-column">
                                 <?php if($instance != null && $user->role != 'guest'): ?>
                                     <div>Started <?= $instance->started_in_words() ?></div>
                                     <?php if($instance->completed != NULL): ?>
                                         <div>Completed <?= $instance->completed_in_words()?></div>
                                     <?php else: ?>
-                                        <div><i>in progress...</i></div>  
-                                    <?php endif; ?> 
-                                <?php endif; ?>  
+                                        <div><i>in progress...</i></div>
+                                    <?php endif; ?>
+                                <?php endif; ?>
                             </div>
-                        
-                        </div> 
+
+                        </div>
                         <div class="mt-4">
                             <form action="form/edit_instance" method="post">
                                 <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-                                
+
                                 <?php if(!empty($questions)): ?>
                                 <button type="submit" name="open" class="btn btn-primary">Open</button>
                                         <?php if($form->owner == $user->id ||
-                                            User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>   
-                                                <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>   
-                                        <?php endif; ?> 
+                                            User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>
+                                                <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>
+                                        <?php endif; ?>
 
                                 <?php elseif($form->owner == $user->id ||
                                             User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>
                                     <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>
-                                <?php endif; ?> 
-                            </form>          
+                                <?php endif; ?>
+                            </form>
                         </div>
                     </div>
                 <?php endforeach; ?>

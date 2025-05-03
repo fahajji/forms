@@ -58,8 +58,7 @@ class ControllerMenu extends Controller {
             $error_current_password = User::validate_current_password($user,$current_password);
             $errors = array_merge($errors, User::validate_passwords($new_password, $confirm_password));
             if(empty($errors) && empty($error_current_password)) {
-                $new_password_hash = password_hash($new_password, PASSWORD_BCRYPT);
-                $user->update_password($new_password_hash);
+                $user->update_password($new_password);
                 $message_confirmation = 'The password has been successfully changed.';
                 (new View("confirm_edit_profile"))->show(["message_confirmation" => $message_confirmation]);
                 die;

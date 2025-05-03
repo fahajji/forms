@@ -30,7 +30,7 @@
                     </form>
 
                     <a href = "share/share/<?=$form->id?>">   
-                        <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                        <input type="hidden" name="id_form" value="<?= $form->id ?>">
                         <div class="p-2 bd-highlight">
                             <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">share</span>
@@ -70,7 +70,7 @@
     <body class="bg-dark">
        
         <div class="container-lg mt-4 bg-dark text-white">
-            <h2 class="title">Form "Data sheet" by <?= User::get_fullname_by_id($form->owner) ?></h1>
+            <h2 class="title">Form "<?=$form->title?>" by <?= User::get_fullname_by_id($form->owner) ?></h2>
             <p>This form is intended to collect your administrative information.</p>
 
             <form action="form/confirm_public_form" method="post" id="toggle-form">

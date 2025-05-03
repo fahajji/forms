@@ -16,6 +16,7 @@ class ControllerQuestion extends Controller {
         $type ='';
         $required = '';
         $errors_title = '';
+        $error_description = '';
         $error_type = '';
         $action_form = 'add_question';
 
@@ -31,9 +32,10 @@ class ControllerQuestion extends Controller {
             
             $question = new Question($id_form, $idx, $title, $type, $required, $description);
             $errors_title = $question->validate_title();
+            $error_description = $question->validate_description();
             $error_type = $question->validate_type();
 
-            if(empty($errors_title) && !$error_type) {
+            if(empty($errors_title) && (!$error_type) && empty($error_description)) {
                 $question->persist();
                 $this->redirect("form", "form", $id_form);
             }
@@ -45,14 +47,15 @@ class ControllerQuestion extends Controller {
         }
 
         (new View("add_edit_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required,
-        "errors_title" => $errors_title, "error_type" => $error_type, "form" => $form, "action_form" => $action_form]);
+        "errors_title" => $errors_title, "error_description" => $error_description, "error_type" => $error_type, "form" => $form, "action_form" => $action_form]);
 
 
     }
     
     public function edit_question() : void {
         $user = $this->get_user_or_redirect();
-        $errors_title ='';
+        $errors_title = '';
+        $error_description = '';
         $error_type = '';
         $action_form = 'edit_question';
 
@@ -74,9 +77,10 @@ class ControllerQuestion extends Controller {
             $question->required = $required;
 
             $errors_title = $question->validate_title();
+            $error_description = $question->validate_description();
             $error_type = $question->validate_type();
 
-            if(empty($errors_title) && !$error_type) {
+            if(empty($errors_title) && (!$error_type) && empty($error_description)) {
                 $question->persist();
                 $this->redirect("form", "form", $id_form);
             }
@@ -95,7 +99,7 @@ class ControllerQuestion extends Controller {
 
         (new View("add_edit_question"))->show(["form" => $form, "id_question" => $id_question, "title" => $title,
             "description" => $description, "type" => $type, "required" => $required, "id_form" =>$id_form,
-            "errors_title" => $errors_title, "error_type" => $error_type, "action_form" => $action_form]);
+            "errors_title" => $errors_title, "error_description" => $error_description, "error_type" => $error_type, "action_form" => $action_form]);
 
     }
 

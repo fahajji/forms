@@ -22,7 +22,8 @@
                 </div>
             </a>
             <form id="form" action="form/<?=$action_form?>" method="post">
-                <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                <input type="hidden" name="id_form" value="<?= $form->id ?>">
+                <input type="hidden" name="action_form" value="<?= $action_form ?>">
             <div class="position-absolute top-50 end-0 translate-middle me-2">
                 <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;"> 
                     <span class="text-primary material-symbols-outlined">save</span>

@@ -19,7 +19,6 @@ class User_form_accesses extends Model {
             $row =$query->fetch();
             return $row["access_type"];
         }
-      
     }
 
     public static function get_user_access_by_form(int $id_form) : bool {

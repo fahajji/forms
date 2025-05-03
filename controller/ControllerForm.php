@@ -8,6 +8,7 @@ require_once 'model/User_form_accesses.php';
 require_once 'model/Question.php';
 require_once 'model/Role.php';
 require_once 'model/Type_question.php';
+require_once 'model/Form.php';
 
 
 
@@ -22,10 +23,15 @@ class ControllerForm extends Controller {
         $user = $this->get_user_or_redirect();
         $query = $_POST['search'] ?? '';
 
+
         if (!empty($query)) {
-            header('Content-Type: application/json');
-            echo Form::search_forms_by_title_as_json($query);
-            return;
+            $forms = Form::filtered_forms($query, $user);
+
+            if (isset($_POST['search'])) {
+                header('Content-Type: application/json');
+                echo json_encode($forms);
+                return;
+            }
         }
 
         if ($user->role == "guest") {
@@ -34,11 +40,15 @@ class ControllerForm extends Controller {
             $forms = Form::get_forms($user->id);
         }
 
-        (new View("forms"))->show([
-            "forms" => $forms,
-            "forms_json" => json_encode($forms),
-            "user" => $user
-        ]);
+
+        if (isset($_POST['search'])) {
+            $forms = Form::filtered_forms($query, $user);
+            header('Content-Type: application/json');
+            echo json_encode($forms);
+            return;
+        }
+
+        (new View("forms"))->show(["forms" => $forms, "user" => $user]);
     }
 
 
@@ -79,8 +89,8 @@ class ControllerForm extends Controller {
     public function edit_form() : void {
         $user = $this->get_user_or_redirect();
         //Récupère les données du formulaire à éditer
-        if(isset($_POST['id_form'])) {
-            $id_form = $_POST['id_form'];
+        if(isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
             $form = Form::get_form_by_id($id_form);
             $title = $form->title;
             $description = $form->description;
@@ -88,38 +98,38 @@ class ControllerForm extends Controller {
             $errors_title = [];
             $error_description = '';
             $action_form = 'edit_form';
+        }
 
-            //Récupère les modification apporter au formulaire
-            if (isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
-                $id_form = $_POST['id_form'];
-                $title = $_POST['title'];
-                $description = $_POST['description'];
-                $is_public = isset($_POST['is_public']) ? 1 : 0;
+        //Récupère les modification apporter au formulaire
+        if (isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
+            $id_form = $_POST['id_form'];
+            $title = $_POST['title'];
+            $description = $_POST['description'];
+            $action_form = $_POST['action_form'];
+            $is_public = isset($_POST['is_public']) ? 1 : 0;
 
-                $form = Form::get_form_by_id($id_form);
-                $form->title = $title;
-                $form->description = $description;
+            $form = Form::get_form_by_id($id_form);
+            $form->title = $title;
+            $form->description = $description;
 
-                //vérifie si le formulaire est public et s'il a un partage de type 'user'
-                if($is_public == 1 && User_form_accesses::get_user_access_by_form($form->id)) {
-                    (new View("confirm_public_form"))->show(["form" => $form]);
-                    return;
-                }
-
-                $form->is_public = $is_public;
-                $errors_title = $form->validate_title();
-                $error_description = $form->validate_description();
-                if (empty($errors_title) && empty($error_description)) {
-                    $form->edit_persist();
-                    $this->redirect("form", "form", $id_form);
-                }
+            //vérifie si le formulaire est public et s'il a un partage de type 'user'
+            if($is_public == 1 && User_form_accesses::get_user_access_by_form($form->id)) {
+                (new View("confirm_public_form"))->show(["form" => $form]);
+                return;
             }
 
-            (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "description" => $description,
-                "errors_title" => $errors_title, "is_public" => $is_public, "error_description" => $error_description,
-                $error_description, "action_form" => $action_form]);
-
+            $form->is_public = $is_public;
+            $errors_title = $form->validate_title();
+            $error_description = $form->validate_description();
+            if (empty($errors_title) && empty($error_description)) {
+                $form->edit_persist();
+                $this->redirect("form", "form", $id_form);
+            }
         }
+
+        (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "description" => $description,
+            "errors_title" => $errors_title, "is_public" => $is_public, "error_description" => $error_description,
+            $error_description, "action_form" => $action_form]);
     }
 
 
@@ -318,13 +328,6 @@ class ControllerForm extends Controller {
                     die;
                 }
         }
-/*
-        if (isset($_GET["param1"]) && $_GET["param1"] !== "") {
-            $id_instance = ($_GET["param1"]);
-            $instance = Instance::get_instance_by_id($id_instance);
-            $form = Form::get_form_by_id($instance->form);
-            $instances = Instance::get_instances_submitted_by_form($form->id);
-        } */
 
         if(isset($_POST['history'])) {
             $id_form = ($_POST['form']);

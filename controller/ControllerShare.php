@@ -11,6 +11,7 @@ class ControllerShare extends Controller {
     }
 
     public function share() : void {
+        $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
             $form = Form::get_form_by_id($id_form);
@@ -18,10 +19,9 @@ class ControllerShare extends Controller {
             $all_accesses = User_form_accesses::get_all_shared_by_form($id_form);
             (new View("manage_shares"))->show(["form" => $form, "users" => $users, "all_accesses" => $all_accesses]);
         }
-
     }
-
         public function manage_shares() : void {
+            $user = $this->get_user_or_redirect();
             if(isset($_POST['switch'])) {
                 $id_user = $_POST['switch'];
                 $id_form = $_POST['id_form'];
@@ -39,6 +39,7 @@ class ControllerShare extends Controller {
         }
 
         public function add_share() : void {
+            $user = $this->get_user_or_redirect();
             if(isset($_POST['add'])) {
                 $id_user = $_POST['user'];
                 $access_type = $_POST['permission'];

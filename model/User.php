@@ -174,5 +174,22 @@ class User extends Model {
         return $this;
     }
 
-    
+    public function update_profile(string $email, string $full_name) : User {
+        self::execute("UPDATE users SET email=:email, full_name=:full_name WHERE id=:id", ["email"=>$email,
+            "full_name" => $full_name, "id"=> $this->id]);
+
+        $this->email = $email;
+        $this->full_name = $full_name;
+
+        return $this;
+    }
+
+    public function update_password(string $new_password) : User {
+        if(self::get_user_by_email($this->email)) {
+            $new_password_hash = password_hash($new_password, PASSWORD_BCRYPT);
+            self::execute("UPDATE users SET password=:password WHERE id=:id", ["password"=>$new_password_hash, "id"=> $this->id]);
+        }
+        return $this;
+
+    }
 }
