@@ -40,7 +40,7 @@
                         <?php endif; ?>"
                value="<?= $title ?>">
 
-        <div class="errors_title" data-errors='<?= json_encode($errors_title ?? []) ?>'>
+        <div class="errors_title" >
             <?php if (!empty($errors_title)): ?>
                 <ul class="text-danger">
                     <?php foreach($errors_title as $error): ?>
