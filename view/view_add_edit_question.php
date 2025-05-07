@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title><?=$action_form?></title>
+    <title><?=$action_question?></title>
     <meta charset="UTF-8">
     <base href="<?= $web_root ?>"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -18,9 +18,9 @@
                 <span class="text-primary material-symbols-outlined">arrow_back</span>
             </div>
         </a>
-        <form action="question/<?=$action_form?>" method="post">
-            <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-            <input type="hidden" name="question" value="<?= htmlspecialchars($id_question, ENT_QUOTES) ?>">
+        <form action="question/<?=$action_question?>" method="post">
+            <input type="hidden" name="id_form" value="<?= $form->id ?>">
+            <input type="hidden" name="question" value="<?= $id_question ?>">
 
             <div class="position-absolute top-50 end-0 translate-middle me-2">
                 <button id="save-button" type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;">
@@ -40,15 +40,16 @@
                         <?php endif; ?>"
                value="<?= $title ?>">
 
-        <?php if (!empty($errors_title)): ?>
-            <div class="errors_title">
-                <?php foreach($errors_title as $error): ?>
-                    <ul class="text-danger">
+        <div class="errors_title" data-errors='<?= json_encode($errors_title ?? []) ?>'>
+            <?php if (!empty($errors_title)): ?>
+                <ul class="text-danger">
+                    <?php foreach($errors_title as $error): ?>
                         <li><?= $error ?></li>
-                    </ul>
-                <?php endforeach ?>
-            </div>
-        <?php endif; ?>
+                    <?php endforeach ?>
+                </ul>
+            <?php endif; ?>
+        </div>
+
 
     </div>
 
@@ -56,13 +57,13 @@
         <label for="description" class="form-label">Description</label>
         <textarea id="description" name="description" class="bg-dark form-control text-white <?= !empty($error_description) ? 'is-invalid' : 'is-valid' ?>" rows="7"><?= $description != null ? $description : ''  ?></textarea>
 
-        <?php if(!empty($error_description)): ?>
-            <div class="error_description">
+        <div class="error_description">
+            <?php if(!empty($error_description)): ?>
                 <ul class="text-danger">
                     <li><?= $error_description ?></li>
                 </ul>
-            </div>
-        <?php endif; ?>
+            <?php endif; ?>
+        </div>
     </div>
 
     <div class="mb-3">
@@ -80,13 +81,13 @@
 
         </select>
 
-        <?php if (!empty($error_type)): ?>
-            <div class='error_type'>
+        <div class="error_type">
+            <?php if (!empty($error_type)): ?>
                 <ul class="text-danger">
                     <li><?= $error_type ?></li>
                 </ul>
-            </div>
-        <?php endif; ?>
+            <?php endif; ?>
+        </div>
 
     </div>
 

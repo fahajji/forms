@@ -31,7 +31,7 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2">
-                <form action="form/edit_instance" method="post">
+                <form action="instance/edit_instance" method="post">
                     <input type="hidden" name="instance" value="<?= htmlspecialchars($id_instance, ENT_QUOTES) ?>">
                     <button type="submit" name="confirm_cancel" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>    
                     <button type="submit" name="confirm_cancel" value="delete" class="btn btn-danger btn-sm">Confirm</button>

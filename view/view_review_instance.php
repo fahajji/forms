@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html>
+<html xmlns="http://www.w3.org/1999/html">
     <head>
         <title>Review instance</title>
         <meta charset="UTF-8">
@@ -14,8 +14,7 @@
 
        
         <div class="position-relative" style="border-bottom: 1px solid grey;">
-            <a href='form/<?=$previous_page?>/<?=$form->id?>'>
-
+            <a href='<?=$previous_page === 'forms' ? 'form' : 'instance' ?>/<?=$previous_page?>/<?=$form->id?>'>
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -3px;">
                     <button name="back" type="submit" style="background: transparent; border: none;">
                         <span class="fs-3 text-primary material-symbols-outlined">arrow_back</span>
@@ -25,16 +24,16 @@
 
             <div class="d-flex flex-row-reverse bd-highlight">
                 <?php if($order != $count): ?>
-                    <a href='form/next/<?= $instance->id ?>/<?=$order?>/<?=$previous_page?>'>
+                    <form action="instance/next/<?= $instance->id ?>/<?=$order?>/<?=$previous_page?>" method="get">
                         <button name="next" type="submit" style="background: transparent; border: none;">
                         <div class="p-2 bd-highlight">  
                             <span class="fs-2 text-primary material-symbols-outlined">skip_next</span> 
                         </div> 
-                    </a>
+                    </form>
                 <?php endif ?>
                 
                 <?php if($order != 1): ?>
-                    <a href='form/previous/<?= $instance->id ?>/<?=$order?>/<?=$previous_page?>'>
+                    <a href='instance/previous/<?= $instance->id ?>/<?=$order?>/<?=$previous_page?>'>
                         <button name="previous" type="submit" name="delete_instances" style="background: transparent; border: none;">
                         <div class="p-2 bd-highlight">  
                             <span class="fs-2 text-primary material-symbols-outlined ">skip_previous</span>
@@ -47,7 +46,6 @@
     
 
     <body class="bg-dark">
-
         <div class="w-100 p-3">
             
             <h3 class="mx-2 text-white my-3 mx-2">Answer the form</h3>

@@ -7,8 +7,10 @@ require_once 'model/Instance.php';
 class ControllerQuestion extends Controller {
 
     public function index() : void {
-        
+        $user = $this->get_user_or_redirect();
     }
+
+    //Gestion de l'ajout d'une question
     public function add_question() : void {
         $user = $this->get_user_or_redirect();
         $title = '';
@@ -18,8 +20,10 @@ class ControllerQuestion extends Controller {
         $errors_title = '';
         $error_description = '';
         $error_type = '';
-        $action_form = 'add_question';
+        $id_question = '';
+        $action_question = 'add_question';
 
+        //On récupère les données rentrées dans le formulaire par l'utilisateur
         if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type'])) {
             $title = $_POST['title'];
             $description = $_POST['description'];
@@ -29,7 +33,6 @@ class ControllerQuestion extends Controller {
             $form = Form::get_form_by_id($id_form);
             $idx = $form->get_last_idx() + 1;
 
-            
             $question = new Question($id_form, $idx, $title, $type, $required, $description);
             $errors_title = $question->validate_title();
             $error_description = $question->validate_description();
@@ -46,21 +49,20 @@ class ControllerQuestion extends Controller {
             $form = Form::get_form_by_id($id_form);
         }
 
-        (new View("add_edit_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required,
-        "errors_title" => $errors_title, "error_description" => $error_description, "error_type" => $error_type, "form" => $form, "action_form" => $action_form]);
-
-
+        (new View("add_edit_question"))->show(["title" => $title, "description" => $description, "id_question" => $id_question,
+            "type" => $type, "required" => $required, "errors_title" => $errors_title, "error_description" => $error_description,
+            "error_type" => $error_type, "form" => $form, "action_question" => $action_question]);
     }
-    
+
+    //Gestion de l'edition d'une question
     public function edit_question() : void {
         $user = $this->get_user_or_redirect();
         $errors_title = '';
         $error_description = '';
         $error_type = '';
-        $action_form = 'edit_question';
+        $action_question = 'edit_question';
 
-
-
+        // On récupère les modifications apportées à la question
         if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['type'])) {
             $id_question = $_POST['question'];
             $id_form = $_POST['id_form'];
@@ -86,6 +88,7 @@ class ControllerQuestion extends Controller {
             }
         }
 
+        //On récupère les données de la question depuis view_form
         if(isset($_POST['id_question'])) {
             $id_question = $_POST['id_question'];
             $id_form = $_POST['form'];
@@ -99,8 +102,7 @@ class ControllerQuestion extends Controller {
 
         (new View("add_edit_question"))->show(["form" => $form, "id_question" => $id_question, "title" => $title,
             "description" => $description, "type" => $type, "required" => $required, "id_form" =>$id_form,
-            "errors_title" => $errors_title, "error_description" => $error_description, "error_type" => $error_type, "action_form" => $action_form]);
-
+            "errors_title" => $errors_title, "error_description" => $error_description, "error_type" => $error_type, "action_question" => $action_question]);
     }
 
     //gestion de la suppression d'une question en JS et PHP
@@ -157,17 +159,11 @@ class ControllerQuestion extends Controller {
             return;
         }
 
-        $question = new Question($data);
 
-        $titleErrors = $question->validate_title();
-        $typeError = $question->validate_type();
-        $descriptionError = $question->validate_description();
 
-        echo json_encode([
-            'titleErrors' => $titleErrors,
-            'typeError' => $typeError ?: null,
-            'descriptionError' => $descriptionError ?: null
-        ]);
+
+
+
     }
 
 }

@@ -30,7 +30,7 @@
             <br />
 
             <div class="d-flex justify-content-end gap-2">
-                <form action="form/edit_instance" method="post">
+                <form action="instance/edit_instance" method="post">
                     <input type="hidden" name="idx_error" value="<?= htmlspecialchars($first_idx_error, ENT_QUOTES) ?>">
                     <input type="hidden" name="instance" value="<?= htmlspecialchars($id_instance, ENT_QUOTES) ?>">
                     <button type="submit" name="ok_error" class="btn btn-primary">Ok</button>

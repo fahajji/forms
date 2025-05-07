@@ -47,7 +47,7 @@
                         </div>
                     </form>
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion des instances du formulaire  -->
-                    <form action="form/confirm_delete_instances/<?=$form->id?>" method="get">
+                    <form action="instance/confirm_delete_instances/<?=$form->id?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="delete_instances" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">delete_history</span>
@@ -55,7 +55,7 @@
                         </div>
                     </form>
                         
-                    <form action="form/instances" method="post">
+                    <form action="instance/instances" method="post">
                     <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="history" style="background: transparent; border: none; font-size: 1.5rem;"> 

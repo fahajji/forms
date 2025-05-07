@@ -106,38 +106,38 @@ class User extends Model {
         return password_verify($clear_password, $hash);
     }
 
-    public static function validate_email(string $email) : array {
+    public function validate_email() : array {
         $errors = [];
-        if (!strlen($email) > 0) {
+        if (!strlen($this->email) > 0) {
             $errors[] = "Email is required.";
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        } elseif (!filter_var($this->email, FILTER_VALIDATE_EMAIL)) {
                 $errors[] = "Email must be in a valid format.";
         }
         return $errors;
     }
 
-    public static function validate_full_name(string $full_name) : array {
+    public function validate_full_name() : array {
         $errors = [];
-        if (strlen($full_name) === 0) {
+        if (strlen($this->full_name) === 0) {
             $errors[] = "Full Name is required.";
-        } if (strlen($full_name) < 3) {
+        } if (strlen($this->full_name) < 3) {
             $errors[] = "The name must be at least 3 characters long.";
         } 
         return $errors;
     }
 
-    public static function unicity_full_name(string $full_name) : array {
+    public function unicity_full_name() : array {
         $errors = [];
-        $user = self::get_user_by_fullname($full_name);
+        $user = self::get_user_by_fullname($this->full_name);
         if ($user) {
             $errors[] = "This full name already exists.";
         } 
         return $errors; 
     }
 
-    public static function unicity_email(string $new_email) : array {
+    public function unicity_email() : array {
         $errors = [];
-        $email = self::get_email($new_email);
+        $email = self::get_email($this->email);
         if ($email) {
             $errors[] = "This email address already exists.";
         }

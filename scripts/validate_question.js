@@ -3,13 +3,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const description = document.getElementById("description");
     const type = document.querySelector("select[name='type']");
     const saveButton = document.getElementById("save-button");
+    const action = document.getElementById("action_question").value;
 
-    const minTitle = 5;
-    const maxTitle = 100;
-    const minDesc = 10;
-    const maxDesc = 300;
+
+    const minTitle = 3;
+    const maxTitle = 60;
+    const minDesc = 3;
     const formId = document.querySelector("input[name='id_form']").value;
-    const questionId = document.querySelector("input[name='question']").value;
+    const questionId = action === "edit_question"
+        ? document.querySelector("input[name='question']").value
+        : null;
 
     const state = {
         titleValid: false,
@@ -27,12 +30,13 @@ document.addEventListener("DOMContentLoaded", () => {
         input.classList.add("is-valid");
     };
 
-    const markInvalid = (input, msg, errorSelector) => {
+
+    const markInvalid = (input, message, selector) => {
         input.classList.remove("is-valid");
         input.classList.add("is-invalid");
-        const errorDiv = document.querySelector(errorSelector);
+        const errorDiv = document.querySelector(selector);
         if (errorDiv) {
-            errorDiv.innerHTML = `<ul class="text-danger"><li>${msg}</li></ul>`;
+            errorDiv.innerHTML = `<div>${message}</div>`;
         }
     };
 
@@ -49,6 +53,25 @@ document.addEventListener("DOMContentLoaded", () => {
         const descValue = description.value.trim();
         const typeValue = type.value;
 
+        if (titleValue.length < minTitle || titleValue.length > maxTitle) {
+            markInvalid(title, ["Title length must be between 3 and 60."], ".errors_title");
+
+            state.titleValid = false;
+        } else {
+            markValid(title);
+            clearError(title, ".errors_title");
+            state.titleValid = true;
+        }
+
+        if (descValue !== "" && descValue.length < minDesc) {
+            markInvalid(description, ["Description must be at least 3 characters long."], ".errors_description");
+            state.descValid = false;
+        } else {
+            markValid(description);
+            clearError(description, ".error_description");
+            state.descValid = true;
+        }
+
         fetch('http://localhost/prwb_2425_g03/question/validate_question', {
             method: 'POST',
             headers: {
@@ -59,7 +82,8 @@ document.addEventListener("DOMContentLoaded", () => {
                 form_id: formId,
                 question_id: questionId,
                 type: typeValue,
-                description: descValue
+                description: descValue,
+                action_question: action
             })
         })
             .then(res => res.json())
@@ -67,10 +91,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (data.titleErrors.length > 0) {
                     markInvalid(title, data.titleErrors.join("<br>"), ".errors_title");
                     state.titleValid = false;
-                } else {
-                    markValid(title);
-                    clearError(title, ".errors_title");
-                    state.titleValid = true;
                 }
 
                 if (data.typeError) {
@@ -83,18 +103,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 if (data.descriptionError) {
-                    markInvalid(description, data.descriptionError, ".errors_description");
+                    markInvalid(description, data.descriptionError, ".error_description");
                     state.descValid = false;
                 } else {
                     markValid(description);
-                    clearError(description, ".errors_description");
+                    clearError(description, ".error_description");
                     state.descValid = true;
                 }
 
                 updateSaveButton();
             });
     };
-
 
     title.addEventListener("input", validateAll);
     description.addEventListener("input", validateAll);

@@ -114,8 +114,8 @@
 
                         </div>
                         <div class="mt-4">
-                            <form action="form/edit_instance" method="post">
-                                <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                            <form action="instance/edit_instance" method="post">
+                                <input type="hidden" name="id_form" value="<?= $form->id ?>">
 
                                 <?php if(!empty($questions)): ?>
                                 <button type="submit" name="open" class="btn btn-primary">Open</button>

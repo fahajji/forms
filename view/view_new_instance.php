@@ -12,7 +12,7 @@
     </head> 
     <header>
         <div class="position-relative" style="border-bottom: 1px solid grey;">
-            <form action="form/edit_instance" method="post">
+            <form action="instance/edit_instance" method="post">
                 <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>"> 
                 <input type="hidden" name="idx" value="<?= htmlspecialchars($idx, ENT_QUOTES) ?>">
                 <input type="hidden" name="question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">

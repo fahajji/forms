@@ -31,7 +31,7 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2">
-                <form action="form/instances" method="post">
+                <form action="instance/instances" method="post">
                     <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
                     <?php foreach ($selected_instances as $instance_id): ?>
                          <input type="hidden" name="selected_instances[]" value="<?=$instance_id?>">

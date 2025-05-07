@@ -10,6 +10,7 @@ class ControllerShare extends Controller {
         
     }
 
+    //Gestion de l'affichage de la paage de partage
     public function share() : void {
         $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
@@ -20,24 +21,27 @@ class ControllerShare extends Controller {
             (new View("manage_shares"))->show(["form" => $form, "users" => $users, "all_accesses" => $all_accesses]);
         }
     }
+
+        //Gestion du switch et de la suppression d'un partage
         public function manage_shares() : void {
             $user = $this->get_user_or_redirect();
             if(isset($_POST['switch'])) {
                 $id_user = $_POST['switch'];
                 $id_form = $_POST['id_form'];
                 User_form_accesses::update($id_user, $id_form);
-                $this->redirect("form", "share", $id_form);
+                $this->redirect("share", "share", $id_form);
             }
 
             if(isset($_POST['remove'])) {
                 $id_user = $_POST['remove'];
                 $id_form = $_POST['id_form'];
                 User_form_accesses::delete_by_user_and_form($id_user, $id_form);
-                $this->redirect("form", "share", $id_form);
+                $this->redirect("share", "share", $id_form);
                 
             }  
         }
 
+        //Gestion de l'ajout d'un partage
         public function add_share() : void {
             $user = $this->get_user_or_redirect();
             if(isset($_POST['add'])) {
@@ -45,7 +49,7 @@ class ControllerShare extends Controller {
                 $access_type = $_POST['permission'];
                 $id_form = $_POST['id_form'];
                 User_form_accesses::persist($id_user, $id_form, $access_type);
-                $this->redirect("form", "share", $id_form);
+                $this->redirect("share", "share", $id_form);
             }
         }
     }

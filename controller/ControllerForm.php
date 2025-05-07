@@ -283,20 +283,7 @@ class ControllerForm extends Controller {
         }
     }
 
-    private function redirect_instance(int $direction): void {
-        if (isset($_GET["param1"], $_GET["param2"], $_GET["param3"])) {
-            $id_instance = $_GET["param1"];
-            $order = (int)$_GET["param2"] + $direction;
-            $previous_page = $_GET["param3"];
-            $this->redirect("form", "instance", $id_instance, $order, $previous_page);
-        }
-    }
-    public function next(): void {
-        $this->redirect_instance(+1);
-    }
-    public function previous(): void {
-        $this->redirect_instance(-1);
-    }
+
 
 
     public function back() : void {

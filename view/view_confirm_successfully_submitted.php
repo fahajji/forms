@@ -26,7 +26,7 @@
             <br />
 
             <div class="d-flex justify-content-end gap-2">
-                <form action="form/edit_instance" method="post">
+                <form action="instance/edit_instance" method="post">
                     <input type="hidden" name="instance" value="<?= htmlspecialchars($id_instance, ENT_QUOTES) ?>">
                     <button type="submit" name="ok_successfully" class="btn btn-primary">Ok</button>
                 </form>
