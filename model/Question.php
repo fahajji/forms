@@ -9,10 +9,19 @@ class Question extends Model {
 
     }
 
+    public static function validate_title_js($title, $id_question, $id_form) : string {
+        $error = '';
+        $question = self::get_question_by_title_and_form($title, $id_form);
+        if($question != false && $question->id != $id_question) {
+            $error = "Title is not available.";
+        }
+        return $error;
+    }
+
     public function validate_title() : array {
         $errors = [];
-        $question = self::get_questions_by_title_and_form($this->title, $this->form);
-        if($question != false) {
+        $question = self::get_question_by_title_and_form($this->title, $this->form);
+        if($question != false && $question->id != $this->id) {
             $errors[] = "A question with the same title already exists in the form.";
         }
         if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
@@ -70,7 +79,7 @@ class Question extends Model {
         }
     }
 
-    public static function get_questions_by_title_and_form(string $title, int $id_form) : Question|false {
+    public static function get_question_by_title_and_form(string $title, int $id_form) : Question|false {
         $query = self::execute("SELECT * FROM questions WHERE title = :title AND form = :form", ["title" => $title, "form" => $id_form]);
         $row = $query->fetch();
         if($query->rowCount() == 0) {

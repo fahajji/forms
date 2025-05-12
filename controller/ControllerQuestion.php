@@ -159,11 +159,19 @@ class ControllerQuestion extends Controller {
             return;
         }
 
+        $title = $data['title'] ?? '';
+        $id_form = $data['form_id'] ?? null;
+        $id_question = $data['question_id'] ?? null;
 
+        $error_title = Question::validate_title_js($title, $id_question, $id_form);
 
+        $response = [];
 
+        if (!empty($error_title)) {
+            $response['titleErrors'] = [$error_title];
+        }
 
-
+        echo json_encode($response);
     }
 
 }

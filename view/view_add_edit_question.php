@@ -37,6 +37,7 @@
         <label for="title" class="form-label">Title</label>
         <input id="title" name="title" class="bg-dark form-control text-white
                         <?php if (!empty($errors_title)): ?>is-invalid
+                        <?php elseif(!empty($title) && empty($errors_title)): ?>is-valid
                         <?php endif; ?>"
                value="<?= $title ?>">
 
@@ -55,7 +56,11 @@
 
     <div class="mb-3">
         <label for="description" class="form-label">Description</label>
-        <textarea id="description" name="description" class="bg-dark form-control text-white <?= !empty($error_description) ? 'is-invalid' : 'is-valid' ?>" rows="7"><?= $description != null ? $description : ''  ?></textarea>
+        <textarea id="description" name="description" class="bg-dark form-control text-white
+                        <?php if (!empty($error_description)): ?>is-invalid
+                        <?php elseif(!empty($title) && empty($error_description)): ?>is-valid
+                        <?php endif; ?>"
+                        rows="7"><?= $description != null ? $description : ''  ?></textarea>
 
         <div class="error_description">
             <?php if(!empty($error_description)): ?>
@@ -70,8 +75,10 @@
 
         <label class="bg-dark form-label">Type:</label><br />
         <select class="bg-dark text-white form-control
-                            <?= !empty($error_type) ? 'is-invalid' : '' ?>"
-                name="type" style="width: 100%;">
+                        <?php if (!empty($error_type)): ?>is-invalid
+                        <?php elseif(!empty($type) && empty($error_type)): ?>is-valid
+                        <?php endif; ?>"
+                        name="type" style="width: 100%;">
 
             <option value="">-- Select a type -- </option>
             <option value="short" <?= $type === 'short' ? 'selected' : '' ?>>Short text</option>
