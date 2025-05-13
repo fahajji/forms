@@ -25,6 +25,16 @@ INSERT INTO `answers` VALUES (3,39,'cat'),(4,39,'dog'),(5,39,'pony'),(6,39,'dog'
 UNLOCK TABLES;
 
 --
+-- Dumping data for table `form_colors`
+--
+
+LOCK TABLES `form_colors` WRITE;
+/*!40000 ALTER TABLE `form_colors` DISABLE KEYS */;
+INSERT INTO `form_colors` VALUES (1,'blue'),(15,'blue'),(16,'blue'),(16,'red');
+/*!40000 ALTER TABLE `form_colors` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Dumping data for table `forms`
 --
 
@@ -82,4 +92,4 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
--- Dump completed on 2024-11-15 17:57:29
+-- Dump completed on 2025-04-15 10:35:28

@@ -9,6 +9,7 @@ require_once 'model/Question.php';
 require_once 'model/Role.php';
 require_once 'model/Type_question.php';
 require_once 'model/Form.php';
+require_once 'model/Form_colors.php';
 
 
 
@@ -21,8 +22,8 @@ class ControllerForm extends Controller {
 
     public function forms(): void {
         $user = $this->get_user_or_redirect();
+        $blue = ''; $green = ''; $red = ''; $yellow = '';
         $query = $_POST['search'] ?? '';
-
 
         if (!empty($query)) {
             $forms = Form::filtered_forms($query, $user);
@@ -40,7 +41,6 @@ class ControllerForm extends Controller {
             $forms = Form::get_forms($user->id);
         }
 
-
         if (isset($_POST['search'])) {
             $forms = Form::filtered_forms($query, $user);
             header('Content-Type: application/json');
@@ -48,19 +48,46 @@ class ControllerForm extends Controller {
             return;
         }
 
-        (new View("forms"))->show(["forms" => $forms, "user" => $user]);
+        $forms_colors = Form_colors::get_all_forms_with_colors();
+
+        (new View("forms"))->show(["forms" => $forms, "user" => $user,
+            "forms_colors" => $forms_colors, "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow]);
     }
 
-    private function show_add_edit_form() : void {
+    public function forms_colors(): void {
+        $user = $this->get_user_or_redirect();
+        $blue = ''; $green = ''; $red = ''; $yellow = '';
+        $colors = [];
+        if (isset($_POST['search'])) {
+            if (isset($_POST['blue'])) {
+                $colors[] = 'blue';
+                $blue = 1;
+            }
 
-        (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "description" => $description,
-            "errors_title" => $errors_title, "is_public" => $is_public, "error_description" => $error_description,
-            $error_description, "action_form" => $action_form]);
+            if (isset($_POST['green'])) {
+                $colors[] = 'green';
+                $green = 1;
+            }
 
-        (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "owner" => $owner,
-            "description" => $description, "is_public" => $is_public, "errors_title" => $errors_title,
-            "error_description" =>  $error_description, "action_form" => $action_form]);
+            if (isset($_POST['red'])) {
+                $colors[] = 'red';
+                $red = 1;
+            }
 
+            if (isset($_POST['yellow'])) {
+                $colors[] = 'yellow';
+                $yellow = 1;
+            }
+        }
+
+        if (empty($colors)) {
+            $this->redirect("form", "forms");
+        }
+
+        $forms = Form_colors::get_forms_by_colors($colors);
+        $forms_colors = Form_colors::get_all_forms_with_colors();
+        (new View("forms"))->show(["forms" => $forms, "user" => $user,
+            "forms_colors" => $forms_colors, "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow]);
     }
 
 
