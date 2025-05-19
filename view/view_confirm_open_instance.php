@@ -26,17 +26,20 @@
                 <br /><br />
             </div>
 
-            <div class="d-flex justify-content-center gap-2">
-                <form action="instance/edit_instance" method="post">
-                    <input type="hidden" name="id_form" value="<?= $id_form ?>">
-                    <button type="submit" name="confirm" value="view" class="btn btn-success btn-sm">View submission</button>
-                    <button type="submit" name="confirm" value="submit" class="btn btn-danger btn-sm">Submit again</button>
-                    <button type="submit" name="confirm" value="no" class="btn btn-secondary btn-sm">Cancel</button>
-                </form>
-            </div>  
+             <div class="d-flex justify-content-center gap-2">
+                 <form action="instance/view_submission/<?=$id_form?>" method="get">
+                     <button type="submit" name="confirm" value="view" class="btn btn-success btn-sm">View submission</button>
+                 </form>
+                 <form action="instance/submit_again/<?=$id_form?>" method="get">
+                     <button type="submit" name="confirm" value="submit" class="btn btn-danger btn-sm">Submit again</button>
+                 </form>
+                 <form action="form/forms" method="get">
+                     <button type="submit" name="confirm" value="no" class="btn btn-secondary btn-sm">Cancel</button>
+                 </form>
+             </div>
 
-                            
-            
-        </div>
+
+
+         </div>
     </body>
 </html>

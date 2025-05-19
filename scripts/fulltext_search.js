@@ -23,10 +23,10 @@ $(document).ready(function () {
 
                 let buttonsHtml = '';
                 if (form.can_open) {
-                    buttonsHtml += `<button type="submit" name="open" class="btn btn-primary me-2" data-action="form/edit_instance">Open</button>`;
+                    buttonsHtml += `<button type="submit" name="open" class="btn btn-primary me-2" data-action="instance/open">Open</button>`;
                 }
                 if (form.can_manage) {
-                    buttonsHtml += `<button type="submit" name="manage" class="btn btn-outline-primary" data-action="form/edit_instance">Manage</button>`;
+                    buttonsHtml += `<button type="submit" name="manage" class="btn btn-outline-primary" data-action="instance/manage">Manage</button>`;
                 }
 
                 const formHtml = `

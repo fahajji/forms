@@ -159,21 +159,22 @@
 
                         </div>
                         <div class="mt-4">
-                            <form action="instance/edit_instance" method="post">
-                                <input type="hidden" name="id_form" value="<?= $form->id ?>">
-
-                                <?php if(!empty($questions)): ?>
-                                <button type="submit" name="open" class="btn btn-primary">Open</button>
-                                        <?php if($form->owner == $user->id ||
-                                            User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>
-                                                <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>
-                                        <?php endif; ?>
-
-                                <?php elseif($form->owner == $user->id ||
-                                            User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>
-                                    <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>
+                            <div class="d-flex gap-2"> <!-- Flex container pour aligner les formulaires -->
+                                <?php if (!empty($questions)): ?>
+                                    <form action="instance/open/<?= $form->id ?>" method="get">
+                                        <button type="submit" name="open" class="btn btn-primary">Open</button>
+                                    </form>
                                 <?php endif; ?>
-                            </form>
+
+                                <?php if (
+                                    $form->owner == $user->id ||
+                                    User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) === "editor"
+                                ): ?>
+                                    <form action="instance/manage/<?= $form->id ?>" method="get">
+                                        <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </div>
                 <?php endforeach; ?>

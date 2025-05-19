@@ -71,6 +71,62 @@ class ControllerInstance extends Controller {
         (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
     }
 
+
+    public function open() : void {
+        $user = $this->get_user_or_redirect();
+        if(isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
+            $last_instance = Instance::get_last_instance_by_form($id_form);
+            $last_instance_not_completed = Instance::get_last_instance_not_completed($id_form, $user->id);
+            $questions = Question::get_questions_by_id_form($id_form);
+            if($last_instance_not_completed != NULL) {
+                if(!empty($questions)) {
+                    $this->redirect("instance", "new_instance", $last_instance_not_completed->id, 1);
+                }
+            }
+
+            if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
+                (new View("confirm_open_instance"))->show(["id_form" => $id_form]);
+            } else {
+                $datetime = date("Y-m-d H:i:s");
+                $instance = new Instance($id_form, $user->id, $datetime, NULL);
+                $instance->persist();
+                $idx = 1;
+                $this->redirect("instance", "new_instance", $instance->id, $idx);
+            }
+        }
+    }
+
+    public function manage () : void {
+        $user = $this->get_user_or_redirect();
+        if(isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
+            $this->redirect("form", "manage", $id_form);
+        }
+    }
+
+    public function view_submission() : void {
+        $user = $this->get_user_or_redirect();
+        if(isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
+            $instance = Instance::get_last_instance_by_form($id_form);
+            $previous_page = "forms";
+            $this->redirect("instance", "instance", $instance->id, $previous_page);
+        }
+    }
+
+    public function submit_again() : void {
+        $user = $this->get_user_or_redirect();
+        if(isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
+            $datetime = date("Y-m-d H:i:s");
+            $instance = new Instance($id_form, $user->id, $datetime, NULL);
+            $instance->persist();
+            $idx = 1;
+            $this->redirect("instance", "new_instance", $instance->id, $idx);
+        }
+    }
+
     public function edit_instance() : void {
         $user = $this->get_user_or_redirect();
 
@@ -89,53 +145,6 @@ class ControllerInstance extends Controller {
             }
         }
 
-        if(isset($_POST['manage'])) {
-            $id_form = $_POST['id_form'];
-            $this->redirect("form", "form", $id_form);
-        }
-
-        if(isset($_POST['open'])) {
-            $id_form = $_POST['id_form'];
-            $last_instance = Instance::get_last_instance_by_form($id_form);
-            $last_instance_not_completed = Instance::get_last_instance_not_completed($id_form, $user->id);
-            $questions =Question::get_questions_by_id_form($id_form);
-            if($last_instance_not_completed != NULL) {
-                if(!empty($questions)) {
-                    $this->redirect("instance", "new_instance", $last_instance_not_completed->id, 1);
-                }
-            }
-
-            if($user->role != Role::GUEST->value && $last_instance->completed != NULL) {
-                (new View("confirm_open_instance"))->show(["id_form" => $id_form]);
-            } else {
-                $datetime = date("Y-m-d H:i:s");
-                $instance = new Instance($id_form, $user->id, $datetime, NULL);
-                $instance->persist();
-                $idx = 1;
-                $this->redirect("instance", "new_instance", $instance->id, $idx);
-            }
-        }
-
-        if(isset($_POST['confirm'])) {
-            $id_form = $_POST['id_form'];
-            if($_POST['confirm'] === 'submit') {
-                $datetime = date("Y-m-d H:i:s");
-                $instance = new Instance($id_form, $user->id, $datetime, NULL);
-                $instance->persist();
-                $idx = 1;
-                $this->redirect("instance", "new_instance", $instance->id, $idx);
-            }
-
-            if($_POST['confirm'] === 'view') {
-                $instance = Instance::get_last_instance_by_form($id_form);
-                $previous_page = "forms";
-                $this->redirect("instance", "instance", $instance->id, $previous_page);
-            }
-
-            if($_POST['confirm'] === 'no') {
-                $this->redirect("form", "forms");
-            }
-        }
 
         if(isset($_POST['next']) || isset($_POST['previous'])) {
             $id_instance = $_POST['instance'];

@@ -256,7 +256,7 @@ class ControllerForm extends Controller {
         echo "erreur";
     }
 
-    public function form() : void {
+    public function manage() : void {
         $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
