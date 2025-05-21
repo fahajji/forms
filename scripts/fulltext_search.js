@@ -22,12 +22,14 @@ $(document).ready(function () {
                 }
 
                 let buttonsHtml = '';
+
                 if (form.can_open) {
-                    buttonsHtml += `<button type="submit" name="open" class="btn btn-primary me-2" data-action="instance/open">Open</button>`;
+                    buttonsHtml += `<a href="instance/open/${form.id}/${form.encoded}" class="btn btn-primary me-2">Open</a>`;
                 }
                 if (form.can_manage) {
-                    buttonsHtml += `<button type="submit" name="manage" class="btn btn-outline-primary" data-action="instance/manage">Manage</button>`;
+                    buttonsHtml += `<a href="instance/manage/${form.id}/${form.encoded}" class="btn btn-outline-primary">Manage</a>`;
                 }
+
 
                 const formHtml = `
                     <div class="form-container p-4 text-white rounded mt-3" style="background-color:#292126; border: 1px solid grey;">
@@ -73,7 +75,7 @@ $(document).ready(function () {
                     alert('Erreur lors du rechargement des formulaires.');
                 }
             });
-    } else {
+        } else {
             $.ajax({
                 url: 'http://localhost/prwb_2425_g03/form/forms',
                 method: 'POST',

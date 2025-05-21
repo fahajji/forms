@@ -10,6 +10,7 @@ require_once 'model/Role.php';
 require_once 'model/Type_question.php';
 require_once 'model/Form.php';
 require_once 'model/Form_colors.php';
+require_once 'utils/UrlHelper.php';
 
 
 
@@ -120,7 +121,6 @@ class ControllerForm extends Controller {
 
         (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "owner" => $owner, "description" => $description, "is_public" => $is_public,
             "errors_title" => $errors_title, "error_description" =>  $error_description, "action_form" => $action_form]);
-
     }
 
 
@@ -293,27 +293,19 @@ class ControllerForm extends Controller {
             $id_form = $_GET["param1"];
             $form_trash = Form::get_form_by_id($id_form);
             (new View("confirm_delete_form"))->show(["id_form" => $id_form, "form_trash" => $form_trash]);
-            return;
-        }
-
-        if(isset($_POST['confirm'])) {
-            if ($_POST['confirm'] === 'delete') {
-                $id_form = $_POST['form_trash'];
-                $form_trash = Form::get_form_by_id($id_form);
-                $form_trash->delete();
-                $this->redirect("form", "forms");
-
-            } if($_POST['confirm'] === "cancel") {
-                $id_form = $_POST['form_trash'];
-                $this->redirect("form", "form", $id_form);
-            }
         }
     }
 
+    public function delete_form() : void {
+        if(isset($_GET['param1'])) {
+            $id_form = $_POST['param1'];
+            $form_trash = Form::get_form_by_id($id_form);
+            $form_trash->delete();
+            $this->redirect("form", "forms");
+        }
+    }
 
-
-
-    public function back() : void {
+        public function back() : void {
         if (isset($_GET["param1"]) && isset($_GET["param2"])) {
             $previous_page = $_GET["param1"];
             $form_id =  $_GET["param2"];

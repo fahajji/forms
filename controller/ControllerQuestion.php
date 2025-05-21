@@ -40,7 +40,7 @@ class ControllerQuestion extends Controller {
 
             if(empty($errors_title) && (!$error_type) && empty($error_description)) {
                 $question->persist();
-                $this->redirect("form", "form", $id_form);
+                $this->redirect("form", "manage", $id_form);
             }
         }
 
@@ -84,7 +84,7 @@ class ControllerQuestion extends Controller {
 
             if(empty($errors_title) && (!$error_type) && empty($error_description)) {
                 $question->persist();
-                $this->redirect("form", "form", $id_form);
+                $this->redirect("form", "manage", $id_form);
             }
         }
 
@@ -139,11 +139,11 @@ class ControllerQuestion extends Controller {
                 $id_form = $_POST['form'];
             if ($_POST['confirm'] === 'delete') {
                 Question::delete_question_by_idx_and_id_form($id_question, $id_form);
-                $this->redirect("form", "form", $id_form);  
+                $this->redirect("form", "manage", $id_form);
             } 
             
             if($_POST['confirm'] === "cancel") {
-                $this->redirect("form", "form", $id_form);
+                $this->redirect("form", "manage", $id_form);
             }
         }
     }

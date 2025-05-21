@@ -30,10 +30,11 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2">
-                <form action="form/confirm_delete_form" method="post">
-                    <input type="hidden" name="form_trash" value="<?= htmlspecialchars($form_trash->id, ENT_QUOTES) ?>">
-                    
-                    <button type="submit" name="confirm" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>    
+                <input type="hidden" name="form_trash" value="<?= htmlspecialchars($form_trash->id, ENT_QUOTES) ?>">
+                <form action="form/manage/<?=$form_trash->id?>" method="get">
+                    <button type="submit" name="confirm" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>
+                </form>
+                <form action="form/delete_form/<?=$form_trash->id?>" method="post">
                     <button type="submit" name="confirm" value="delete" class="btn btn-danger btn-sm">Delete</button>
                 </form>
             </div>  

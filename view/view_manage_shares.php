@@ -14,7 +14,7 @@
         <div class="py-4 position-relative" style="border-bottom: 1px solid grey;">
         
             <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
-                <a href="form/form/<?=$form->id?>">
+                <a href="form/manage/<?=$form->id?>">
                     <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;">    
                         <span class="text-primary material-symbols-outlined">arrow_back</span>
                     </button>

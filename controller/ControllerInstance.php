@@ -305,20 +305,14 @@ class ControllerInstance extends Controller {
         if (isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
             (new view("confirm_delete_instances"))->show(["id_form" => $id_form]);
-            return;
         }
+    }
 
-        if (isset($_POST['confirm'])) {
-            if ($_POST['confirm'] == 'yes') {
-                $id_form = $_POST['form'];
-                Instance::delete_instances_by_form($id_form);
-                $this->redirect("form", "form", $id_form);
-
-            }
-            if ($_POST['confirm'] == 'no') {
-                $id_form = $_POST['form'];
-                $this->redirect("form", "form", $id_form);
-            }
+    public function delete_instance() : void {
+        if (isset($_GET['param1'])) {
+            $id_form = $_GET['param1'];
+            Instance::delete_instances_by_form($id_form);
+            $this->redirect("form", "manage", $id_form);
         }
     }
 

@@ -26,9 +26,10 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2">
-                <form action="instance/confirm_delete_instances" method="post">
-                    <input type="hidden" name="form" value="<?= htmlspecialchars($id_form, ENT_QUOTES) ?>">
+                <form action="instance/delete_instances/<?=$id_form?>" method="post">
                     <button type="submit" name="confirm" value="yes" class="btn btn-danger btn-sm">Yes</button>
+                </form>
+                <form action="form/manage/<?=$id_form?>" method="get">
                     <button type="submit" name="confirm" value="no" class="btn btn-secondary btn-sm">No</button>
                 </form>
             </div>

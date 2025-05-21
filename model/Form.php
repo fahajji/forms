@@ -4,6 +4,7 @@ require_once "framework/Model.php";
 require_once 'model/User.php';
 require_once 'model/Question.php';
 require_once 'model/Instance.php';
+require_once 'utils/UrlHelper.php';
 
 class Form extends Model {
     public function __construct(public string $title, public int $owner, public bool $is_public, public ?string $description = NULL, public ?int $id = NULL) {
@@ -153,6 +154,7 @@ class Form extends Model {
             foreach ($questions as $q) {
                 $haystack .= ' ' . strtolower($q->title ?? '') . ' ' . strtolower($q->description ?? '');
             }
+            $search_state = UrlHelper::url_safe_encode($forms);
 
             if ($query === '' || str_contains($haystack, $query)) {
                 $instance = Instance::get_last_instance_by_form($form->id);
@@ -167,6 +169,7 @@ class Form extends Model {
                     'completed_in_words' => $instance ? $instance->completed_in_words() : null,
                     'can_manage' => $user ? $form->can_be_managed_by($user) : false,
                     'can_open' => $form->can_open(),
+                    'encoded' => $search_state,
                 ];
             }
         }
