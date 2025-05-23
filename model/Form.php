@@ -138,44 +138,54 @@ class Form extends Model {
         }
     }
 
-    public static function filtered_forms(string $query, ?User $user = null): array {
-        $query = trim(strtolower($query));
-        $forms = [];
+    public static function filtered_form_objects(string $query, ?User $user = null): array {
+        $ids = self::get_filtered_forms_raw($query, $user);
+        return array_map(fn($id) => Form::get_form_by_id($id), $ids);
+    }
 
-        $all_forms = ($user === null || $user->role === "guest")
+    public static function filtered_forms(string $query, ?User $user = null): array {
+        $ids = self::get_filtered_forms_raw($query, $user);
+        $result = [];
+        foreach ($ids as $id) {
+            $form = Form::get_form_by_id($id);
+            $owner = User::get_user_by_id($form->owner);
+            $instance = Instance::get_last_instance_by_form($form->id);
+            $result[] = [
+                'id' => $form->id,
+                'title' => $form->title,
+                'owner' => $form->owner,
+                'is_public' => $form->is_public,
+                'description' => $form->description,
+                'fullname' => $owner->full_name ?? '',
+                'started_in_words' => $instance?->started_in_words(),
+                'completed_in_words' => $instance?->completed_in_words(),
+                'can_manage' => $user ? $form->can_be_managed_by($user) : false,
+                'can_open' => $form->can_open(),
+            ];
+        }
+        return $result;
+    }
+
+    private static function get_filtered_forms_raw(string $query, ?User $user = null): array {
+        $query = trim(strtolower($query));
+        $forms = ($user === null || $user->role === "guest")
             ? self::get_public_forms()
             : self::get_forms($user->id);
 
-        foreach ($all_forms as $form) {
+        $filtered_ids = [];
+        foreach ($forms as $form) {
             $owner = User::get_user_by_id($form->owner);
             $questions = Question::get_questions_by_id_form($form->id);
-
             $haystack = strtolower($form->title . ' ' . $form->description . ' ' . $owner->full_name);
             foreach ($questions as $q) {
                 $haystack .= ' ' . strtolower($q->title ?? '') . ' ' . strtolower($q->description ?? '');
             }
-            $search_state = UrlHelper::url_safe_encode($forms);
-
             if ($query === '' || str_contains($haystack, $query)) {
-                $instance = Instance::get_last_instance_by_form($form->id);
-                $forms[] = [
-                    'id' => $form->id,
-                    'title' => $form->title,
-                    'owner' => $form->owner,
-                    'is_public' => $form->is_public,
-                    'description' => $form->description,
-                    'owner_fullname' => $owner->full_name ?? '',
-                    'started_in_words' => $instance ? $instance->started_in_words() : null,
-                    'completed_in_words' => $instance ? $instance->completed_in_words() : null,
-                    'can_manage' => $user ? $form->can_be_managed_by($user) : false,
-                    'can_open' => $form->can_open(),
-                    'encoded' => $search_state,
-                ];
+                $filtered_ids[] = $form->id;
             }
         }
 
-        usort($forms, fn($a, $b) => strcmp(strtolower($a['title']), strtolower($b['title'])));
-        return $forms;
+        return $filtered_ids;
     }
 
     public function can_be_managed_by(User $user): bool {

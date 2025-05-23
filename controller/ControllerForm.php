@@ -24,36 +24,43 @@ class ControllerForm extends Controller {
     public function forms(): void {
         $user = $this->get_user_or_redirect();
         $blue = ''; $green = ''; $red = ''; $yellow = '';
-        $query = $_POST['search'] ?? '';
 
-        if (!empty($query)) {
-            $forms = Form::filtered_forms($query, $user);
+        if (isset($_GET['param1'])) {
+            $save_search = $_GET['param1'];
+            $save_search_decode = UrlHelper::url_safe_decode($save_search);
+            $forms = Form::filtered_form_objects($save_search_decode);
 
-            if (isset($_POST['search'])) {
-                header('Content-Type: application/json');
-                echo json_encode($forms);
-                return;
-            }
-        }
+            $forms_colors = Form_colors::get_all_forms_with_colors();
 
-        if ($user->role == "guest") {
-            $forms = Form::get_public_forms();
-        } else {
-            $forms = Form::get_forms($user->id);
-        }
-
-        if (isset($_POST['search'])) {
-            $forms = Form::filtered_forms($query, $user);
-            header('Content-Type: application/json');
-            echo json_encode($forms);
+            (new View("forms"))->show(["forms" => $forms, "user" => $user, "forms_colors" => $forms_colors,
+                "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow]);
             return;
         }
 
+        if (isset($_POST['search'])) {
+            $query = trim($_POST['search']);
+            $forms = Form::filtered_forms($query, $user);
+
+            $response = [
+                'forms' => $forms,
+                'encoded' => UrlHelper::url_safe_encode($query)
+            ];
+
+            header('Content-Type: application/json');
+            echo json_encode($response);
+            return;
+        }
+
+        $forms = ($user->role === "guest")
+            ? Form::get_public_forms()
+            : Form::get_forms($user->id);
+
         $forms_colors = Form_colors::get_all_forms_with_colors();
 
-        (new View("forms"))->show(["forms" => $forms, "user" => $user,
-            "forms_colors" => $forms_colors, "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow]);
+        (new View("forms"))->show(["forms" => $forms, "user" => $user, "forms_colors" => $forms_colors,
+            "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow]);
     }
+
 
     public function forms_colors(): void {
         $user = $this->get_user_or_redirect();
@@ -260,15 +267,16 @@ class ControllerForm extends Controller {
         $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
+            $encoded = $_GET['param2'] ?? '';
             $form = Form::get_form_by_id($id_form);
             $questions = Question::get_questions_by_id_form($form->id);
 
              //Formulaire read-only pour les formulaires faisant l'objet d'au moins une instance
             if(count(Instance::get_instances_by_form($id_form)) > 0) {
-                (new view("form_read_only"))->show(["form" => $form, "questions" => $questions]);
+                (new view("form_read_only"))->show(["form" => $form, "questions" => $questions, "encoded" => $encoded]);
                 return;
             }
-            (new view("form"))->show(["form" => $form, "questions" => $questions]);
+            (new view("form"))->show(["form" => $form, "questions" => $questions, "enocded" => $encoded]);
         }
 
         //gestion du changement d'ordre de l'affichage des questions

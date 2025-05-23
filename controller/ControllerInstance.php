@@ -101,7 +101,8 @@ class ControllerInstance extends Controller {
         $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
-            $this->redirect("form", "manage", $id_form);
+            $encoded = $_GET['param2'] ?? '';
+            $this->redirect("form", "manage", $id_form, $encoded);
         }
     }
 
