@@ -14,15 +14,15 @@
     </head> 
     <header>
         <div class="py-1 position-relative" style="border-bottom: 1px solid grey;">
-            <a href="form/forms/<?=$encoded?>">
-                <?=var_dump($encoded)?>
+            <a href="form/forms/<?=$save_search?>">
+                <?=var_dump($save_search)?>
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
                     <span class="text-rimary material-symbols-outlined">arrow_back</span>
                 </div>
             </a>
                 <div class="d-flex flex-row-reverse bd-highlight">
 
-                    <form action="form/analyze/<?=$form->id?>" method="get">
+                    <form action="form/analyze/<?=$form->id?>/<?=$save_search?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined"> query_stats</span>
@@ -30,17 +30,17 @@
                         </div>
                     </form>
 
-                    <a href = "share/share/<?=$form->id?>">   
+                    <form action = "share/share/<?=$form->id?>/<?=$save_search?>" method="get">
                         <input type="hidden" name="id_form" value="<?= $form->id ?>">
                         <div class="p-2 bd-highlight">
                             <button name="share" type="submit" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">share</span>
                             </button>
                         </div>
-                    </a> 
+                    </form>
                     
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion du formulaire  -->
-                    <form action="form/confirm_delete_form/<?=$form->id?>" method="get">
+                    <form action="form/confirm_delete_form/<?=$form->id?>/<?=$save_search?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">delete</span>
@@ -48,7 +48,7 @@
                         </div>
                     </form>
                     <!--  Formulaire renvoyant à la page de confirmation de suppresion des instances du formulaire  -->
-                    <form action="instance/confirm_delete_instances/<?=$form->id?>" method="get">
+                    <form action="instance/confirm_delete_instances/<?=$form->id?>/<?=$save_search?>" method="get">
                         <div class="p-2 bd-highlight">
                             <button type="submit" name="delete_instances" style="background: transparent; border: none; font-size: 1.5rem;"> 
                                 <span class="text-primary material-symbols-outlined">delete_history</span>
@@ -56,10 +56,9 @@
                         </div>
                     </form>
                         
-                    <form action="instance/instances" method="post">
-                    <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                    <form action="instance/list/<?=$form->id?>/<?=$save_search?>" method="get">
                         <div class="p-2 bd-highlight">
-                            <button type="submit" name="history" style="background: transparent; border: none; font-size: 1.5rem;"> 
+                            <button type="submit" name="history" style="background: transparent; border: none; font-size: 1.5rem;">
                                 <span class="text-primary material-symbols-outlined">history</span>
                             </button>
                         </div>
@@ -75,7 +74,7 @@
             <p>This form is intended to collect your administrative information.</p>
 
             <form action="form/confirm_public_form" method="post" id="toggle-form">
-                <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                <input type="hidden" name="id_form" value="<?=$form->id?>">
                 <div class="form-check form-switch" style="display: flex; align-items: center; justify-content: flex-start; margin: 0; padding: 0;">
                     <label class="form-check-label" style="margin-right: 0.5rem;"> Public : </label>
                     <button type="submit" name="is_public" style="background: transparent; border: none; cursor: pointer; 
@@ -103,8 +102,8 @@
                     <?php foreach ($questions as $question): ?>
 
                         <form action="form/form#anchor" method="post">
-                            <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
-                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                            <input type="hidden" name="idx" value="<?=$question->idx?>">
+                            <input type="hidden" name="form" value="<?=$form->id?>">
                           
                         
                             <div class="form-container p-4 text-white rounded mt-3" id="question-<?= $question->idx ?>" style="background-color:#292126; border: 1px solid grey;">
@@ -152,8 +151,8 @@
                                                 </a>
                                                 <!--  Formulaire renvoyant à la page de confirmation de suppresion de la question -->
                                                 <form action="question/confirm_delete_question" method="post">
-                                                    <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
-                                                    <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                                    <input type="hidden" name="idx" value="<?=$question->idx?>">
+                                                    <input type="hidden" name="form" value="<?=$form->id?>">
                                                     <button type="submit" name="trash" style="background: transparent; border: none; font-size: 1.5rem;">
                                                         <span class="text-primary material-symbols-outlined">delete</span>
                                                     </button>

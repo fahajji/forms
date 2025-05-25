@@ -13,7 +13,7 @@
     </head> 
     <header>
         <div class="py-3 position-relative" style="border-bottom: 1px solid grey;">
-                <a href="form/manage/<?=$form->id?>">
+                <a href="form/manage/<?=$form->id?>/<?=$save_search?>">
                     <button type="submit" style="background: transparent; border: none;">
                         <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
                             <span class="text-primary material-symbols-outlined">arrow_back</span>
@@ -26,8 +26,8 @@
         <div class="container-form bg-dark text-white">
             <h3 class="text-white p-3">Statistics of form "<?= $form->title ?>":</h3>
 
-            <form action="form/analyze_question" method="post">
-            <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+            <form action="form/analyze_question/<?=$form->id?>/<?=$save_search?>" method="get">
+            <input type="hidden" name="id_form" value="<?=$form->id?>">
                 <div class="input-group mb-3 p-3">
                     <select name="question_stat" class="bg-dark text-white form-control" style="border: 1px solid grey;" required>
                         <option value="">-Question-</option>

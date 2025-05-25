@@ -26,7 +26,7 @@ class ControllerForm extends Controller {
         $blue = ''; $green = ''; $red = ''; $yellow = '';
 
         if (isset($_GET['param1'])) {
-            $save_search = $_GET['param1'];
+            $save_search = $_GET['param1'] ?? '';
             $save_search_decode = UrlHelper::url_safe_decode($save_search);
             $forms = Form::filtered_form_objects($save_search_decode);
 
@@ -267,16 +267,16 @@ class ControllerForm extends Controller {
         $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
-            $encoded = $_GET['param2'] ?? '';
+            $save_search = $_GET['param2'] ?? '';
             $form = Form::get_form_by_id($id_form);
             $questions = Question::get_questions_by_id_form($form->id);
 
              //Formulaire read-only pour les formulaires faisant l'objet d'au moins une instance
             if(count(Instance::get_instances_by_form($id_form)) > 0) {
-                (new view("form_read_only"))->show(["form" => $form, "questions" => $questions, "encoded" => $encoded]);
+                (new view("form_read_only"))->show(["form" => $form, "questions" => $questions, "save_search" => $save_search]);
                 return;
             }
-            (new view("form"))->show(["form" => $form, "questions" => $questions, "enocded" => $encoded]);
+            (new view("form"))->show(["form" => $form, "questions" => $questions, "save_search" => $save_search]);
         }
 
         //gestion du changement d'ordre de l'affichage des questions
@@ -299,17 +299,20 @@ class ControllerForm extends Controller {
         $user = $this->get_user_or_redirect();
         if (isset($_GET["param1"])) {
             $id_form = $_GET["param1"];
+            $save_search = $_GET['param2'] ?? '';
             $form_trash = Form::get_form_by_id($id_form);
-            (new View("confirm_delete_form"))->show(["id_form" => $id_form, "form_trash" => $form_trash]);
+            (new View("confirm_delete_form"))->show(["id_form" => $id_form, "form_trash" => $form_trash,
+                "save_search" => $save_search]);
         }
     }
 
     public function delete_form() : void {
-        if(isset($_GET['param1'])) {
-            $id_form = $_POST['param1'];
+        if(isset($_POST['delete'])) {
+            $id_form = $_POST['form_trash'];
+            $save_search = $_POST['save_search'];
             $form_trash = Form::get_form_by_id($id_form);
             $form_trash->delete();
-            $this->redirect("form", "forms");
+            $this->redirect("form", "forms", $save_search);
         }
     }
 
@@ -328,10 +331,11 @@ class ControllerForm extends Controller {
     public function analyze() : void {
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
+            $save_search = $_GET['param2'] ?? '';
             $form = Form::get_form_by_id($id_form);
             $questions = Question::get_questions_by_id_form($id_form);
 
-            (new View("analyze"))->show(["form" => $form, "questions" => $questions]);
+            (new View("analyze"))->show(["form" => $form, "questions" => $questions, "save_search" => $save_search]);
         }
     }
 
@@ -345,7 +349,6 @@ class ControllerForm extends Controller {
             $answers = Answer::get_answers_by_question($question_stat->id);
 
             (new View("analyze"))->show(["question_stat" => $question_stat, "form" => $form, "answers" => $answers, "questions" => $questions]);
-            return;
         }
     }
 
