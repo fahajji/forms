@@ -14,13 +14,13 @@
 
        
         <div class="position-relative" style="border-bottom: 1px solid grey;">
-            <a href='<?=$previous_page === 'forms' ? 'form' : 'instance' ?>/<?=$previous_page?>/<?=$form->id?>'>
+            <form action="<?= $previous_page === 'forms' ? "form/forms/$save_search" : "instance/list/$form->id/$save_search" ?>">
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -3px;">
                     <button name="back" type="submit" style="background: transparent; border: none;">
                         <span class="fs-3 text-primary material-symbols-outlined">arrow_back</span>
                     </button>
                 </div> 
-            </a>
+            </form>
 
             <div class="d-flex flex-row-reverse bd-highlight">
                 <?php if($order != $count): ?>

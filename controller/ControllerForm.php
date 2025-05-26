@@ -23,6 +23,7 @@ class ControllerForm extends Controller {
 
     public function forms(): void {
         $user = $this->get_user_or_redirect();
+        $save_search = '';
         $blue = ''; $green = ''; $red = ''; $yellow = '';
 
         if (isset($_GET['param1'])) {
@@ -33,7 +34,7 @@ class ControllerForm extends Controller {
             $forms_colors = Form_colors::get_all_forms_with_colors();
 
             (new View("forms"))->show(["forms" => $forms, "user" => $user, "forms_colors" => $forms_colors,
-                "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow]);
+                "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow, "save_search" => $save_search]);
             return;
         }
 
@@ -58,7 +59,7 @@ class ControllerForm extends Controller {
         $forms_colors = Form_colors::get_all_forms_with_colors();
 
         (new View("forms"))->show(["forms" => $forms, "user" => $user, "forms_colors" => $forms_colors,
-            "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow]);
+            "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow, "save_search" => $save_search]);
     }
 
 
@@ -343,12 +344,14 @@ class ControllerForm extends Controller {
         if(isset($_POST["id_form"]) && isset($_POST["question_stat"])) {
             $id_form = $_POST["id_form"];
             $id_question = $_POST["question_stat"];
+            $save_search = $_POST["save_search"] ?? '';
             $question_stat = Question::get_question_by_id($id_question);
             $form = Form::get_form_by_id($id_form);
             $questions = Question::get_questions_by_id_form($id_form);
             $answers = Answer::get_answers_by_question($question_stat->id);
 
-            (new View("analyze"))->show(["question_stat" => $question_stat, "form" => $form, "answers" => $answers, "questions" => $questions]);
+            (new View("analyze"))->show(["question_stat" => $question_stat, "form" => $form, "answers" => $answers,
+                "questions" => $questions, "save_search" => $save_search]);
         }
     }
 

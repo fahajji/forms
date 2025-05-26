@@ -37,9 +37,6 @@
                      <button type="submit" name="confirm" value="no" class="btn btn-secondary btn-sm">Cancel</button>
                  </form>
              </div>
-
-
-
          </div>
     </body>
 </html>

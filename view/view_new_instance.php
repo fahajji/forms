@@ -12,16 +12,20 @@
     </head> 
     <header>
         <div class="position-relative" style="border-bottom: 1px solid grey;">
-            <form action="instance/edit_instance" method="post">
-                <input type="hidden" name="instance" value="<?= htmlspecialchars($instance->id, ENT_QUOTES) ?>"> 
-                <input type="hidden" name="idx" value="<?= htmlspecialchars($idx, ENT_QUOTES) ?>">
-                <input type="hidden" name="question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
-
-                <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">    
+            <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
+                <form action="instance/back" method="post">
+                    <input type="hidden" name="instance" value="<?=$instance->id?>">
+                    <input type="hidden" name="save_search" value="<?=$save_search?>">
                     <button name ="back" type="submit" style="background: transparent; border: none;">
                         <span class="fs-2 text-primary material-symbols-outlined">arrow_back</span>
                     </button>
-                </div>
+                </form>
+            </div>
+            <form action="instance/edit_instance" method="post">
+                <input type="hidden" name="instance" value="<?=$instance->id?>">
+                <input type="hidden" name="idx" value="<?= $idx?>">
+                <input type="hidden" name="question" value="<?=$question->id?>">
+                <input type="hidden" name="save_search" value="<?=$save_search?>">
    
                 <div class="d-flex flex-row-reverse bd-highlight">
 

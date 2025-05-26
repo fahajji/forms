@@ -29,7 +29,7 @@ class ControllerShare extends Controller {
         public function manage_shares() : void {
             $user = $this->get_user_or_redirect();
             $id_form = $_POST['id_form'];
-            $save_search = $_POST['save-search'];
+            $save_search = $_POST['save_search'];
             if(isset($_POST['switch'])) {
                 $id_user = $_POST['switch'];
                 User_form_accesses::update($id_user, $id_form);
@@ -46,7 +46,7 @@ class ControllerShare extends Controller {
         //Gestion de l'ajout d'un partage
         public function add_share() : void {
             $user = $this->get_user_or_redirect();
-            $save_search = $_POST['save-search'];
+            $save_search = $_POST['save_search'];
             if(isset($_POST['add'])) {
                 $id_user = $_POST['user'];
                 $access_type = $_POST['permission'];

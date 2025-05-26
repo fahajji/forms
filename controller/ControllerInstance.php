@@ -19,19 +19,16 @@ class ControllerInstance extends Controller {
     public function instances() : void {
         $user = $this->get_user_or_redirect();
         $error = '';
-        if (isset($_GET["param1"])) {
-            $id_form = ($_GET['param1']);
-            $form = Form::get_form_by_id($id_form);
-            $instances = Instance::get_instances_by_form($id_form);
-        }
 
         if(isset($_POST['confirm_delete'])) {
             $id_form = ($_POST['form']);
+            $save_search = ($_POST['save_search']);
             $form = Form::get_form_by_id($id_form);
             if(!empty($_POST['options'])) {
                 $selected_instances = $_POST['options'];
 
-                (new View("confirm_delete_selected_instances"))->show(["form" => $form, "selected_instances" => $selected_instances]);
+                (new View("confirm_delete_selected_instances"))->show(["form" => $form,
+                    "selected_instances" => $selected_instances, "save_search" => $save_search]);
                 return;
             }
 
@@ -44,11 +41,11 @@ class ControllerInstance extends Controller {
             }
         }
 
-        if(isset($_POST['history'])) {
+       /* if(isset($_POST['history'])) {
             $id_form = ($_POST['form']);
             $form = Form::get_form_by_id($id_form);
             $instances = Instance::get_instances_submitted_by_form($id_form);
-        }
+        }*/
 
         if(isset($_POST['confirm'])) {
             $id_form = ($_POST['form']);
@@ -60,16 +57,23 @@ class ControllerInstance extends Controller {
                 Instance::delete_selected_instances($selected_instances_int);
                 $this->redirect("instance", "instances", $id_form);
             }
-
-            if(isset($_POST['confirm']) === 'cancel') {
-                if($_POST['confirm'] === 'cancel');
-                $this->redirect("instance", "instances");
-            }
-
         }
 
-        (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error]);
+        (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error,
+            "save_search" => $save_search]);
     }
+
+    public function delete_instances() : void {
+        if($_POST['delete']) {
+            $id_form = ($_POST['form']);
+            $save_search = ($_POST['save_search']);
+            $selected_instances = $_POST['selected_instances'];
+            $selected_instances_int = array_map('intval', $selected_instances);
+            Instance::delete_selected_instances($selected_instances_int);
+            $this->redirect("instance", "list", $id_form, $save_search);
+        }
+    }
+
 
     public function list() : void {
         if(isset($_GET['param1'])) {
@@ -79,7 +83,8 @@ class ControllerInstance extends Controller {
             $form = Form::get_form_by_id($id_form);
             $instances = Instance::get_instances_submitted_by_form($id_form);
 
-            (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error, "save_search" => $save_search]);
+            (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error,
+                "save_search" => $save_search]);
         }
     }
 
@@ -95,7 +100,7 @@ class ControllerInstance extends Controller {
             if($last_instance_not_completed != NULL) {
                 if(!empty($questions)) {
                     $this->redirect("instance", "new_instance", $last_instance_not_completed->id, 1,
-                    "save_search", $save_search);
+                        $save_search);
                 }
             }
 
@@ -127,8 +132,27 @@ class ControllerInstance extends Controller {
             $save_search = $_GET['param2'] ?? '';
             $instance = Instance::get_last_instance_by_form($id_form);
             $previous_page = "forms";
-            $this->redirect("instance", "instance", $instance->id, $previous_page,
-                "save_search", $save_search);
+            $this->redirect("instance", "instance", $instance->id, $previous_page, $save_search);
+        }
+    }
+
+    public function back() : void {
+        $user = $this->get_user_or_redirect();
+
+        if(isset($_POST['back'])) {
+            $id_instance = $_POST['instance'];
+            $save_search = $_POST['save_search'];
+            if($user->role == "guest" ) {
+                (new View("confirm_cancel_instance"))->show(["id_instance" => $id_instance, "save_search" => $save_search]);
+            } else {
+                if(isset($_POST['answer'])) {
+                    $answer = $_POST['answer'];
+                    $id_question = $_POST['question'];
+                    $question = Question::get_question_by_id($id_question);
+                    $this->save_answer($id_instance, $id_question, $answer, $question);
+                }
+                $this->redirect("form", "forms", $save_search);
+            }
         }
     }
 
@@ -141,12 +165,13 @@ class ControllerInstance extends Controller {
             $instance = new Instance($id_form, $user->id, $datetime, NULL);
             $instance->persist();
             $idx = 1;
-            $this->redirect("instance", "new_instance", $instance->id, $idx, "save_search", $save_search);
+            $this->redirect("instance", "new_instance", $instance->id, $idx, $save_search);
         }
     }
 
     public function edit_instance() : void {
         $user = $this->get_user_or_redirect();
+        $save_search = $_POST['save_search'] ?? '';
 
         if(isset($_POST['back'])) {
             $id_instance = $_POST['instance'];
@@ -174,7 +199,7 @@ class ControllerInstance extends Controller {
                 $this->save_answer($id_instance, $id_question, $answer, $question);
             }
             $new_idx = isset($_POST['next']) ? $idx + 1 : $idx - 1;
-            $this->redirect("instance", "new_instance", $id_instance, $new_idx);
+            $this->redirect("instance", "new_instance", $id_instance, $new_idx, $save_search);
         }
 
         if(isset($_POST['cancel'])) {
@@ -266,6 +291,7 @@ class ControllerInstance extends Controller {
 
     public function instance() : void {
         $user = $this->get_user_or_redirect();
+        $save_search = '';
         $id_instance = null;
         $previous_page = "instances";
         $order = 1;
@@ -283,7 +309,7 @@ class ControllerInstance extends Controller {
         }
 
         if (!empty($_GET["param3"])) {
-            $previous_page = $_GET["param3"];
+            $save_search = $_GET["param3"];
         }
 
 
@@ -296,9 +322,9 @@ class ControllerInstance extends Controller {
         $question = Question::get_question_by_id($answer->question);
         $title_question = $question->title;
 
-        (new View("review_instance"))->show(["instance" => $instance, "form" => $form, "answer" => $answer, "question" => $question,
-            "count" => $count, "order" => $order, "title_question" => $title_question, "user_logged" => $user_logged,
-            "previous_page" => $previous_page]);
+        (new View("review_instance"))->show(["instance" => $instance, "form" => $form, "answer" => $answer,
+            "question" => $question, "count" => $count, "order" => $order, "title_question" => $title_question,
+            "user_logged" => $user_logged, "previous_page" => $previous_page, "save_search" => $save_search]);
     }
 
     private function redirect_instance(int $direction): void {
