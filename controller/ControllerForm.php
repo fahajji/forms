@@ -28,14 +28,16 @@ class ControllerForm extends Controller {
 
         if (isset($_GET['param1'])) {
             $save_search = $_GET['param1'] ?? '';
-            $save_search_decode = UrlHelper::url_safe_decode($save_search);
-            $forms = Form::filtered_form_objects($save_search_decode);
+            if (!empty($save_search) || $save_search != null) {
+                $save_search_decode = UrlHelper::url_safe_decode($save_search);
+                $forms = Form::filtered_form_objects($save_search_decode);
 
-            $forms_colors = Form_colors::get_all_forms_with_colors();
+                $forms_colors = Form_colors::get_all_forms_with_colors();
 
-            (new View("forms"))->show(["forms" => $forms, "user" => $user, "forms_colors" => $forms_colors,
-                "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow, "save_search" => $save_search]);
-            return;
+                (new View("forms"))->show(["forms" => $forms, "user" => $user, "forms_colors" => $forms_colors,
+                    "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow, "save_search" => $save_search]);
+                return;
+            }
         }
 
         if (isset($_POST['search'])) {
@@ -138,6 +140,7 @@ class ControllerForm extends Controller {
         //Récupère les données du formulaire à éditer
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
+            $save_search = $_GET['param2'] ?? '';
             $form = Form::get_form_by_id($id_form);
             $title = $form->title;
             $description = $form->description;
@@ -149,6 +152,7 @@ class ControllerForm extends Controller {
 
         //Récupère les modification apporter au formulaire
         if (isset($_POST['title']) || isset($_POST['description']) || isset($_POST['is_public'])) {
+            $save_search = $_POST["save_search"] ?? '';
             $id_form = $_POST['id_form'];
             $title = $_POST['title'];
             $description = $_POST['description'];
@@ -170,13 +174,13 @@ class ControllerForm extends Controller {
             $error_description = $form->validate_description();
             if (empty($errors_title) && empty($error_description)) {
                 $form->edit_persist();
-                $this->redirect("form", "form", $id_form);
+                $this->redirect("form", "form", $id_form, $save_search);
             }
         }
 
         (new View("add_edit_form"))->show(["form" => $form, "title" => $title, "description" => $description,
             "errors_title" => $errors_title, "is_public" => $is_public, "error_description" => $error_description,
-            $error_description, "action_form" => $action_form]);
+            $error_description, "action_form" => $action_form, "save_search" => $save_search]);
     }
 
 

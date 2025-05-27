@@ -34,7 +34,7 @@
                 <form action="instance/list/<?=$form->id?>/<?=$save_search?>" method="post">
                     <button type="submit" name="cancel" class="btn btn-secondary btn-sm">Cancel</button>
                 </form>
-                <form action="instance/delete_instances" method="post">
+                <form action="instance/delete_instances_selected" method="post">
                     <?php foreach ($selected_instances as $instance_id): ?>
                         <input type="hidden" name="selected_instances[]" value="<?=$instance_id?>">
                     <?php endforeach; ?>

@@ -99,7 +99,6 @@
                 <?php if($question->type == 'long'): ?>
                     <textarea name="answer" rows="7" class="form-control text-white rounded"
                     style="background-color: #2d2e2e;"><?= $answer == false ? '' : htmlspecialchars($answer->value, ENT_QUOTES) ?></textarea>
-                    <?= var_dump($answer->value) ?>   
                 <?php elseif($question->type == 'date'): ?>
                     <input type="date" name="answer" class="form-control text-white rounded 
                     <?php if(!empty($error)): ?> 

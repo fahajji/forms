@@ -19,7 +19,7 @@
     </head>
     <header>
         <div class="py-1 position-relative" style="border-bottom: 1px solid grey;">
-            <a href="form/forms/<?=$encoded?>/<?=$save_search?>">
+            <a href="form/forms/<?=$save_search?>">
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
                     <span class="text-primary material-symbols-outlined">arrow_back</span>
                 </div>
@@ -100,8 +100,8 @@
                                         $isLast = $question->idx == count($questions);
                                         ?>
                                         <form action="form/form#anchor" method="post">
-                                            <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
-                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="idx" value="<?=$question->idx?>">
+                                            <input type="hidden" name="form" value="<?=$form->id?>">
 
                                             <button type="submit" name="up"
                                                     style="background: transparent; border: none; font-size: 2.5rem; <?= $isFirst ? 'display:none;' : '' ?>">
@@ -129,18 +129,20 @@
 
                                     <div class="d-flex">
                                         <form action="question/edit_question" method="post">
-                                            <input type="hidden" name="id_question" value="<?= htmlspecialchars($question->id, ENT_QUOTES) ?>">
-                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="id_question" value="<?=$question->id?>">
+                                            <input type="hidden" name="form" value="<?=$form->id?>">
+                                            <input type="hidden" name="save_search" value="<?=$save_search?>">
                                             <button type="submit" style="background: transparent; border: none; font-size: 1.5rem;">
                                                 <span class="text-primary material-symbols-outlined">edit</span>
                                             </button>
                                         </form>
                                         <form action="question/delete_question" method="post" class="delete-question-form">
-                                            <input type="hidden" name="idx" value="<?= htmlspecialchars($question->idx, ENT_QUOTES) ?>">
-                                            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                                            <input type="hidden" name="idx" value="<?=$question->idx?>">
+                                            <input type="hidden" name="form" value="<?=$form->id?>">
+                                            <input type="hidden" name="save_search" value="<?=$save_search?>">
 
                                             <button type="submit" name="trash" class="delete-question-btn"
-                                                    data-question-title="<?= htmlspecialchars($question->title, ENT_QUOTES) ?>"
+                                                    data-question-title="<?=$question->title?>"
                                                     data-question-idx="<?= $question->idx ?>"
                                                     data-form-id="<?= $form->id ?>"
                                                     style="background: transparent; border: none; font-size: 1.5rem;">

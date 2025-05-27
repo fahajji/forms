@@ -31,10 +31,13 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2">
-                <form action="instance/edit_instance" method="post">
-                    <input type="hidden" name="instance" value="<?= htmlspecialchars($id_instance, ENT_QUOTES) ?>">
-                    <button type="submit" name="confirm_cancel" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>    
-                    <button type="submit" name="confirm_cancel" value="delete" class="btn btn-danger btn-sm">Confirm</button>
+                <form action="instance/new_instance/<?=$id_instance?>/1/<?=$save_search?>" method="get">
+                    <button type="submit" name="confirm_cancel" class="btn btn-secondary btn-sm">Cancel</button>
+                </form>
+                <form action="instance/confirm_cancel_instance" method="post">
+                    <input type="hidden" name="instance" value="<?=$id_instance?>">
+                    <input type="hidden" name="save_search" value="<?=$save_search?>">
+                    <button type="submit" name="confirm_cancel" class="btn btn-danger btn-sm">Confirm</button>
                 </form>
             </div>  
 

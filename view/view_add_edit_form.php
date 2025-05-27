@@ -13,7 +13,7 @@
     <header>
         <div class="py-4 position-relative" style="border-bottom: 1px solid grey;">
             <?php if($action_form == 'edit_form'): ?>
-                <a href="form/manage/<?=$form->id?>">
+                <a href="form/manage/<?=$form->id?>/<?=$save_search?>">
             <?php else: ?>
                 <a href="form/forms">
             <?php endif ?>

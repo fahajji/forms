@@ -12,13 +12,13 @@
     </head> 
     <header>
         <div class="py-3 position-relative" style="border-bottom: 1px solid grey;">
-                <a href="form/manage/<?=$form->id?>/<?=$save_search?>">
-                    <button type="submit" style="background: transparent; border: none;">
-                        <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
-                            <span class="text-primary material-symbols-outlined">arrow_back</span>
-                        </div>
-                    </button>
-                </a>
+            <a href="form/manage/<?=$form->id?>/<?=$save_search?>">
+                <button type="submit" style="background: transparent; border: none;">
+                    <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
+                        <span class="text-primary material-symbols-outlined">arrow_back</span>
+                    </div>
+                </button>
+            </a>
         </div>
     </header>
     
@@ -48,7 +48,7 @@
                         <tr>
                             <th class="fw-normal text-white" style="background-color:#292126;" scope="row">
                                 Answered by <?= User::get_fullname_by_id($instance->user) ?> <br />
-                                <a href='instance/instance/<?= $instance->id ?>/<?=$save_search?>'>Review</a>
+                                <a href='instance/review_instance/<?= $instance->id ?>/<?=$save_search?>'>Review</a>
                             </th>
                         </tr>
                     </tbody>

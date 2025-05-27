@@ -14,7 +14,7 @@
 
        
         <div class="position-relative" style="border-bottom: 1px solid grey;">
-            <form action="<?= $previous_page === 'forms' ? "form/forms/$save_search" : "instance/list/$form->id/$save_search" ?>">
+            <form action="<?= $previous_page === 'forms' ? "form/forms/$save_search" : "instance/list/$form->id/$save_search" ?>" method="get">
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -3px;">
                     <button name="back" type="submit" style="background: transparent; border: none;">
                         <span class="fs-3 text-primary material-symbols-outlined">arrow_back</span>
@@ -24,7 +24,11 @@
 
             <div class="d-flex flex-row-reverse bd-highlight">
                 <?php if($order != $count): ?>
-                    <form action="instance/next/<?= $instance->id ?>/<?=$order?>/<?=$previous_page?>" method="get">
+                    <form action="instance/instance" method="post">
+                        <input type="hidden" name="instance" value="<?=$instance->id?>">
+                        <input type="hidden" name="previous_page" value="<?=$previous_page?>">
+                        <input type="hidden" name="save_search" value="<?=$save_search?>">
+                        <input type="hidden" name="order" value="<?=$order + 1?>">
                         <button name="next" type="submit" style="background: transparent; border: none;">
                         <div class="p-2 bd-highlight">  
                             <span class="fs-2 text-primary material-symbols-outlined">skip_next</span> 
@@ -33,7 +37,12 @@
                 <?php endif ?>
                 
                 <?php if($order != 1): ?>
-                    <a href='instance/previous/<?= $instance->id ?>/<?=$order?>/<?=$previous_page?>'>
+                    <a href="instance/instance" methods="post">
+                        <input type="hidden" name="instance" value="<?=$instance->id?>">
+                        <input type="hidden" name="previous_page" value="<?=$previous_page?>">
+                        <input type="hidden" name="save_search" value="<?=$save_search?>">
+                        <input type="hidden" name="order" value="<?=$order - 1?>">
+                        <?=var_dump($order)?>
                         <button name="previous" type="submit" name="delete_instances" style="background: transparent; border: none;">
                         <div class="p-2 bd-highlight">  
                             <span class="fs-2 text-primary material-symbols-outlined ">skip_previous</span>

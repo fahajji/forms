@@ -30,7 +30,7 @@ $(document).ready(function () {
                 form: formIdToDelete
             },
             success: function (response) {
-                location.reload();
+                $('#question' + idxToDelete).remove();
             },
             error: function () {
                 alert("Erreur lors de la suppression");
