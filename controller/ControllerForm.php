@@ -40,12 +40,22 @@ class ControllerForm extends Controller {
             }
         }
 
-        if (isset($_POST['search'])) {
-            $query = trim($_POST['search']);
+        if (isset($_POST['search']) || isset($_POST['colors'])) {
+            $query = $_POST['search'] ?? '';
+            $colors = $_POST['colors'] ?? [];
+
             $forms = Form::filtered_forms($query, $user);
 
+            if (!empty($colors)) {
+                $forms_with_colors = Form_colors::get_forms_by_colors($colors);
+
+                $forms = array_filter($forms, function ($form) use ($forms_with_colors) {
+                    return in_array($form->id, array_column($forms_with_colors, 'id'));
+                });
+            }
+
             $response = [
-                'forms' => $forms,
+                'forms' => array_values($forms),
                 'encoded' => UrlHelper::url_safe_encode($query)
             ];
 

@@ -11,7 +11,7 @@
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
         <script src="lib/jquery-3.7.1.min.js" type="text/javascript"></script>
         <script src="scripts/fulltext_search.js" type="text/javascript"></script>
-    </head>     
+    </head>
       
     <body class="bg-dark">
 
@@ -91,8 +91,7 @@
                         <input name="yellow" type="checkbox" class="form-check-input yellow-check" id="filterYellow" style="background-color: darkgoldenrod; border-color: yellow" <?=$yellow ? 'checked' : '' ?>>
                         <label class="form-check-label text-white" for="filterYellow">Yellow</label>
                     </div>
-
-                        <button type="submit" name="search" class="btn btn-primary">Search</button>
+                    <button type="submit" name="search" class="btn btn-primary js-hide-when-js-enabled">Search</button>
                 </div>
             </form>
         </div>
