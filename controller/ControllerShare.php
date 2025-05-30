@@ -18,7 +18,7 @@ class ControllerShare extends Controller {
             $save_search = $_GET['param2'] ?? '';
 
             $form = Form::get_form_by_id($id_form);
-            $users = User::get_all_users();
+            $users = User::get_shareable_users($id_form);
             $all_accesses = User_form_accesses::get_all_shared_by_form($id_form);
             (new View("manage_shares"))->show(["form" => $form, "users" => $users, "all_accesses" => $all_accesses,
                 "save_search" => $save_search]);

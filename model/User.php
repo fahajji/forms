@@ -79,8 +79,9 @@ class User extends Model {
         return $users;
     }
 
-    public static function get_all_users() : array {
-        $query = self::execute("SELECT * FROM users WHERE role != :role", ["role" => "guest"]);
+    public static function get_shareable_users($form_id) : array {
+        $query = self::execute("SELECT * FROM users WHERE id NOT IN (SELECT user FROM user_form_accesses WHERE form = :form)",
+                                    ["form" => $form_id]);
         $data = $query->fetchAll();
         $users = [];
         foreach($data as $row) {

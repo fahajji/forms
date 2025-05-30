@@ -41,17 +41,12 @@ class ControllerInstance extends Controller {
             }
         }
 
-       /* if(isset($_POST['history'])) {
-            $id_form = ($_POST['form']);
-            $form = Form::get_form_by_id($id_form);
-            $instances = Instance::get_instances_submitted_by_form($id_form);
-        }*/
-
         (new View("instances"))->show(["form" => $form, "instances" => $instances, "error" => $error,
             "save_search" => $save_search]);
     }
 
     public function delete_instances_selected() : void {
+        $user = $this->get_user_or_redirect();
         if(isset($_POST['delete'])) {
             $id_form = ($_POST['form']);
             $save_search = ($_POST['save_search']);
@@ -63,6 +58,7 @@ class ControllerInstance extends Controller {
     }
 
     public function list() : void {
+        $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
             $error = '';
             $id_form = ($_GET['param1']);
@@ -212,8 +208,6 @@ class ControllerInstance extends Controller {
             }
         }
 
-
-
         if(isset($_POST['ok_error'])) {
             $id_instance = $_POST['instance'];
             $first_idx_error = $_POST['idx_error'];
@@ -223,6 +217,7 @@ class ControllerInstance extends Controller {
     }
 
     public function successfully() : void {
+        $user = $this->get_user_or_redirect();
         if(isset($_POST['ok_successfully'])) {
             $id_instance = $_POST['instance'];
             $save_search =$_POST['save_search'] ?? '';
@@ -233,6 +228,7 @@ class ControllerInstance extends Controller {
     }
 
     private function save_answer($id_instance, $id_question, $answer, $question) : void {
+        $user = $this->get_user_or_redirect();
         $saved_answer = Answer::get_answer_by_instance_and_question($id_instance, $id_question);
         if($saved_answer) {
             $saved_answer->update_value($answer, $question);
@@ -243,6 +239,7 @@ class ControllerInstance extends Controller {
     }
 
     public function confirm_cancel_instance() : void {
+        $user = $this->get_user_or_redirect();
         if(isset($_POST['confirm_cancel'])) {
             $id_instance = $_POST['instance'];
             $save_search = $_POST['save_search'];
@@ -337,6 +334,7 @@ class ControllerInstance extends Controller {
     }
 
     public function delete_instances() : void {
+        $user = $this->get_user_or_redirect();
         if (isset($_POST['confirm'])) {
             $id_form = $_POST['id_form'];
             $save_search = $_POST['save_search'];

@@ -52,6 +52,7 @@ class ControllerForm extends Controller {
 
     public function search_filter_colors() : void {
         $user = $this->get_user_or_redirect();
+        $user = $this->get_user_or_redirect();
 
         if (isset($_POST['search']) || isset($_POST['colors'])) {
             $query = trim($_POST['search'] ?? '');
@@ -198,6 +199,7 @@ class ControllerForm extends Controller {
 
     //gestion de la modification du status public ou non d'un formulaire
     public function confirm_public_form() : void {
+        $user = $this->get_user_or_redirect();
         //Affiche une page de confirmation si le formulaire est rendu public
         if (isset($_POST['is_public'])) {
             $is_public = $_POST['is_public'] ? 1 : 0;
@@ -234,6 +236,7 @@ class ControllerForm extends Controller {
     }
 
     public function search_forms() : void {
+        $user = $this->get_user_or_redirect();
         header("Content-Type: application/json");
 
         if(isset($_GET['search'])) {
@@ -244,6 +247,7 @@ class ControllerForm extends Controller {
     }
 
     public function drag_drop() : void {
+        $user = $this->get_user_or_redirect();
         if (isset($_POST['order']) && isset($_POST['form_id'])) {
             $question_ids = $_POST['order'];
             $form_id = intval($_POST['form_id']);
@@ -262,6 +266,7 @@ class ControllerForm extends Controller {
     }
 
     public function up_down_question(): void {
+        $user = $this->get_user_or_redirect();
         if (isset($_POST['idx'], $_POST['form_id'], $_POST['direction'])) {
             $idx = intval($_POST['idx']);
             $form_id = intval($_POST['form_id']);
@@ -324,6 +329,7 @@ class ControllerForm extends Controller {
     }
 
     public function delete_form() : void {
+        $user = $this->get_user_or_redirect();
         if(isset($_POST['delete'])) {
             $id_form = $_POST['form_trash'];
             $save_search = $_POST['save_search'];
@@ -334,7 +340,8 @@ class ControllerForm extends Controller {
     }
 
         public function back() : void {
-        if (isset($_GET["param1"]) && isset($_GET["param2"])) {
+            $user = $this->get_user_or_redirect();
+            if (isset($_GET["param1"]) && isset($_GET["param2"])) {
             $previous_page = $_GET["param1"];
             $form_id =  $_GET["param2"];
             if ($previous_page === "form/forms") {
@@ -346,6 +353,7 @@ class ControllerForm extends Controller {
     }
 
     public function analyze() : void {
+        $user = $this->get_user_or_redirect();
         if(isset($_GET['param1'])) {
             $id_form = $_GET['param1'];
             $save_search = $_GET['param2'] ?? '';
@@ -357,6 +365,7 @@ class ControllerForm extends Controller {
     }
 
     public function analyze_question() {
+        $user = $this->get_user_or_redirect();
         if(isset($_POST["id_form"]) && isset($_POST["question_stat"])) {
             $id_form = $_POST["id_form"];
             $id_question = $_POST["question_stat"];
