@@ -3,8 +3,17 @@
 require_once "framework/Model.php";
 
 class User extends Model {
+    private int $full_name_min;
+
     public function __construct(public string $email, public string $full_name, public string $hashed_password, public string $role, public ?int $id = NULL) {
-        
+        $this->full_name_min = (int) Configuration::get('full_name_min_length', 3);
+    }
+
+    private static function get_password_rules(): array {
+        return [
+            'min' => (int) Configuration::get('password_min_length', 8),
+            'max' => (int) Configuration::get('password_max_length', 16),
+        ];
     }
 
     public static function get_user_by_email(string $email) : User|false {
@@ -75,7 +84,7 @@ class User extends Model {
         $data = $query->fetchAll();
         $users = [];
         foreach($data as $row) {
-            $users[] =  $user[] = new User($row["email"], $row["full_name"], $row["password"], $row["role"], $row["id"]);
+            $users[] = new User($row["email"], $row["full_name"], $row["password"], $row["role"], $row["id"]);
         }
         return $users;
     }
@@ -120,7 +129,7 @@ class User extends Model {
         $errors = [];
         if (strlen($this->full_name) === 0) {
             $errors[] = "Full Name is required.";
-        } if (strlen($this->full_name) < 3) {
+        } if (strlen($this->full_name) < $this->full_name_min) {
             $errors[] = "The name must be at least 3 characters long.";
         } 
         return $errors;
@@ -147,7 +156,8 @@ class User extends Model {
 
     private static function validate_password(string $password) : array {
         $errors = [];
-        if (strlen($password) < 8 || strlen($password) > 16) {
+        $rules = self::get_password_rules();
+        if (strlen($password) < $rules['min'] || strlen($password) > $rules['max']) {
             $errors[] = "Password length must be between 8 and 16.";
         } if (!(preg_match("/[A-Z]/", $password) && preg_match("/[a-z]/", $password) && preg_match("/\d/", $password) && preg_match("/\W/", $password))) {
             $errors[] = "The password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.";

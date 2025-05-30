@@ -1,14 +1,21 @@
 <?php
 
 require_once "framework/Model.php";
+require_once "framework/Configuration.php";
 require_once 'model/User.php';
 require_once 'model/Question.php';
 require_once 'model/Instance.php';
 require_once 'utils/UrlHelper.php';
 
 class Form extends Model {
+    private int $min_title;
+    private int $max_title;
+    private int $min_description;
+
     public function __construct(public string $title, public int $owner, public bool $is_public, public ?string $description = NULL, public ?int $id = NULL) {
-        
+        $this->min_title = (int) Configuration::get('title_min_length', 3);
+        $this->max_title = (int) Configuration::get('title_max_length', 60);
+        $this->min_description = (int) Configuration::get('desc_min_length', 3);
     }
 
     public function validate_title() : array {
@@ -17,7 +24,7 @@ class Form extends Model {
         if($form) {
             $errors[] = "A form already exists with the same title and user.";
         }
-        if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
+        if(!(strlen($this->title) >= $this->min_title && strlen($this->title) <= $this->max_title)) {
             $errors[] = "Title length must be between 3 and 60.";
         }
         return $errors;
@@ -25,7 +32,7 @@ class Form extends Model {
 
     public function validate_description() : string {
         $error = '';
-        if (!empty($this->description) && strlen($this->description) < 3) {
+        if (!empty($this->description) && strlen($this->description) < $this->min_description) {
             $error = "Description must be at least 3 characters long.";
         }
         return $error;
