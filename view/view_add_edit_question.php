@@ -9,6 +9,11 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet" />
     <link href="css/form.css" rel="stylesheet" type="text/css"/>
+    <script>
+        const minTitle = <?= intval(Configuration::get("title_min_length")) ?>;
+        const maxTitle = <?= intval(Configuration::get("title_max_length")) ?>;
+        const minDesc = <?= intval(Configuration::get("description_min_length")) ?>;
+    </script>
     <script src="scripts/validate_question.js" type="text/javascript"></script>
 </head>
 <header>

@@ -9,6 +9,7 @@ require_once 'model/Question.php';
 require_once 'model/Role.php';
 require_once 'model/Type_question.php';
 require_once 'model/Form.php';
+require_once 'model/Color.php';
 require_once 'model/Form_colors.php';
 require_once 'utils/UrlHelper.php';
 
@@ -29,9 +30,13 @@ class ControllerForm extends Controller {
         if (isset($_GET['param1'])) {
             $save_search = $_GET['param1'] ?? '';
             if (!empty($save_search) || $save_search != null) {
-                $save_search_decode = UrlHelper::url_safe_decode($save_search);
-                $forms = Form::filtered_form_objects($save_search_decode);
-
+                $save_search_decoded = UrlHelper::url_safe_decode($save_search);
+                $query = $save_search_decoded['query'];
+                $colors = $save_search_decoded['colors'];
+                $forms = Form::filtered_form_objects($query, $user);
+                if (!empty($colors)) {
+                    $forms = Form_colors::get_forms_by_colors($forms, $colors);
+                }
                 $forms_colors = Form_colors::get_all_forms_with_colors();
 
                 (new View("forms"))->show(["forms" => $forms, "user" => $user, "forms_colors" => $forms_colors,
@@ -52,7 +57,6 @@ class ControllerForm extends Controller {
 
     public function search_filter_colors() : void {
         $user = $this->get_user_or_redirect();
-        $user = $this->get_user_or_redirect();
 
         if (isset($_POST['search']) || isset($_POST['colors'])) {
             $query = trim($_POST['search'] ?? '');
@@ -67,12 +71,14 @@ class ControllerForm extends Controller {
 
             $response = [
                 'forms' => $forms,
-                'encoded' => UrlHelper::url_safe_encode($query)
+                'encoded' => UrlHelper::url_safe_encode([
+                    'query' => $query,
+                    'colors' => $colors
+                    ])
             ];
 
             header('Content-Type: application/json');
             echo json_encode($response);
-            return;
         }
     }
 
@@ -80,26 +86,27 @@ class ControllerForm extends Controller {
     public function forms_colors(): void {
         $user = $this->get_user_or_redirect();
         $forms = Form::get_public_forms();
+        $save_search = '';
         $blue = ''; $green = ''; $red = ''; $yellow = '';
         $colors = [];
         if (isset($_POST['search'])) {
             if (isset($_POST['blue'])) {
-                $colors[] = 'blue';
+                $colors[] = Color::BLUE->value;
                 $blue = 1;
             }
 
             if (isset($_POST['green'])) {
-                $colors[] = 'green';
+                $colors[] = Color::GREEN->value;
                 $green = 1;
             }
 
             if (isset($_POST['red'])) {
-                $colors[] = 'red';
+                $colors[] = Color::RED->value;
                 $red = 1;
             }
 
             if (isset($_POST['yellow'])) {
-                $colors[] = 'yellow';
+                $colors[] = Color::YELLOW->value;
                 $yellow = 1;
             }
         }
@@ -108,10 +115,14 @@ class ControllerForm extends Controller {
             $this->redirect("form", "forms");
         }
 
+        $save_search = URLHelper::url_safe_encode([
+            'query' => $save_search,
+            'colors' => $colors]);
+
         $forms = Form_colors::get_forms_by_colors($forms, $colors);
         $forms_colors = Form_colors::get_all_forms_with_colors();
-        (new View("forms"))->show(["forms" => $forms, "user" => $user,
-            "forms_colors" => $forms_colors, "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow]);
+        (new View("forms"))->show(["forms" => $forms, "user" => $user, "forms_colors" => $forms_colors,
+            "save_search" => $save_search, "blue" => $blue, "green" => $green, "red" => $red, "yellow" => $yellow]);
     }
 
 

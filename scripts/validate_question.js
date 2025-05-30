@@ -5,16 +5,14 @@ document.addEventListener("DOMContentLoaded", () => {
     const saveButton = document.getElementById("save-button");
 
 
-    const minTitle = 3;
-    const maxTitle = 255;
-    const minDesc = 3;
+
     const formId = document.querySelector("input[name='id_form']").value;
     const questionId = document.querySelector("input[name='question']").value;
 
     const state = {
         titleValidSync: false,
         titleValidAsync: false,
-        descValid: null,
+        descValid: false,
         typeValid: false
     };
 
@@ -98,16 +96,14 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     const validateDescription = () => {
-        if (hasInteractedWithDescription) {
-            const descValue = description.value.trim();
-            if (descValue !== "" && descValue.length < minDesc) {
-                markInvalid(description, "Description must be at least 3 characters long.", ".error_description");
-                state.descValid = false;
-            } else {
-                markValid(description);
-                clearError(description, ".error_description");
-                state.descValid = true;
-            }
+        const descValue = description.value.trim();
+        if (descValue !== "" && descValue.length < minDesc) {
+            markInvalid(description, "Description must be at least 3 characters long.", ".error_description");
+            state.descValid = false;
+        } else {
+            markValid(description);
+            clearError(description, ".error_description");
+            state.descValid = true;
         }
     };
 
