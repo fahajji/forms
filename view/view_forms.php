@@ -74,6 +74,7 @@
             <h3>Filters:</h3>
 
             <form action="form/forms_colors" method="post">
+                <input type="hidden" name="forms[]" value="<?=$forms?>">
                 <div class="d-flex flex-nowrap align-items-center gap-4 overflow-auto pb-2">
                     <div class="form-check">
                         <input name="blue" type="checkbox" class="form-check-input blue-check" id="filterBlue" style="background-color: darkblue; border-color: blue" <?= $blue ? 'checked' : '' ?>>

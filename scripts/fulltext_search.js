@@ -16,12 +16,12 @@ $(document).ready(function () {
         const selectedColors = getSelectedColors();
 
         $.ajax({
-            url: 'http://localhost/prwb_2425_g03/form/forms',
+            url: 'http://localhost/prwb_2425_g03/form/search_filter_colors',
             method: 'POST',
             dataType: 'json',
             data: {
                 search: query,
-                colors: selectedColors
+                'colors[]': selectedColors
             },
             success: function (response) {
                 const forms = response.forms ?? [];
@@ -58,6 +58,15 @@ $(document).ready(function () {
                             <div class="d-flex justify-content-between align-items-center">
                                 <h3 class="mb-0"><div class="mb-3">${form.title}</div></h3>
                                 <div class="d-flex" style="font-size: 2.5rem;">
+                                    ${Array.isArray(form.colors) ? form.colors.map(color => {
+                                        switch (color) {
+                                            case 'blue': return '<span class="text-primary material-symbols-outlined">poker_chip</span>';
+                                            case 'green': return '<span class="text-success material-symbols-outlined">poker_chip</span>';
+                                            case 'red': return '<span class="text-danger material-symbols-outlined">poker_chip</span>';
+                                            case 'yellow': return '<span class="text-warning material-symbols-outlined">poker_chip</span>';
+                                            default: return '';
+                                        }
+                                    }).join('') : ''}
                                     ${form.is_public ? '<span class="material-symbols-outlined">public</span>' : '<span class="material-symbols-outlined">public_off</span>'}
                                 </div>
                             </div>

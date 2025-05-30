@@ -161,6 +161,7 @@ class Form extends Model {
                 'completed_in_words' => $instance?->completed_in_words(),
                 'can_manage' => $user ? $form->can_be_managed_by($user) : false,
                 'can_open' => $form->can_open(),
+                'colors' => Form_colors::get_colors_by_id_form($form->id),
             ];
         }
         return $result;
@@ -195,4 +196,28 @@ class Form extends Model {
     public function can_open(): bool {
         return count(Question::get_questions_by_id_form($this->id)) > 0;
     }
+
+    public static function forms_to_assoc(array $forms, ?User $user = null): array {
+        $result = [];
+        foreach ($forms as $form) {
+            $owner = User::get_user_by_id($form->owner);
+            $instance = Instance::get_last_instance_by_form($form->id);
+
+            $result[] = [
+                'id' => $form->id,
+                'title' => $form->title,
+                'owner' => $form->owner,
+                'is_public' => $form->is_public,
+                'description' => $form->description,
+                'fullname' => $owner->full_name ?? '',
+                'started_in_words' => $instance?->started_in_words(),
+                'completed_in_words' => $instance?->completed_in_words(),
+                'can_manage' => $user ? $form->can_be_managed_by($user) : false,
+                'can_open' => $form->can_open(),
+                'colors' => Form_colors::get_colors_by_id_form($form->id),
+            ];
+        }
+        return $result;
+    }
+
 }
