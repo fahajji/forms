@@ -24,6 +24,14 @@ CREATE TABLE forms
     unique(owner, title)  
 );
 
+CREATE TABLE form_colors
+(
+    form        INT                                     NOT NULL,
+    color       enum('blue', 'red', 'green', 'yellow')  NOT NULL,
+    primary key (form, color),
+    FOREIGN KEY (form) REFERENCES forms (id) on delete cascade
+);
+
 CREATE TABLE user_form_accesses
 (
     user        INT                    NOT NULL,
@@ -42,7 +50,7 @@ CREATE TABLE questions
     idx         INT                               NOT NULL,
     title       VARCHAR(255)                      NOT NULL,
     description TEXT,
-    type        enum ('short','long', 'date','email') NOT NULL, 
+    type        enum ('short', 'long', 'date', 'email') NOT NULL, 
     required    BOOLEAN                           NOT NULL,
     FOREIGN KEY (form) REFERENCES forms (id) on delete cascade,
     unique (form, idx),

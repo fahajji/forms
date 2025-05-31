@@ -11,7 +11,7 @@
         <link href="css/form.css" rel="stylesheet" type="text/css"/>
         <script src="lib/jquery-3.7.1.min.js" type="text/javascript"></script>
         <script src="scripts/fulltext_search.js" type="text/javascript"></script>
-    </head>     
+    </head>
       
     <body class="bg-dark">
 
@@ -69,6 +69,32 @@
                 </div>
                 <input type="text" id="searchBar" class="bg-dark text-white form-control mb-3" placeholder="Search forms...">
             </div>
+
+
+            <h3>Filters:</h3>
+
+            <form action="form/forms_colors" method="post">
+                <input type="hidden" name="forms[]" value="<?=$forms?>">
+                <div class="d-flex flex-nowrap align-items-center gap-4 overflow-auto pb-2">
+                    <div class="form-check">
+                        <input name="blue" type="checkbox" class="form-check-input blue-check" id="filterBlue" style="background-color: darkblue; border-color: blue" <?= $blue ? 'checked' : '' ?>>
+                        <label class="form-check-label text-white" for="filterBlue">Blue</label>
+                    </div>
+                    <div class="form-check">
+                        <input name="green" type="checkbox" class="form-check-input green-check" id="filterGreen" style="background-color: darkgreen; border-color: green" <?=$green ? 'checked' : '' ?>>
+                        <label class="form-check-label text-white" for="filterGreen">Green</label>
+                    </div>
+                    <div class="form-check">
+                        <input name="red" type="checkbox" class="form-check-input red-check" id="filterRed" style="background-color: darkred; border-color: red" <?=$red ? 'checked' : '' ?>>
+                        <label class="form-check-label text-white" for="filterRed">Red</label>
+                    </div>
+                    <div class="form-check">
+                        <input name="yellow" type="checkbox" class="form-check-input yellow-check" id="filterYellow" style="background-color: darkgoldenrod; border-color: yellow" <?=$yellow ? 'checked' : '' ?>>
+                        <label class="form-check-label text-white" for="filterYellow">Yellow</label>
+                    </div>
+                    <button type="submit" name="search" class="btn btn-primary js-hide-when-js-enabled">Search</button>
+                </div>
+            </form>
         </div>
 
         <div id="results-container" class="container-lg mt-4 bg-dark text-white">
@@ -76,6 +102,7 @@
                 <?php foreach ($forms as $form): 
                     $instance = Instance::get_last_instance_by_form($form->id); 
                     $questions = Question::get_questions_by_id_form($form->id); ?>
+
 
                     <div class="form-container p-4 text-white rounded mt-3" style="background-color:#292126; border: 1px solid grey;">
 
@@ -85,6 +112,24 @@
                             </h3>
 
                             <div class="d-flex" style="font-size: 2.5rem;">
+
+                                <?php foreach ($forms_colors as $form_color):?>
+                                    <?php if($form_color->form == $form->id): ?>
+                                        <?php if($form_color->color === 'blue'): ?>
+                                        <span class="text-primary material-symbols-outlined">poker_chip</span>
+                                        <?php endif; ?>
+                                        <?php if($form_color->color === 'green'): ?>
+                                            <span class="text-success material-symbols-outlined">poker_chip</span>
+                                        <?php endif; ?>
+                                        <?php if($form_color->color === 'red'): ?>
+                                            <span class="text-danger material-symbols-outlined">poker_chip</span>
+                                        <?php endif; ?>
+                                        <?php if($form_color->color === 'yellow'): ?>
+                                            <span class="text-warning material-symbols-outlined">poker_chip</span>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+
                                 <?php if($form->is_public == 1): ?>
                                     <span class="material-symbols-outlined">public</span>
                                 <?php else: ?>
@@ -114,21 +159,22 @@
 
                         </div>
                         <div class="mt-4">
-                            <form action="form/edit_instance" method="post">
-                                <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
-
-                                <?php if(!empty($questions)): ?>
-                                <button type="submit" name="open" class="btn btn-primary">Open</button>
-                                        <?php if($form->owner == $user->id ||
-                                            User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>
-                                                <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>
-                                        <?php endif; ?>
-
-                                <?php elseif($form->owner == $user->id ||
-                                            User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) == "editor"): ?>
-                                    <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>
+                            <div class="d-flex gap-2">
+                                <?php if (!empty($questions)): ?>
+                                    <form action="instance/open/<?= $form->id ?>/<?=$save_search?>" method="get">
+                                        <button type="submit" name="open" class="btn btn-primary">Open</button>
+                                    </form>
                                 <?php endif; ?>
-                            </form>
+
+                                <?php if (
+                                    $form->owner == $user->id ||
+                                    User_form_accesses::get_access_type_by_user_and_form($user->id, $form->id) === "editor"
+                                ): ?>
+                                    <form action="instance/manage/<?= $form->id ?>/<?=$save_search?>" method="get">
+                                        <button type="submit" name="manage" class="btn btn-outline-primary">Manage</button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
                         </div>
                     </div>
                 <?php endforeach; ?>

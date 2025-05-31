@@ -3,8 +3,18 @@
 require_once "framework/Model.php";
 
 class User extends Model {
+    private int $full_name_min;
+
     public function __construct(public string $email, public string $full_name, public string $hashed_password, public string $role, public ?int $id = NULL) {
-        
+        $this->full_name_min = (int) Configuration::get('full_name_min_length', 3);
+    }
+
+    private static function get_password_rules(): array {
+        return [
+            'min' => (int) Configuration::get('password_min_length', 8),
+            'max' => (int) Configuration::get('password_max_length', 16),
+            'min_full_name' => (int) Configuration::get('full_name_min_length', 3),
+        ];
     }
 
     public static function get_user_by_email(string $email) : User|false {
@@ -70,12 +80,13 @@ class User extends Model {
         return $users;
     }
 
-    public static function get_all_users() : array {
-        $query = self::execute("SELECT * FROM users WHERE role != :role", ["role" => "guest"]);
+    public static function get_shareable_users($form_id) : array {
+        $query = self::execute("SELECT * FROM users WHERE id NOT IN (SELECT user FROM user_form_accesses WHERE form = :form)",
+                                    ["form" => $form_id]);
         $data = $query->fetchAll();
         $users = [];
         foreach($data as $row) {
-            $users[] =  $user[] = new User($row["email"], $row["full_name"], $row["password"], $row["role"], $row["id"]);
+            $users[] = new User($row["email"], $row["full_name"], $row["password"], $row["role"], $row["id"]);
         }
         return $users;
     }
@@ -106,39 +117,80 @@ class User extends Model {
         return password_verify($clear_password, $hash);
     }
 
-    public static function validate_email(string $email) : array {
+    public function validate_email() : array {
         $errors = [];
-        if (!strlen($email) > 0) {
+        if (!strlen($this->email) > 0) {
             $errors[] = "Email is required.";
-        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        } elseif (!filter_var($this->email, FILTER_VALIDATE_EMAIL)) {
                 $errors[] = "Email must be in a valid format.";
         }
         return $errors;
     }
 
-    public static function validate_full_name(string $full_name) : array {
+    public static function validate_email_profil($email) : array {
         $errors = [];
+        if (!strlen($email) > 0) {
+            $errors[] = "Email is required.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = "Email must be in a valid format.";
+        }
+        return $errors;
+    }
+
+    public static function validate_full_name_profil($full_name) : array {
+        $errors = [];
+        $rules = self::get_password_rules();
         if (strlen($full_name) === 0) {
             $errors[] = "Full Name is required.";
-        } if (strlen($full_name) < 3) {
+        } if (strlen($full_name) < $rules["min_full_name"]) {
+            $errors[] = "The name must be at least 3 characters long.";
+        }
+        return $errors;
+    }
+
+    public static function unicity_email_profil(string $email, User $current_user) : array {
+        $errors = [];
+        $user = self::get_user_by_email($email);
+
+        if ($user && $user->id != $current_user->id) {
+            $errors[] = "This email address already exists.";
+        }
+        return $errors;
+    }
+
+
+    public static function unicity_full_name_profil($full_name, $current_user) : array {
+        $errors = [];
+        $user = self::get_user_by_fullname($full_name);
+        if ($user && $user->id != $current_user->id) {
+            $errors[] = "This full name already exists.";
+        }
+        return $errors;
+    }
+
+    public function validate_full_name() : array {
+        $errors = [];
+        if (strlen($this->full_name) === 0) {
+            $errors[] = "Full Name is required.";
+        } if (strlen($this->full_name) < $this->full_name_min) {
             $errors[] = "The name must be at least 3 characters long.";
         } 
         return $errors;
     }
 
-    public static function unicity_full_name(string $full_name) : array {
+    public function unicity_full_name() : array {
         $errors = [];
-        $user = self::get_user_by_fullname($full_name);
+        $user = self::get_user_by_fullname($this->full_name);
         if ($user) {
             $errors[] = "This full name already exists.";
         } 
         return $errors; 
     }
 
-    public static function unicity_email(string $new_email) : array {
+    public function unicity_email() : array {
         $errors = [];
-        $email = self::get_email($new_email);
-        if ($email) {
+        $email = self::get_email($this->email);
+        if ($email && $this->email != $email) {
             $errors[] = "This email address already exists.";
         }
         return $errors;
@@ -147,7 +199,8 @@ class User extends Model {
 
     private static function validate_password(string $password) : array {
         $errors = [];
-        if (strlen($password) < 8 || strlen($password) > 16) {
+        $rules = self::get_password_rules();
+        if (strlen($password) < $rules['min'] || strlen($password) > $rules['max']) {
             $errors[] = "Password length must be between 8 and 16.";
         } if (!(preg_match("/[A-Z]/", $password) && preg_match("/[a-z]/", $password) && preg_match("/\d/", $password) && preg_match("/\W/", $password))) {
             $errors[] = "The password must contain at least one uppercase letter, one lowercase letter, one number, and one special character.";
@@ -165,7 +218,6 @@ class User extends Model {
     }
 
     public function persist() : User {
-
         self::execute("INSERT INTO users(email,full_name,password,role) VALUES(:email,:full_name,:password,:role)", ["email"=>$this->email, 
         "full_name"=>$this->full_name, "password"=>$this->hashed_password, "role"=>$this->role]);
 

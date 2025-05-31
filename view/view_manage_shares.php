@@ -14,7 +14,7 @@
         <div class="py-4 position-relative" style="border-bottom: 1px solid grey;">
         
             <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
-                <a href="form/form/<?=$form->id?>">
+                <a href="form/manage/<?=$form->id?>/<?=$save_search?>">
                     <button type="submit" class="btn p-0" style="background: transparent; border: none; font-size: 1.5rem;">    
                         <span class="text-primary material-symbols-outlined">arrow_back</span>
                     </button>
@@ -27,7 +27,8 @@
         <?php $disable_required = isset($_POST['switch']) || isset($_POST['remove']);?>
 
         <form action="share/manage_shares" method="post">
-            <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+            <input type="hidden" name="id_form" value="<?=$form->id?>">
+            <input type="hidden" name="save_search" value="<?=$save_search?>">
             <h4 class="mx-2 p-2">Shares : </h4>
             <?php if(empty($all_accesses)):?>
                 <p class="mx-2 p-1"><i>This form is not shared yet</i></p>
@@ -51,7 +52,8 @@
         </form>
 
         <form action="share/add_share" method="post">
-            <input type="hidden" name="id_form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+            <input type="hidden" name="id_form" value="<?=$form->id?>">
+            <input type="hidden" name="save_search" value="<?=$save_search?>">
             <div class="input-group py-2" style="width:98%; margin: auto;">
                 <select name="user" class="bg-dark text-white form-control " style="border: 1px solid grey;" required> <option value=""> -User- </option> 
                     <?php foreach($users as $user):?>

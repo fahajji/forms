@@ -61,4 +61,25 @@ J’ai également corrigé plusieurs bugs de l’itération 1. Cependant, certai
 
 ## Notes de version itération 3
 
-...
+J'ai implémenté les deux fonctionnalités manquantes de l’itération 2 :
+
+* Propagation du critère de recherche
+* Validations lors de l’ajout et de l’édition d’une question
+
+Pour l’itération 3, j’ai implémenté la fonctionnalité suivante :
+
+* Couleur des formulaires
+
+Je n’ai pas encore implémenté la fonctionnalité optionnelle :
+
+* Gestion des questions à choix
+
+J’ai également corrigé plusieurs bugs des itérations 1 et 2, notamment :
+
+* Problème d’enregistrement des réponses longues dans les instances
+* Édition de l’email dans le profil
+* Passage de POST à GET
+* Mise à jour de l’affichage des candidats dans manage_share
+* Correction du problème PRG lors de la suppression d’instances
+* Rafraîchissement corrigé lors de l’appel AJAX pour la modale de suppression de question
+* Correction de l’envoi du formulaire sans appui sur le bouton de soumission

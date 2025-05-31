@@ -7,8 +7,10 @@ require_once 'model/Instance.php';
 class ControllerQuestion extends Controller {
 
     public function index() : void {
-        
+        $user = $this->get_user_or_redirect();
     }
+
+    //Gestion de l'ajout d'une question
     public function add_question() : void {
         $user = $this->get_user_or_redirect();
         $title = '';
@@ -18,9 +20,13 @@ class ControllerQuestion extends Controller {
         $errors_title = '';
         $error_description = '';
         $error_type = '';
-        $action_form = 'add_question';
+        $id_question = '';
+        $action_question = 'add_question';
+        $save_search = $_POST["save_search"] ?? '';
 
+        //On récupère les données rentrées dans le formulaire par l'utilisateur
         if(isset($_POST['title']) && isset($_POST['description']) && isset($_POST['type'])) {
+            $save_search = $_POST["save_search"] ?? '';
             $title = $_POST['title'];
             $description = $_POST['description'];
             $type = $_POST['type'];
@@ -29,7 +35,6 @@ class ControllerQuestion extends Controller {
             $form = Form::get_form_by_id($id_form);
             $idx = $form->get_last_idx() + 1;
 
-            
             $question = new Question($id_form, $idx, $title, $type, $required, $description);
             $errors_title = $question->validate_title();
             $error_description = $question->validate_description();
@@ -37,31 +42,34 @@ class ControllerQuestion extends Controller {
 
             if(empty($errors_title) && (!$error_type) && empty($error_description)) {
                 $question->persist();
-                $this->redirect("form", "form", $id_form);
+                $this->redirect("form", "manage", $id_form, $save_search);
             }
         }
 
         if(isset($_GET["param1"])) {
             $id_form = $_GET["param1"];
+            $save_search = $_GET["param2"] ?? '';
             $form = Form::get_form_by_id($id_form);
         }
 
-        (new View("add_edit_question"))->show(["title" => $title, "description" => $description, "type" => $type, "required" => $required,
-        "errors_title" => $errors_title, "error_description" => $error_description, "error_type" => $error_type, "form" => $form, "action_form" => $action_form]);
-
-
+        (new View("add_edit_question"))->show(["title" => $title, "description" => $description, "id_question" => $id_question,
+            "type" => $type, "required" => $required, "errors_title" => $errors_title, "error_description" => $error_description,
+            "error_type" => $error_type, "form" => $form, "action_question" => $action_question, "save_search" => $save_search]);
     }
-    
+
+    //Gestion de l'edition d'une question
     public function edit_question() : void {
         $user = $this->get_user_or_redirect();
         $errors_title = '';
         $error_description = '';
         $error_type = '';
-        $action_form = 'edit_question';
+        $action_question = 'edit_question';
+        $save_search = $_POST["save_search"] ?? '';
 
 
-
+        // On récupère les modifications apportées à la question
         if(isset($_POST['title']) || isset($_POST['description']) || isset($_POST['type'])) {
+            $save_search = $_POST["save_search"] ?? '';
             $id_question = $_POST['question'];
             $id_form = $_POST['id_form'];
             $title = $_POST['title'];
@@ -82,10 +90,11 @@ class ControllerQuestion extends Controller {
 
             if(empty($errors_title) && (!$error_type) && empty($error_description)) {
                 $question->persist();
-                $this->redirect("form", "form", $id_form);
+                $this->redirect("form", "manage", $id_form, $save_search);
             }
         }
 
+        //On récupère les données de la question depuis view_form
         if(isset($_POST['id_question'])) {
             $id_question = $_POST['id_question'];
             $id_form = $_POST['form'];
@@ -99,8 +108,8 @@ class ControllerQuestion extends Controller {
 
         (new View("add_edit_question"))->show(["form" => $form, "id_question" => $id_question, "title" => $title,
             "description" => $description, "type" => $type, "required" => $required, "id_form" =>$id_form,
-            "errors_title" => $errors_title, "error_description" => $error_description, "error_type" => $error_type, "action_form" => $action_form]);
-
+            "errors_title" => $errors_title, "error_description" => $error_description, "error_type" => $error_type,
+            "action_question" => $action_question, "save_search" => $save_search]);
     }
 
     //gestion de la suppression d'une question en JS et PHP
@@ -110,8 +119,9 @@ class ControllerQuestion extends Controller {
         if (isset($_POST['trash'])) {
             $idx = $_POST['idx'];
             $form = $_POST['form'];
+            $save_search = $_POST['save_search'];
             $question_trash = Question::get_question_by_idx_and_form($idx, $form);
-            (new View("confirm_delete_question"))->show(["question_trash" => $question_trash]);
+            (new View("confirm_delete_question"))->show(["question_trash" => $question_trash, "save_search" => $save_search]);
             return;
         }
 
@@ -132,21 +142,17 @@ class ControllerQuestion extends Controller {
     //gestion de la suppression d'une question d'un formulaire
     public function confirm_delete_question() : void {
         $user = $this->get_user_or_redirect();
-        if(isset($_POST['confirm'])) {
+        if(isset($_POST['delete'])) {
             $id_question = $_POST['question_trash'];
-                $id_form = $_POST['form'];
-            if ($_POST['confirm'] === 'delete') {
-                Question::delete_question_by_idx_and_id_form($id_question, $id_form);
-                $this->redirect("form", "form", $id_form);  
-            } 
-            
-            if($_POST['confirm'] === "cancel") {
-                $this->redirect("form", "form", $id_form);
-            }
+            $id_form = $_POST['form'];
+            $save_search = $_POST["save_search"] ?? '';
+            Question::delete_question_by_idx_and_id_form($id_question, $id_form);
+            $this->redirect("form", "manage", $id_form, $save_search);
         }
     }
 
     public function validate_question() {
+        $user = $this->get_user_or_redirect();
         header('Content-Type: application/json');
 
         $data = json_decode(file_get_contents('php://input'), true);
@@ -157,17 +163,19 @@ class ControllerQuestion extends Controller {
             return;
         }
 
-        $question = new Question($data);
+        $title = $data['title'] ?? '';
+        $id_form = $data['form_id'] ?? null;
+        $id_question = $data['question_id'] ?? null;
 
-        $titleErrors = $question->validate_title();
-        $typeError = $question->validate_type();
-        $descriptionError = $question->validate_description();
+        $error_title = Question::validate_title_js($title, $id_question, $id_form);
 
-        echo json_encode([
-            'titleErrors' => $titleErrors,
-            'typeError' => $typeError ?: null,
-            'descriptionError' => $descriptionError ?: null
-        ]);
+        $response = [];
+
+        if (!empty($error_title)) {
+            $response['titleErrors'] = [$error_title];
+        }
+
+        echo json_encode($response);
     }
 
 }

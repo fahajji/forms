@@ -12,21 +12,22 @@
     </head> 
     <header>
         <div class="py-3 position-relative" style="border-bottom: 1px solid grey;">
-                <a href="form/form/<?=$form->id?>">
-                    <button type="submit" style="background: transparent; border: none;">
-                        <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
-                            <span class="text-primary material-symbols-outlined">arrow_back</span>
-                        </div>
-                    </button>
-                </a>
+            <a href="form/manage/<?=$form->id?>/<?=$save_search?>">
+                <button type="submit" style="background: transparent; border: none;">
+                    <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
+                        <span class="text-primary material-symbols-outlined">arrow_back</span>
+                    </div>
+                </button>
+            </a>
         </div>
     </header>
     
 
     <body class="bg-dark">
-        <form action="form/instances" method="post">
+        <form action="instance/instances" method="post">
             <h3 class="mx-2 text-white my-3">Submitted instance(s) of form "<?= $form->title ?>"</h3> 
-            <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+            <input type="hidden" name="form" value="<?=$form->id?>">
+            <input type="hidden" name="save_search" value="<?=$save_search?>">
 
             <?php if(count($instances) == 0):?>
                 <h5 class="mx-2 text-white my-3"><i>There are no instances submitted.</h5></p>
@@ -47,7 +48,7 @@
                         <tr>
                             <th class="fw-normal text-white" style="background-color:#292126;" scope="row">
                                 Answered by <?= User::get_fullname_by_id($instance->user) ?> <br />
-                                <a href='form/instance/<?= $instance->id ?>'>Review</a>
+                                <a href='instance/review_instance/<?= $instance->id ?>/<?=$save_search?>'>Review</a>
                             </th>
                         </tr>
                     </tbody>

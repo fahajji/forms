@@ -27,15 +27,16 @@ class ControllerMenu extends Controller {
             $email = $_POST['email'];
             $full_name = $_POST['full_name'];
             
-            $errors_email = User::unicity_email($email);
-            $errors_email = array_merge($errors_email, User::validate_email($email));
-            $errors_full_name = User::validate_full_name($full_name);
+            $errors_email = User::unicity_email_profil($email, $user);
+            $errors_email = array_merge($errors_email, User::validate_email_profil($email));
+            $errors_full_name = User::validate_full_name_profil($full_name);
+            $errors_full_name = array_merge($errors_full_name, User::unicity_full_name_profil($full_name, $user));
 
             if(count($errors_email) == 0 && count($errors_full_name) == 0) {
                 $user->update_profile($email, $full_name);
                 $message_confirmation = 'The profile has been modified successfully.';
                 (new View("confirm_edit_profile"))->show(["message_confirmation" => $message_confirmation]);
-                die;
+                return;
             }
     }
 

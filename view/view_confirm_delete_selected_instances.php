@@ -31,13 +31,16 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2">
-                <form action="form/instances" method="post">
-                    <input type="hidden" name="form" value="<?= htmlspecialchars($form->id, ENT_QUOTES) ?>">
+                <form action="instance/list/<?=$form->id?>/<?=$save_search?>" method="post">
+                    <button type="submit" name="cancel" class="btn btn-secondary btn-sm">Cancel</button>
+                </form>
+                <form action="instance/delete_instances_selected" method="post">
                     <?php foreach ($selected_instances as $instance_id): ?>
-                         <input type="hidden" name="selected_instances[]" value="<?=$instance_id?>">
+                        <input type="hidden" name="selected_instances[]" value="<?=$instance_id?>">
                     <?php endforeach; ?>
-                    <button type="submit" name="confirm" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>    
-                    <button type="submit" name="confirm" value="delete" class="btn btn-danger btn-sm">Delete</button>
+                    <input type="hidden" name="form" value="<?=$form->id?>">
+                    <input type="hidden" name="save_search" value="<?=$save_search?>">
+                    <button type="submit" name="delete" class="btn btn-danger btn-sm">Delete</button>
                 </form>
             </div>  
         </div>

@@ -102,7 +102,7 @@ class Answer extends Model {
 
     }
 
-    public function update_value(string $value, Question $question) : Answer|false {
+    public function update_value(string $value) : Answer|false {
         
         self::execute("UPDATE answers SET value=:value WHERE instance=:instance AND question=:question", 
         ["value"=>$value,"instance" => $this->instance, "question"=> $this->question]);
@@ -112,7 +112,7 @@ class Answer extends Model {
 
     }
 
-    public function persist(Question $question) : Answer |false {
+    public function persist() : Answer |false {
     
         self::execute("INSERT INTO answers(instance,question,value) VALUES(:instance,:question,:value)", ["instance"=>$this->instance,
         "question"=>$this->question, "value"=>$this->value]);

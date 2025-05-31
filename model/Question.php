@@ -5,17 +5,32 @@ require_once 'model/Answer.php';
 require_once 'model/Type_question.php';
 
 class Question extends Model {
-    public function __construct(public int $form, public int $idx, public string $title, public string $type, public bool $required, public ?string $description = NULL, public ?int $id = NULL) {
 
+    private int $min_title;
+    private int $max_title;
+    private int $min_description;
+    public function __construct(public int $form, public int $idx, public string $title, public string $type, public bool $required, public ?string $description = NULL, public ?int $id = NULL) {
+        $this->min_title = (int) Configuration::get('title_min_length', 3);
+        $this->max_title = (int) Configuration::get('title_max_length', 60);
+        $this->min_description = (int) Configuration::get('desc_min_length', 3);
+    }
+
+    public static function validate_title_js($title, $id_question, $id_form) : string {
+        $error = '';
+        $question = self::get_question_by_title_and_form($title, $id_form);
+        if($question != false && $question->id != $id_question) {
+            $error = "Title is not available.";
+        }
+        return $error;
     }
 
     public function validate_title() : array {
         $errors = [];
-        $question = self::get_questions_by_title_and_form($this->title, $this->form);
-        if($question != false) {
+        $question = self::get_question_by_title_and_form($this->title, $this->form);
+        if($question != false && $question->id != $this->id) {
             $errors[] = "A question with the same title already exists in the form.";
         }
-        if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
+        if(!(strlen($this->title) >= $this->min_title && strlen($this->title) <= $this->max_title)) {
             $errors[] = "Title length must be between 3 and 60.";
         }
         return $errors;
@@ -33,7 +48,7 @@ class Question extends Model {
 
     public function validate_description() : string {
         $error = '';
-        if (!empty($this->description) && strlen($this->description) < 3) {
+        if (!empty($this->description) && strlen($this->description) < $this->min_description) {
             $error = "Description must be at least 3 characters long.";
         }
         return $error;
@@ -70,7 +85,7 @@ class Question extends Model {
         }
     }
 
-    public static function get_questions_by_title_and_form(string $title, int $id_form) : Question|false {
+    public static function get_question_by_title_and_form(string $title, int $id_form) : Question|false {
         $query = self::execute("SELECT * FROM questions WHERE title = :title AND form = :form", ["title" => $title, "form" => $id_form]);
         $row = $query->fetch();
         if($query->rowCount() == 0) {

@@ -1,13 +1,21 @@
 <?php
 
 require_once "framework/Model.php";
+require_once "framework/Configuration.php";
 require_once 'model/User.php';
 require_once 'model/Question.php';
 require_once 'model/Instance.php';
+require_once 'utils/UrlHelper.php';
 
 class Form extends Model {
+    private int $min_title;
+    private int $max_title;
+    private int $min_description;
+
     public function __construct(public string $title, public int $owner, public bool $is_public, public ?string $description = NULL, public ?int $id = NULL) {
-        
+        $this->min_title = (int) Configuration::get('title_min_length', 3);
+        $this->max_title = (int) Configuration::get('title_max_length', 60);
+        $this->min_description = (int) Configuration::get('desc_min_length', 3);
     }
 
     public function validate_title() : array {
@@ -16,7 +24,7 @@ class Form extends Model {
         if($form) {
             $errors[] = "A form already exists with the same title and user.";
         }
-        if(!(strlen($this->title) >= 3 && strlen($this->title) <= 60)) {
+        if(!(strlen($this->title) >= $this->min_title && strlen($this->title) <= $this->max_title)) {
             $errors[] = "Title length must be between 3 and 60.";
         }
         return $errors;
@@ -24,7 +32,7 @@ class Form extends Model {
 
     public function validate_description() : string {
         $error = '';
-        if (!empty($this->description) && strlen($this->description) < 3) {
+        if (!empty($this->description) && strlen($this->description) < $this->min_description) {
             $error = "Description must be at least 3 characters long.";
         }
         return $error;
@@ -137,42 +145,55 @@ class Form extends Model {
         }
     }
 
-    public static function filtered_forms(string $query, ?User $user = null): array {
-        $query = trim(strtolower($query));
-        $forms = [];
+    public static function filtered_form_objects(string $query, ?User $user = null): array {
+        $ids = self::get_filtered_forms_raw($query, $user);
+        return array_map(fn($id) => Form::get_form_by_id($id), $ids);
+    }
 
-        $all_forms = ($user === null || $user->role === "guest")
+    public static function filtered_forms(string $query, ?User $user = null): array {
+        $ids = self::get_filtered_forms_raw($query, $user);
+        $result = [];
+        foreach ($ids as $id) {
+            $form = Form::get_form_by_id($id);
+            $owner = User::get_user_by_id($form->owner);
+            $instance = Instance::get_last_instance_by_form($form->id);
+            $result[] = [
+                'id' => $form->id,
+                'title' => $form->title,
+                'owner' => $form->owner,
+                'is_public' => $form->is_public,
+                'description' => $form->description,
+                'fullname' => $owner->full_name ?? '',
+                'started_in_words' => $instance?->started_in_words(),
+                'completed_in_words' => $instance?->completed_in_words(),
+                'can_manage' => $user ? $form->can_be_managed_by($user) : false,
+                'can_open' => $form->can_open(),
+                'colors' => Form_colors::get_colors_by_id_form($form->id),
+            ];
+        }
+        return $result;
+    }
+
+    private static function get_filtered_forms_raw(string $query, ?User $user = null): array {
+        $query = trim(strtolower($query));
+        $forms = ($user === null || $user->role === "guest")
             ? self::get_public_forms()
             : self::get_forms($user->id);
 
-        foreach ($all_forms as $form) {
+        $filtered_ids = [];
+        foreach ($forms as $form) {
             $owner = User::get_user_by_id($form->owner);
             $questions = Question::get_questions_by_id_form($form->id);
-
             $haystack = strtolower($form->title . ' ' . $form->description . ' ' . $owner->full_name);
             foreach ($questions as $q) {
                 $haystack .= ' ' . strtolower($q->title ?? '') . ' ' . strtolower($q->description ?? '');
             }
-
             if ($query === '' || str_contains($haystack, $query)) {
-                $instance = Instance::get_last_instance_by_form($form->id);
-                $forms[] = [
-                    'id' => $form->id,
-                    'title' => $form->title,
-                    'owner' => $form->owner,
-                    'is_public' => $form->is_public,
-                    'description' => $form->description,
-                    'owner_fullname' => $owner->full_name ?? '',
-                    'started_in_words' => $instance ? $instance->started_in_words() : null,
-                    'completed_in_words' => $instance ? $instance->completed_in_words() : null,
-                    'can_manage' => $user ? $form->can_be_managed_by($user) : false,
-                    'can_open' => $form->can_open(),
-                ];
+                $filtered_ids[] = $form->id;
             }
         }
 
-        usort($forms, fn($a, $b) => strcmp(strtolower($a['title']), strtolower($b['title'])));
-        return $forms;
+        return $filtered_ids;
     }
 
     public function can_be_managed_by(User $user): bool {
@@ -182,4 +203,28 @@ class Form extends Model {
     public function can_open(): bool {
         return count(Question::get_questions_by_id_form($this->id)) > 0;
     }
+
+    public static function forms_to_assoc(array $forms, ?User $user = null): array {
+        $result = [];
+        foreach ($forms as $form) {
+            $owner = User::get_user_by_id($form->owner);
+            $instance = Instance::get_last_instance_by_form($form->id);
+
+            $result[] = [
+                'id' => $form->id,
+                'title' => $form->title,
+                'owner' => $form->owner,
+                'is_public' => $form->is_public,
+                'description' => $form->description,
+                'fullname' => $owner->full_name ?? '',
+                'started_in_words' => $instance?->started_in_words(),
+                'completed_in_words' => $instance?->completed_in_words(),
+                'can_manage' => $user ? $form->can_be_managed_by($user) : false,
+                'can_open' => $form->can_open(),
+                'colors' => Form_colors::get_colors_by_id_form($form->id),
+            ];
+        }
+        return $result;
+    }
+
 }

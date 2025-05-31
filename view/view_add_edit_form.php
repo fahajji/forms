@@ -13,12 +13,12 @@
     <header>
         <div class="py-4 position-relative" style="border-bottom: 1px solid grey;">
             <?php if($action_form == 'edit_form'): ?>
-                <a href="form/form/<?=$form->id?>">
+                <a href="form/manage/<?=$form->id?>/<?=$save_search?>">
             <?php else: ?>
                 <a href="form/forms">
             <?php endif ?>
                 <div class="position-absolute top-50 start-0 translate-middle ms-4" style="font-size: 2.5rem; margin-top: -5px;">
-                    <span class="text-rimary material-symbols-outlined">arrow_back</span>
+                    <span class="text-primary material-symbols-outlined">arrow_back</span>
                 </div>
             </a>
             <form id="form" action="form/<?=$action_form?>" method="post">

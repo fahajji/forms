@@ -31,12 +31,14 @@
             </div>
 
             <div class="d-flex justify-content-center gap-2">
+                <form action="form/manage/<?=$question_trash->form?>/<?=$save_search?>" method="get">
+                    <button type="submit" class="btn btn-secondary btn-sm">Cancel</button>
+                </form>
                 <form action="question/confirm_delete_question" method="post">
-                    <input type="hidden" name="question_trash" value="<?= htmlspecialchars($question_trash->id, ENT_QUOTES) ?>">
-                    <input type="hidden" name="form" value="<?= htmlspecialchars($question_trash->form, ENT_QUOTES) ?>">
-                    
-                    <button type="submit" name="confirm" value="cancel" class="btn btn-secondary btn-sm">Cancel</button>    
-                    <button type="submit" name="confirm" value="delete" class="btn btn-danger btn-sm">Delete</button>
+                    <input type="hidden" name="question_trash" value="<?=$question_trash->id?>">
+                    <input type="hidden" name="form" value="<?=$question_trash->form?>">
+                    <input type="hidden" name="save_search" value="<?=$save_search?>">
+                    <button type="submit" name="delete" class="btn btn-danger btn-sm">Delete</button>
                 </form>
             </div>  
 
