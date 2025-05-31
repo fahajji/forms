@@ -37,17 +37,16 @@
                 <?php endif ?>
                 
                 <?php if($order != 1): ?>
-                    <a href="instance/instance" methods="post">
+                    <form action="instance/instance" method="post">
                         <input type="hidden" name="instance" value="<?=$instance->id?>">
                         <input type="hidden" name="previous_page" value="<?=$previous_page?>">
                         <input type="hidden" name="save_search" value="<?=$save_search?>">
                         <input type="hidden" name="order" value="<?=$order - 1?>">
-                        <?=var_dump($order)?>
                         <button name="previous" type="submit" name="delete_instances" style="background: transparent; border: none;">
                         <div class="p-2 bd-highlight">  
                             <span class="fs-2 text-primary material-symbols-outlined ">skip_previous</span>
                         </div> 
-                    </a>
+                    </form>
                 <?php endif ?>
             </div>
         </div>

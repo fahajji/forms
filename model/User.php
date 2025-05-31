@@ -13,6 +13,7 @@ class User extends Model {
         return [
             'min' => (int) Configuration::get('password_min_length', 8),
             'max' => (int) Configuration::get('password_max_length', 16),
+            'min_full_name' => (int) Configuration::get('full_name_min_length', 3),
         ];
     }
 
@@ -126,6 +127,47 @@ class User extends Model {
         return $errors;
     }
 
+    public static function validate_email_profil($email) : array {
+        $errors = [];
+        if (!strlen($email) > 0) {
+            $errors[] = "Email is required.";
+        } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = "Email must be in a valid format.";
+        }
+        return $errors;
+    }
+
+    public static function validate_full_name_profil($full_name) : array {
+        $errors = [];
+        $rules = self::get_password_rules();
+        if (strlen($full_name) === 0) {
+            $errors[] = "Full Name is required.";
+        } if (strlen($full_name) < $rules["min_full_name"]) {
+            $errors[] = "The name must be at least 3 characters long.";
+        }
+        return $errors;
+    }
+
+    public static function unicity_email_profil(string $email, User $current_user) : array {
+        $errors = [];
+        $user = self::get_user_by_email($email);
+
+        if ($user && $user->id != $current_user->id) {
+            $errors[] = "This email address already exists.";
+        }
+        return $errors;
+    }
+
+
+    public static function unicity_full_name_profil($full_name, $current_user) : array {
+        $errors = [];
+        $user = self::get_user_by_fullname($full_name);
+        if ($user && $user->id != $current_user->id) {
+            $errors[] = "This full name already exists.";
+        }
+        return $errors;
+    }
+
     public function validate_full_name() : array {
         $errors = [];
         if (strlen($this->full_name) === 0) {
@@ -148,7 +190,7 @@ class User extends Model {
     public function unicity_email() : array {
         $errors = [];
         $email = self::get_email($this->email);
-        if ($email) {
+        if ($email && $this->email != $email) {
             $errors[] = "This email address already exists.";
         }
         return $errors;
@@ -176,7 +218,6 @@ class User extends Model {
     }
 
     public function persist() : User {
-
         self::execute("INSERT INTO users(email,full_name,password,role) VALUES(:email,:full_name,:password,:role)", ["email"=>$this->email, 
         "full_name"=>$this->full_name, "password"=>$this->hashed_password, "role"=>$this->role]);
 
