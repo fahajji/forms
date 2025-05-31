@@ -35,6 +35,11 @@
 Pas de fonctionnalités supplémentaires
 ### Divers
 
+### .htaccess
+
+RewriteEngine on
+RewriteBase /prwb_2425_g03/
+RewriteRule ^([\w\_\-\%\~\+]*)/?([\w\_\-\%\~\+]*)?/?([\w\_\-\%\~\+]*)?/?([\w\_\-\%\~\+]*)?/?([\w\_\-\%\~\+]*)?/?$ index.php?controller=$1&action=$2&param1=$3&param2=$4&param3=$5 [NC,L]
 
 ## Notes de version itération 2
 Il manque deux fonctionnalités : je n’ai pas encore implémenté toutes les fonctionnalités prévues pour l’itération 2 :
